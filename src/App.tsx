@@ -19,6 +19,8 @@ import {
   SecuritySection,
 } from "./components/Sections";
 import { Ticker } from "./components/Ticker";
+import { TrustPage } from "./components/TrustPage";
+import { TRUST_PAGES } from "./trustContent";
 
 export default function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
@@ -112,7 +114,9 @@ export default function App() {
         ? `${byId(r.id).title} | True Premise`
         : r.name === "category" || r.name === "region"
           ? `${r.value} News | True Premise`
-          : "True Premise | International News";
+          : r.name === "page"
+            ? `${TRUST_PAGES[r.value].title} | True Premise`
+            : "True Premise | International News";
   }, [pageKey]);
 
   /** Highlights the current topic in the header menu while a category page is open. */
@@ -130,6 +134,8 @@ export default function App() {
           <ListingPage key={pageKey} target={{ kind: "cat", value: route.value }} />
         ) : route.name === "region" ? (
           <ListingPage key={pageKey} target={{ kind: "region", value: route.value }} />
+        ) : route.name === "page" ? (
+          <TrustPage key={route.value} slug={route.value} />
         ) : (
           <>
             <Ticker />

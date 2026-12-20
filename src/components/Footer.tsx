@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { CATEGORIES, FOOTER_LINKS, REGIONS } from "../data";
+import { CATEGORIES, REGIONS } from "../data";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
 import { BrandLogo } from "./Logo";
 import { IconArrow, IconUpRight } from "./ui";
+import { TRUST_ORDER, TRUST_PAGES } from "../trustContent";
 
 const EMAIL = "contact@truepremise.tech";
 
@@ -115,13 +116,13 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
               </ul>
             </Box>
 
-            <Box title="True Premise" count={FOOTER_LINKS.length}>
+            <Box title="True Premise" count={TRUST_ORDER.length}>
               <ul className="flex flex-1 flex-col justify-between">
-                {FOOTER_LINKS.map((l) => (
-                  <li key={l}>
-                    <a href="#footer" className={rowClass}>
+                {TRUST_ORDER.map((slug) => (
+                  <li key={slug}>
+                    <a href={`#/${slug}`} aria-label={TRUST_PAGES[slug].title} className={rowClass}>
                       <RowDot />
-                      <span className="truncate">{l}</span>
+                      <span className="truncate">{TRUST_PAGES[slug].short}</span>
                     </a>
                   </li>
                 ))}
@@ -145,9 +146,12 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
             © 2026 True Premise International News | truepremise.tech | All rights reserved.
           </p>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href="#footer" className="transition hover:text-ink">About</a>
-            <a href="#footer" className="transition hover:text-ink">Privacy</a>
-            <a href="#footer" className="transition hover:text-ink">Contact</a>
+            <a href="#/about" className="transition hover:text-ink">About</a>
+            <a href="#/privacy" className="transition hover:text-ink">Privacy</a>
+            <a href="#/contact" className="transition hover:text-ink">Contact</a>
+            <a href="#/terms" className="transition hover:text-ink">Terms</a>
+            <a href="#/corrections" className="transition hover:text-ink">Corrections Policy</a>
+            <a href="#/advertise" className="transition hover:text-ink">Advertise With Us</a>
             <a
               href="#top"
               className="btn-pill group px-4 py-2 font-medium"

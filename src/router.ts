@@ -9,12 +9,17 @@ import { CATEGORIES, REGIONS, STORIES, type Category, type Region } from "./data
  *   #/article/12             article page for story 12
  *   #/category/technology    category page
  *   #/region/middle-east     region page
+ *   #/about, #/contact, #/privacy, #/terms, #/corrections, #/advertise     trust pages
  */
+export const TRUST_SLUGS = ["about", "contact", "privacy", "terms", "corrections", "advertise"] as const;
+export type TrustSlug = (typeof TRUST_SLUGS)[number];
+
 export type Route =
   | { name: "home" }
   | { name: "article"; id: number }
   | { name: "category"; value: Category }
-  | { name: "region"; value: Region };
+  | { name: "region"; value: Region }
+  | { name: "page"; value: TrustSlug };
 
 export const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, "-");
 
@@ -22,6 +27,7 @@ export const articleHref = (id: number) => `#/article/${id}`;
 export const categoryHref = (c: Category) => `#/category/${slugify(c)}`;
 export const regionHref = (r: Region) => `#/region/${slugify(r)}`;
 export const HOME_HREF = "#/";
+export const pageHref = (slug: TrustSlug) => `#/${slug}`;
 
 /** Hash for a category or region, used by the filter helpers in the header and footer. */
 export const filterHref = (f: { kind: "cat"; value: Category } | { kind: "region"; value: Region }) =>
@@ -42,6 +48,11 @@ export function parseRoute(hash: string): Route {
   if (r) {
     const value = REGIONS.find((x) => slugify(x) === r[1]);
     if (value) return { name: "region", value };
+  }
+  const t = /^#\/([a-z]+)\/?$/.exec(hash);
+  if (t) {
+    const value = TRUST_SLUGS.find((x) => x === t[1]);
+    if (value) return { name: "page", value };
   }
   return { name: "home" };
 }
