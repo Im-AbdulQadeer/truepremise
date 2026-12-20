@@ -1,10 +1,8 @@
 import { BREAKING } from "../data";
-import { articleHref } from "../router";
+import { LIVE_HREF } from "../router";
 import { IconArrow } from "./ui";
 
-/** The story each breaking headline opens, in the same order as BREAKING. */
-const BREAKING_IDS = [1, 2, 3, 5, 7, 12];
-
+/** Every breaking headline below opens the live blog page. */
 export function Ticker() {
   const items = [...BREAKING, ...BREAKING];
   return (
@@ -38,7 +36,8 @@ export function Ticker() {
             {items.map((t, i) => (
               <a
                 key={i}
-                href={articleHref(BREAKING_IDS[i % BREAKING_IDS.length])}
+                href={LIVE_HREF}
+                title="Follow the live blog"
                 className="flex shrink-0 items-center whitespace-nowrap text-[13px] font-medium tracking-[0.005em] text-white/90 transition duration-300 hover:text-white hover:[text-shadow:0_0_18px_rgba(255,255,255,0.65)] sm:text-[13.5px]"
               >
                 {t}

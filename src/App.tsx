@@ -7,6 +7,7 @@ import { Footer } from "./components/Footer";
 import { Header, type Filter } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Latest } from "./components/Latest";
+import { LiveBlogPage } from "./components/LiveBlogPage";
 import { ListingPage } from "./components/ListingPage";
 import { NotFound } from "./components/NotFound";
 import { LatestTop5 } from "./components/LatestTop5";
@@ -107,7 +108,9 @@ export default function App() {
           ? "notfound"
           : route.name === "search"
             ? "search"
-            : `${route.name}-${route.value}`;
+            : route.name === "live"
+              ? "live"
+              : `${route.name}-${route.value}`;
   useLayoutEffect(() => {
     const p = pending.current;
     pending.current = null;
@@ -146,6 +149,7 @@ export default function App() {
         onToggleTheme={() => setDark((d) => !d)}
         onFilter={openFilter}
         filter={headerFilter}
+        liveActive={route.name === "live"}
       />
       <main>
         {route.name === "article" ? (
@@ -156,6 +160,8 @@ export default function App() {
           <ListingPage key={pageKey} target={{ kind: "region", value: route.value }} />
         ) : route.name === "author" ? (
           <AuthorPage key={pageKey} name={route.value} />
+        ) : route.name === "live" ? (
+          <LiveBlogPage key="live" />
         ) : route.name === "search" ? (
           <SearchPage key={pageKey} q={route.q} />
         ) : route.name === "page" ? (

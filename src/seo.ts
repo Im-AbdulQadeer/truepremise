@@ -2,7 +2,8 @@ import { ARTICLES, bioFor } from "./articles";
 import { CATEGORIES, REGIONS, STORIES, photo, type Category, type Region, type Story } from "./data";
 import { CATEGORY_BLURB, REGION_BLURB } from "./pages";
 import { AUTHORS, articleCountLabel, getAuthor } from "./authors";
-import { articlePath, authorHref, categoryHref, parseRoute, regionHref, TRUST_SLUGS, type Route, type TrustSlug } from "./router";
+import { LIVE, latestUpdate } from "./liveblog";
+import { LIVE_HREF, articlePath, authorHref, categoryHref, parseRoute, regionHref, TRUST_SLUGS, type Route, type TrustSlug } from "./router";
 import { TRUST_PAGES } from "./trustContent";
 
 /**
@@ -261,6 +262,50 @@ export function seoFor(route: Route): Seo {
       );
       return seo;
     }
+    case "live": {
+      const s = STORIES.find((x) => x.id === LIVE.storyId)!;
+      const path = LIVE_HREF;
+      const url = absUrl(path);
+      const headline = `Live: ${plain(LIVE.headline)}`;
+      const seo = base(path, titled(headline), describe(LIVE.summary));
+      seo.ogTitle = headline;
+      seo.ogType = "article";
+      seo.image = photo(s.img, 1200, 630);
+      seo.imageAlt = plain(s.title);
+      const started = minsToIso(Math.max(...LIVE.updates.map((u) => u.mins)));
+      const modified = minsToIso(latestUpdate().mins);
+      seo.article = { published: started, modified, section: s.cat, author: latestUpdate().author, tags: ["Live", s.cat, s.region] };
+      seo.jsonLd = graph(
+        {
+          "@type": "LiveBlogPosting",
+          "@id": `${url}#liveblog`,
+          mainEntityOfPage: { "@type": "WebPage", "@id": url },
+          url,
+          headline: headline.slice(0, 110),
+          description: seo.description,
+          image: [photo(s.img, 1200, 1200), photo(s.img, 1200, 900), photo(s.img, 1200, 675)],
+          coverageStartTime: started,
+          datePublished: started,
+          dateModified: modified,
+          author: [...new Set(LIVE.updates.map((u) => u.author))].map((name) => ({ "@type": "Person", name, url: absUrl(authorHref(name)) })),
+          publisher: { "@id": ORG_ID },
+          isPartOf: { "@id": SITE_ID },
+          about: { "@type": "Event", name: plain(s.title) },
+          articleSection: s.cat,
+          inLanguage: "en",
+          isAccessibleForFree: true,
+          liveBlogUpdate: LIVE.updates.map((u) => ({
+            "@type": "BlogPosting",
+            headline: plain(u.heading),
+            articleBody: plain(u.text),
+            datePublished: minsToIso(u.mins),
+            author: { "@type": "Person", name: u.author, url: absUrl(authorHref(u.author)) },
+          })),
+        },
+        breadcrumb([{ name: "Home", path: "/" }, { name: "Live", path }]),
+      );
+      return seo;
+    }
     case "search": {
       const seo = base("/search", titled("Search"), "Search headlines, topics, regions and reporters at True Premise International News.");
       seo.robots = ROBOTS_NOINDEX;
@@ -373,6 +418,9 @@ export function noscriptHtml(route: Route, seo: Seo): string {
   } else if (route.name === "author") {
     const a = getAuthor(route.value);
     main = `<h1>${esc(a.name)}</h1><p>${esc(a.role)}</p><p>${esc(a.bio)}</p><h2>Articles by ${esc(a.name)} (${a.stories.length})</h2>${list(a.stories)}`;
+  } else if (route.name === "live") {
+    const items = LIVE.updates.map((u) => `<li><h3>${esc(u.heading)}</h3><p>${esc(u.text)}</p><p>${esc(u.author)}</p></li>`).join("");
+    main = `<article><h1>Live: ${esc(LIVE.headline)}</h1><p>${esc(LIVE.summary)}</p><h2>Key points</h2><ul>${LIVE.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><h2>Updates, newest first</h2><ol>${items}</ol></article>${list(newest.filter((x) => x.id !== LIVE.storyId).slice(0, 5))}`;
   } else if (route.name === "search") {
     main = `<h1>Search</h1><p>${esc(seo.description)}</p><h2>Latest Top 5</h2>${list(newest.slice(0, 5))}`;
   } else if (route.name === "page") {
@@ -399,6 +447,7 @@ export function allPages(): PageEntry[] {
   for (const s of TRUST_SLUGS) pages.push({ path: `/${s}`, route: { name: "page", value: s } });
   for (const s of STORIES) pages.push({ path: articlePath(s), route: { name: "article", id: s.id } });
   for (const a of AUTHORS) pages.push({ path: a.href, route: { name: "author", value: a.name } });
+  pages.push({ path: LIVE_HREF, route: { name: "live" } });
   pages.push({ path: "/search", route: { name: "search", q: "" } });
   return pages;
 }
@@ -413,6 +462,7 @@ export function sitemapXml(): string {
   const entries: { loc: string; lastmod: string; freq: string; prio: string }[] = [
     { loc: absUrl("/"), lastmod: day(newest(STORIES)), freq: "hourly", prio: "1.0" },
   ];
+  entries.push({ loc: absUrl(LIVE_HREF), lastmod: day(minsToIso(latestUpdate().mins)), freq: "always", prio: "0.9" });
   for (const c of CATEGORIES) {
     entries.push({ loc: absUrl(categoryHref(c)), lastmod: day(newest(STORIES.filter((s) => s.cat === c))), freq: "hourly", prio: "0.8" });
   }

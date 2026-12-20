@@ -11,6 +11,7 @@ import { CATEGORIES, REGIONS, STORIES, type Category, type Region, type Story } 
  *   /about, /contact, /privacy, /terms, /corrections, /advertise     trust pages
  *   /author/elena-marchetti    author page (every reporter has one)
  *   /search?q=word             search results page
+ *   /live                      live blog page
  *
  * Any other address is a 404 page. Old hash links (#/article/12, #/category/world) are
  * still understood and are rewritten to the clean URL, so links shared earlier keep working.
@@ -20,6 +21,7 @@ export type TrustSlug = (typeof TRUST_SLUGS)[number];
 
 export type Route =
   | { name: "home" }
+  | { name: "live" }
   | { name: "search"; /** The text to search for. Can be empty. */ q: string }
   | { name: "author"; /** The full name of the author, as written in the stories. */ value: string }
   | { name: "article"; id: number }
@@ -94,6 +96,7 @@ export const searchHref = (q: string) => (q.trim() ? `/search?q=${encodeURICompo
 export const categoryHref = (c: Category) => `/category/${slugify(c)}`;
 export const regionHref = (r: Region) => `/region/${slugify(r)}`;
 export const HOME_HREF = "/";
+export const LIVE_HREF = "/live";
 export const pageHref = (slug: TrustSlug) => `/${slug}`;
 
 /** Path for a category or region, used by the filter helpers in the header and footer. */
@@ -109,6 +112,8 @@ export function parseRoute(pathname: string, search = ""): Route {
   }
   path = path.replace(/\/+$/, "").replace(/^\/+/, "");
   if (path === "" || path === "index.html") return { name: "home" };
+
+  if (path === "live") return { name: "live" };
 
   if (path === "search") {
     return { name: "search", q: (new URLSearchParams(search).get("q") ?? "").slice(0, 120) };
