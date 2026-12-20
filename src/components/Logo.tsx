@@ -100,11 +100,12 @@ export function Logo({ className, size = "md", stacked = false }: LogoProps) {
 }
 
 /**
- * Original brand logo (public/logo-dark.png + public/logo-light.png), used as-is.
- * The files are 1774px wide with a solid black / white backdrop and blank padding.
- * We only CROP the empty padding (never redraw or recolour) and blend the backdrop
- * into the surface: `screen` removes pure black (dark theme), `multiply` removes
- * white (light theme).
+ * Original brand logo, used as-is (never redrawn or recoloured).
+ * public/logo-dark-transparent.png  -> dark theme (white lettering)
+ * public/logo-light-transparent.png -> light theme (black lettering)
+ * Both files have a real transparent background, so the logo sits directly on the
+ * header and footer surface with no box, no blend modes and no backdrop.
+ * We only CROP the empty padding of the 1774px wide canvas; proportions stay exact.
  */
 const LOGO_BASE = "./";
 
@@ -114,25 +115,25 @@ export function BrandLogo({ className }: { className?: string }) {
     <span
       role="img"
       aria-label="True Premise International News"
-      className={cn("relative block aspect-[1570/360] shrink-0 overflow-hidden", className)}
+      className={cn("relative block aspect-[1570/360] shrink-0 overflow-hidden bg-transparent", className)}
     >
       <img
-        src={`${LOGO_BASE}logo-dark.png`}
+        src={`${LOGO_BASE}logo-dark-transparent.png`}
         alt=""
         width={1774}
         height={443}
         decoding="async"
         draggable={false}
-        className={cn(crop, "hidden mix-blend-screen dark:block")}
+        className={cn(crop, "hidden dark:block")}
       />
       <img
-        src={`${LOGO_BASE}logo-light.png`}
+        src={`${LOGO_BASE}logo-light-transparent.png`}
         alt=""
         width={1774}
         height={444}
         decoding="async"
         draggable={false}
-        className={cn(crop, "block mix-blend-multiply dark:hidden")}
+        className={cn(crop, "block dark:hidden")}
       />
     </span>
   );

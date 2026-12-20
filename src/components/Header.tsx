@@ -229,29 +229,46 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
             )}
           >
             {menu === "topics" && (
-              <div className="grid grid-cols-[1fr_320px] gap-8 p-8">
-                <div>
-                  <div className="mb-4 flex items-center justify-between">
-                    <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Browse by topic</p>
-                    <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">{CATEGORIES.length} topics</p>
+              <div className="p-6 2xl:p-8">
+                <div className="mb-5 flex items-center justify-between gap-4 px-1">
+                  <div className="flex items-center gap-3">
+                    <span aria-hidden className="h-4 w-1 rounded-full bg-red" />
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-muted">Browse by topic</p>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {CATEGORIES.map((c, i) => (
-                      <button
-                        key={c}
-                        onClick={() => pick({ kind: "cat", value: c })}
-                        className="group flex items-center justify-between rounded-2xl border border-transparent px-4 py-3 text-left transition hover:border-line hover:bg-surface"
-                      >
-                        <span className="flex items-baseline gap-3">
-                          <span className="font-mono text-[10px] text-muted">{String(i + 1).padStart(2, "0")}</span>
-                          <span className="font-serif text-xl font-medium text-ink">{c}</span>
-                        </span>
-                        <IconArrow className="h-4 w-4 -translate-x-2 text-red opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
-                      </button>
-                    ))}
-                  </div>
+                  <p className="rounded-full border border-line bg-ink/[0.03] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                    {CATEGORIES.length} topics
+                  </p>
                 </div>
-                <FeaturedMini />
+                <div className="grid grid-cols-7 gap-2.5">
+                  {CATEGORIES.map((c, i) => (
+                    <button
+                      key={c}
+                      onClick={() => pick({ kind: "cat", value: c })}
+                      aria-current={catActive(c) ? "page" : undefined}
+                      className={cn(
+                        "group relative flex min-h-[92px] flex-col justify-between overflow-hidden rounded-2xl border px-4 py-3.5 text-left transition duration-300 hover:-translate-y-0.5 hover:border-red/40 hover:bg-surface hover:shadow-[0_18px_36px_-22px_rgba(225,6,19,0.55)]",
+                        catActive(c) ? "border-red/50 bg-surface" : "border-line bg-ink/[0.025]",
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-red/0 blur-2xl transition duration-500 group-hover:bg-red/25"
+                      />
+                      <span className="relative flex items-center justify-between">
+                        <span className="font-mono text-[10px] tracking-[0.14em] text-muted">{String(i + 1).padStart(2, "0")}</span>
+                        <IconArrow className="h-4 w-4 -translate-x-2 text-red opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+                      </span>
+                      <span className="relative mt-4 block truncate font-serif text-[19px] font-medium leading-none text-ink">{c}</span>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "absolute inset-x-4 bottom-0 h-[2px] origin-left rounded-full bg-red transition-transform duration-500",
+                          catActive(c) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
+                        )}
+                      />
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
             {menu === "regions" && (
@@ -388,20 +405,6 @@ function MenuButton({ active, onClick, children }: { active: boolean; onClick: (
   );
 }
 
-function FeaturedMini() {
-  const s = STORIES[0];
-  return (
-    <div className="relative overflow-hidden rounded-2xl">
-      <img src={photo(s.img, 640, 520)} alt="" loading="lazy" className="h-full min-h-[220px] w-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-      <div className="absolute inset-x-4 bottom-4 text-white">
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-red">Top story</span>
-        <p className="mt-1 font-serif text-lg font-semibold leading-snug">{s.title}</p>
-      </div>
-    </div>
-  );
-}
-
 function SearchOverlay({ onClose, onPick }: { onClose: () => void; onPick: (f: Filter) => void }) {
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -417,55 +420,86 @@ function SearchOverlay({ onClose, onPick }: { onClose: () => void; onPick: (f: F
     ).slice(0, 6);
   }, [q]);
 
+  /** The two most recent stories (smallest "minutes ago"). */
+  const latest = useMemo(() => [...STORIES].sort((a, b) => a.mins - b.mins).slice(0, 2), []);
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/70 p-3 pt-[8vh] backdrop-blur-md sm:p-6 sm:pt-[12vh]" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/70 p-3 pt-[8vh] backdrop-blur-md sm:p-6 sm:pt-[12vh]"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Search"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl overflow-hidden rounded-3xl border border-line bg-bg shadow-[0_40px_120px_-20px_rgba(225,6,19,0.35)]"
+        className="relative w-full max-w-2xl overflow-hidden rounded-[28px] border border-line bg-bg shadow-[0_40px_120px_-20px_rgba(225,6,19,0.35)]"
       >
-        <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-          <IconSearch className="h-5 w-5 text-red" />
-          <input
-            ref={inputRef}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search headlines, topics, regions or reporters"
-            className="w-full bg-transparent text-lg text-ink outline-none placeholder:text-muted"
-          />
-          <button onClick={onClose} className="rounded-md border border-line px-2 py-1 font-mono text-[10px] text-muted">
-            ESC
-          </button>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-20 -top-24 h-52 w-72 rounded-full bg-red/10 blur-3xl"
+        />
+
+        {/* search box */}
+        <div className="relative p-3 sm:p-4">
+          <div className="group flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-3 transition duration-300 focus-within:border-red/60 focus-within:shadow-[0_0_0_4px_rgba(225,6,19,0.12)] sm:px-5 sm:py-3.5">
+            <IconSearch className="h-5 w-5 shrink-0 text-red" />
+            <input
+              ref={inputRef}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search headlines, topics, regions or reporters"
+              aria-label="Search True Premise"
+              className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted sm:text-lg"
+            />
+            {q && (
+              <button
+                onClick={() => {
+                  setQ("");
+                  inputRef.current?.focus();
+                }}
+                aria-label="Clear search"
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink/10 text-ink transition hover:bg-red hover:text-white"
+              >
+                <IconClose className="h-3.5 w-3.5" />
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="shrink-0 rounded-full border border-line bg-bg px-2.5 py-1 font-mono text-[10px] tracking-wider text-muted transition hover:border-red/50 hover:text-ink"
+            >
+              ESC
+            </button>
+          </div>
         </div>
-        <div className="max-h-[60vh] overflow-y-auto p-3">
+
+        <div className="relative max-h-[62vh] overflow-y-auto px-3 pb-3 sm:px-4 sm:pb-4">
           {q.trim() === "" ? (
-            <div className="p-3">
-              <p className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Popular topics</p>
-              <div className="flex flex-wrap gap-2">
-                {(["Technology", "Economy", "Environment", "Security", "Health", "Politics", "Sports"] as Category[]).map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => onPick({ kind: "cat", value: c })}
-                    className="rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink transition hover:border-red/60"
-                  >
-                    {c}
-                  </button>
-                ))}
+            <div className="px-1 pb-1">
+              <div className="mb-3 flex items-center gap-2.5 px-1">
+                <span aria-hidden className="live-dot-red h-2 w-2 rounded-full bg-red" />
+                <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-muted">Latest articles</p>
               </div>
-              <p className="mb-3 mt-6 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Regions</p>
-              <div className="flex flex-wrap gap-2">
-                {REGIONS.map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => onPick({ kind: "region", value: r })}
-                    className="rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink transition hover:border-red/60"
-                  >
-                    {r}
-                  </button>
+              <ul className="grid gap-2.5 sm:grid-cols-2">
+                {latest.map((s) => (
+                  <li key={s.id}>
+                    <button
+                      onClick={() => onPick({ kind: "cat", value: s.cat })}
+                      className="group relative flex h-full w-full flex-col gap-4 overflow-hidden rounded-2xl border border-line bg-surface p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-red/40 hover:shadow-[0_18px_40px_-24px_rgba(225,6,19,0.55)] sm:p-5"
+                    >
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="inline-flex items-center rounded-full bg-red/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-red">
+                          {s.cat}
+                        </span>
+                        <span className="font-mono text-[10.5px] tracking-wide text-muted">{timeAgo(s.mins)}</span>
+                      </span>
+                      <span className="line-clamp-3 font-serif text-[17px] font-medium leading-snug text-ink transition-colors group-hover:text-red sm:text-[18px]">
+                        {s.title}
+                      </span>
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           ) : results.length === 0 ? (
             <p className="p-6 text-center text-muted">Nothing found for “{q}”. Try a different word.</p>

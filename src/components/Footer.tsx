@@ -35,7 +35,7 @@ function Box({
     <section
       aria-label={title}
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-white/70 p-5 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.03] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] sm:p-6",
+        "relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-white/70 p-5 backdrop-blur-xl shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.03] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] sm:p-6",
         className,
       )}
     >
@@ -66,15 +66,21 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
 
       <div className="relative mx-auto max-w-[1400px] px-4 pb-8 pt-12 sm:px-8 sm:pt-16">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left: logo + email pill */}
-          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between lg:col-span-4 lg:flex-col lg:items-start lg:justify-start lg:gap-7">
+          {/* Left: logo, short about text, email pill */}
+          <div className="relative z-10 flex flex-col items-start gap-5 lg:col-span-4 lg:gap-6">
             <a href="#top" aria-label="True Premise International News, back to top" className="block">
               <BrandLogo className="h-12 sm:h-14 lg:h-16" />
             </a>
 
+            <p className="max-w-md text-[14.5px] leading-[1.75] text-muted sm:text-[15px]">
+              True Premise is an independent news site that reports on the world as it is. We cover politics, business,
+              technology, health, security and more from six regions. Every story is checked before we publish it. Our aim
+              is simple: clear facts that you can trust.
+            </p>
+
             <a
               href={`mailto:${EMAIL}`}
-              className="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-line bg-white/80 py-2.5 pl-4 pr-3.5 text-[14px] font-medium text-ink shadow-[0_10px_30px_-18px_rgba(9,9,11,0.35)] transition duration-300 hover:border-red/60 hover:shadow-[0_14px_34px_-14px_rgba(225,6,19,0.5)] dark:bg-white/[0.04]"
+              className="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-line bg-white/80 py-2.5 pl-4 pr-3.5 text-[14px] font-medium text-ink shadow-[0_10px_30px_-18px_rgba(9,9,11,0.35)] backdrop-blur-xl transition duration-300 hover:border-red/60 hover:shadow-[0_14px_34px_-14px_rgba(225,6,19,0.5)] dark:bg-white/[0.04]"
             >
               <span aria-hidden className="live-dot-red h-2 w-2 shrink-0 rounded-full bg-red" />
               <span className="truncate">{EMAIL}</span>
@@ -83,7 +89,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           </div>
 
           {/* Right: three boxes */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-[1.7fr_1fr_1fr] lg:col-span-8">
+          <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-[1.7fr_1fr_1fr] lg:col-span-8">
             <Box title="Categories" count={CATEGORIES.length} className="col-span-2 md:col-span-1">
               <ul className="grid grid-cols-2 gap-x-4">
                 {CATEGORIES.map((c) => (
@@ -125,17 +131,17 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           </div>
         </div>
 
-        {/* Big red outline wordmark, sits right under the boxes */}
+        {/* Big red outline wordmark: pulled up so about half of it sits behind the boxes (background layer) */}
         <div
           aria-hidden
-          className="pointer-events-none mt-5 select-none text-center font-serif text-[17vw] font-semibold uppercase leading-[0.82] tracking-tighter text-transparent sm:mt-6 sm:text-[13vw] min-[1500px]:text-[195px]"
-          style={{ WebkitTextStroke: "1.5px rgba(225,6,19,0.8)" }}
+          className="pointer-events-none relative z-0 -mt-[0.4em] select-none text-center font-serif text-[17vw] font-semibold uppercase leading-[0.82] tracking-tighter text-transparent sm:text-[13vw] min-[1500px]:text-[195px]"
+          style={{ WebkitTextStroke: "1.5px rgba(225,6,19,0.7)" }}
         >
           True Premise
         </div>
 
         {/* Line + legal row */}
-        <div className="mt-5 flex flex-col gap-5 border-t border-line pt-5 text-sm text-muted sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative z-10 mt-5 flex flex-col gap-5 border-t border-line pt-5 text-sm text-muted sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] leading-relaxed sm:text-sm">
             © 2026 True Premise International News | truepremise.tech | All rights reserved.
           </p>
