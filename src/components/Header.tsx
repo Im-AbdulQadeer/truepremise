@@ -256,7 +256,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
             )}
             {menu === "regions" && (
               <div className="p-8">
-                <p className="mb-4 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Reporting from six regions</p>
+                <p className="mb-4 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">News from six regions</p>
                 <div className="grid grid-cols-6 gap-3">
                   {REGIONS.map((r) => (
                     <button
@@ -316,10 +316,10 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
           }}
           className="mt-6 flex items-center gap-3 whitespace-nowrap rounded-2xl border border-line bg-surface px-4 py-3.5 text-left text-muted"
         >
-          <IconSearch className="h-5 w-5 shrink-0" /> Search True Premise…
+          <IconSearch className="h-5 w-5 shrink-0" /> Search True Premise
         </button>
 
-        <p className="mb-3 mt-8 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Pages</p>
+        <p className="mb-3 mt-8 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Main sections</p>
         <div className="grid grid-cols-2 gap-2">
           {PRIMARY.map((c) => (
             <button
@@ -363,7 +363,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
           onClick={() => setDrawer(false)}
           className="mt-8 rounded-full bg-gradient-to-b from-[#ff2b38] to-red py-3.5 text-center font-semibold text-white shadow-[0_10px_28px_-10px_rgba(225,6,19,0.9)]"
         >
-          Subscribe to the briefing
+          Get the daily briefing
         </a>
       </aside>
 
@@ -432,7 +432,7 @@ function SearchOverlay({ onClose, onPick }: { onClose: () => void; onPick: (f: F
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search headlines, topics, regions, reporters…"
+            placeholder="Search headlines, topics, regions or reporters"
             className="w-full bg-transparent text-lg text-ink outline-none placeholder:text-muted"
           />
           <button onClick={onClose} className="rounded-md border border-line px-2 py-1 font-mono text-[10px] text-muted">
@@ -442,7 +442,7 @@ function SearchOverlay({ onClose, onPick }: { onClose: () => void; onPick: (f: F
         <div className="max-h-[60vh] overflow-y-auto p-3">
           {q.trim() === "" ? (
             <div className="p-3">
-              <p className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Trending topics</p>
+              <p className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Popular topics</p>
               <div className="flex flex-wrap gap-2">
                 {(["Technology", "Economy", "Environment", "Security", "Health", "Politics", "Sports"] as Category[]).map((c) => (
                   <button
@@ -468,7 +468,7 @@ function SearchOverlay({ onClose, onPick }: { onClose: () => void; onPick: (f: F
               </div>
             </div>
           ) : results.length === 0 ? (
-            <p className="p-6 text-center text-muted">No stories found for “{q}”.</p>
+            <p className="p-6 text-center text-muted">Nothing found for “{q}”. Try a different word.</p>
           ) : (
             <ul className="space-y-1">
               {results.map((s) => (

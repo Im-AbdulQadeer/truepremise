@@ -88,7 +88,7 @@ export function Hero() {
             {/* live readers pill */}
             <div className="absolute right-4 top-4 z-20 hidden items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] backdrop-blur-xl sm:flex">
               <span className="live-dot-red h-2 w-2 rounded-full bg-red" />
-              {byId(HERO_IDS[i]).views?.toLocaleString("en-GB")} reading
+              {byId(HERO_IDS[i]).views?.toLocaleString("en-GB")} reading now
             </div>
 
             {/* slide controls */}

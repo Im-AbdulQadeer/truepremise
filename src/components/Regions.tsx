@@ -8,7 +8,7 @@ export function Regions({ onFilter }: { onFilter: (f: Filter) => void }) {
   const [active, setActive] = useState(3);
   return (
     <section id="regions" className="mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8">
-      <SectionHeader eyebrow="Our newsrooms" title="Reporting from every region" />
+      <SectionHeader eyebrow="Where we report from" title="News from every region" />
       <Reveal>
         <div className="grid grid-cols-2 gap-3 lg:flex lg:h-[480px] lg:gap-4">
           {REGIONS.map((r, i) => {

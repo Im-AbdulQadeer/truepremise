@@ -100,7 +100,7 @@ export function PoliticsSection({ onFilter }: { onFilter: OnFilter }) {
     <section id="sec-politics" className="mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8">
       <SectionHeader
         eyebrow="Politics & World"
-        title="Power, policy and the world stage"
+        title="Who holds power, and what they do with it"
         action="All politics"
         onAction={() => onFilter({ kind: "cat", value: "Politics" })}
       />
@@ -148,7 +148,7 @@ function DuoPanel({ cat, lead, more, onFilter }: { cat: Category; lead: Story; m
 export function EconomySection({ onFilter }: { onFilter: OnFilter }) {
   return (
     <section id="sec-business" className="mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8">
-      <SectionHeader eyebrow="Business & Economy" title="Where the money moves" />
+      <SectionHeader eyebrow="Business & Economy" title="Where the money is going" />
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
         <Reveal>
           <DuoPanel cat="Business" lead={byId(15)} more={ids(29, 3)} onFilter={onFilter} />
@@ -186,7 +186,7 @@ export function FrontierSection({ onFilter }: { onFilter: OnFilter }) {
                 <span className="h-px w-5 bg-red" /> Technology & Science
               </span>
               <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-5xl">
-                The <span className="italic text-silver-grad">frontier</span>, explained
+                What's <span className="italic text-silver-grad">new</span> in tech and science
               </h2>
             </div>
             <div className="flex gap-2">
@@ -225,7 +225,7 @@ export function SecuritySection({ onFilter }: { onFilter: OnFilter }) {
     <section id="sec-security" className="mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8">
       <SectionHeader
         eyebrow="Security & Defence"
-        title="Conflict, cyber and command"
+        title="Conflict, cyber attacks and defence"
         action="All security"
         onAction={() => onFilter({ kind: "cat", value: "Security" })}
       />
@@ -265,7 +265,7 @@ export function RailSection({ onFilter }: { onFilter: OnFilter }) {
           <span className="mb-2 inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-red">
             <span className="h-px w-5 bg-red" /> Health & Environment
           </span>
-          <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">People and planet</h2>
+          <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">Health and the planet</h2>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -310,7 +310,7 @@ export function CultureSection({ onFilter }: { onFilter: OnFilter }) {
     <section id="sec-culture" className="mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8">
       <SectionHeader
         eyebrow="Society, Culture & More"
-        title="How we live now"
+        title="How people live today"
         action="All culture"
         onAction={() => onFilter({ kind: "cat", value: "Culture" })}
       />

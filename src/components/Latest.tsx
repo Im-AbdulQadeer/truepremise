@@ -119,7 +119,7 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
                 onClick={() => setLimit((l) => l + 6)}
                 className="group inline-flex items-center gap-3 rounded-full border border-line bg-surface px-7 py-3.5 text-sm font-semibold transition hover:border-red/60"
               >
-                Load more stories <span className="text-muted">({list.length - limit})</span>
+                Show more stories <span className="text-muted">({list.length - limit})</span>
                 <IconArrow className="h-4 w-4 rotate-90 transition-transform group-hover:translate-y-0.5" />
               </button>
             </div>

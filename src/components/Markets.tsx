@@ -37,7 +37,7 @@ export function Markets() {
         <div className="flex items-stretch gap-3 overflow-hidden rounded-[24px] border border-line bg-surface p-2 sm:p-3">
           <div className="hidden shrink-0 flex-col justify-center rounded-2xl bg-ink px-5 text-bg md:flex">
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-60">Markets</span>
-            <span className="font-serif text-xl font-semibold">Live board</span>
+            <span className="font-serif text-xl font-semibold">Live prices</span>
           </div>
           <div className="no-scrollbar -mx-1 flex flex-1 snap-x gap-2 overflow-x-auto px-1">
             {MARKETS.map((m) => {

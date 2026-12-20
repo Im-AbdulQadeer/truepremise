@@ -47,8 +47,8 @@ export const timeAgo = (mins: number) => {
 export const STORIES: Story[] = [
   {
     id: 1,
-    title: "Lawmakers pass historic electoral reform after a 19-hour overnight session",
-    dek: "A 312–284 vote ends seven months of deadlock and rewrites how citizens will elect their parliament from 2028, in the biggest constitutional shake-up in a generation.",
+    title: "Lawmakers pass electoral reform after 19-hour overnight session",
+    dek: "The 312 to 284 vote ends seven months of deadlock. From 2028, citizens will elect their parliament under new rules. It's the biggest change to the constitution in a generation.",
     cat: "Politics",
     region: "Europe",
     img: 21358217,
@@ -59,8 +59,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 2,
-    title: "Monsoon floods displace more than 400,000 as rescuers race to reach cut-off districts",
-    dek: "Army helicopters and volunteer boat crews are ferrying food and medicine to towns isolated for four days.",
+    title: "Monsoon floods displace more than 400,000 as rescuers try to reach cut-off districts",
+    dek: "Army helicopters and volunteer boat crews are carrying food and medicine to towns that have been isolated for four days.",
     cat: "Environment",
     region: "Asia",
     img: 33779919,
@@ -71,8 +71,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 3,
-    title: "Global markets slide as bond yields climb to their highest level in 15 years",
-    dek: "Investors reprice rate expectations after a surprise inflation print rattles equities from New York to Tokyo.",
+    title: "Global markets fall as bond yields hit a 15-year high",
+    dek: "A surprise inflation reading forced investors to rethink interest rate expectations. Stocks dropped from New York to Tokyo.",
     cat: "Business",
     region: "Americas",
     img: 35118208,
@@ -83,8 +83,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 4,
-    title: "Chipmakers unveil first commercial 1.4-nanometre processors, reshaping the AI hardware race",
-    dek: "The new silicon promises double the efficiency for data-centre workloads — and a fresh geopolitical flashpoint.",
+    title: "Chipmakers launch first 1.4-nanometre processors, raising the stakes in the AI hardware race",
+    dek: "The new chips are twice as efficient for data-centre work. They also add a fresh source of tension between governments.",
     cat: "Technology",
     region: "Asia",
     img: 28767589,
@@ -95,8 +95,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 5,
-    title: "Naval powers agree joint patrols to protect critical shipping lanes",
-    dek: "Eleven navies will coordinate escorts through three of the world's busiest maritime chokepoints.",
+    title: "Naval powers agree to joint patrols of key shipping lanes",
+    dek: "Eleven navies will coordinate escorts through three of the world's busiest sea chokepoints.",
     cat: "Defence",
     region: "Europe",
     img: 18959229,
@@ -107,8 +107,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 6,
-    title: "Private lunar lander clears final test as the next crewed mission window opens",
-    dek: "Engineers confirm the descent engine performed flawlessly across 40 simulated landings.",
+    title: "Private lunar lander passes final test as the window for the next crewed mission opens",
+    dek: "Engineers say the descent engine worked without a fault in 40 simulated landings.",
     cat: "Science",
     region: "Americas",
     img: 586054,
@@ -119,8 +119,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 7,
-    title: "Once-a-year malaria vaccine shows 82% protection in children, trial finds",
-    dek: "Researchers call the result across five African countries a 'turning point' for the world's deadliest parasitic disease.",
+    title: "Once-a-year malaria vaccine protects 82% of children in trial",
+    dek: "Researchers tested it in five African countries. They call the result a 'turning point' against the world's deadliest parasitic disease.",
     cat: "Health",
     region: "Africa",
     img: 6129209,
@@ -131,8 +131,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 8,
-    title: "Eurozone inflation cools to 2.1%, handing the central bank room to cut rates",
-    dek: "Falling energy costs and softer services prices put the 2% target within reach for the first time in three years.",
+    title: "Eurozone inflation falls to 2.1%, giving the central bank room to cut rates",
+    dek: "Cheaper energy and softer services prices bring the 2% target within reach for the first time in three years.",
     cat: "Economy",
     region: "Europe",
     img: 17311127,
@@ -144,7 +144,7 @@ export const STORIES: Story[] = [
   {
     id: 9,
     title: "Inside the gallery rewriting the story of modern European sculpture",
-    dek: "A radical rehang places forgotten women artists at the centre of the 20th-century canon.",
+    dek: "A full rehang puts forgotten women artists at the centre of 20th-century art.",
     cat: "Culture",
     region: "Europe",
     img: 31267774,
@@ -155,8 +155,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 10,
-    title: "Why a generation of graduates is rewriting the rules of work",
-    dek: "Four-day weeks, portfolio careers and AI co-pilots: employers are scrambling to keep up with Gen Z expectations.",
+    title: "Why a generation of graduates is changing the rules of work",
+    dek: "They want four-day weeks, several careers at once and AI assistants. Employers are struggling to keep up with Gen Z.",
     cat: "Society",
     region: "Europe",
     img: 7972324,
@@ -167,8 +167,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 11,
-    title: "Authorities tighten security in the capital as mass demonstration enters its third day",
-    dek: "Transport links are restricted around the central district while organisers call for a general strike.",
+    title: "Authorities tighten security in the capital as mass protest enters third day",
+    dek: "Transport is restricted around the central district. Organisers are calling for a general strike.",
     cat: "Security",
     region: "Asia",
     img: 13452186,
@@ -180,7 +180,7 @@ export const STORIES: Story[] = [
   {
     id: 12,
     title: "Nairobi hosts continental summit on the future of African trade",
-    dek: "Heads of state meet to accelerate the single market that could unite 1.4 billion consumers.",
+    dek: "Heads of state are meeting to speed up a single market that could serve 1.4 billion consumers.",
     cat: "World",
     region: "Africa",
     img: 36202135,
@@ -191,8 +191,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 13,
-    title: "Gulf states unveil $60bn rail and port corridor linking three seas",
-    dek: "The ambitious network is designed to cut freight times between Asia and Europe by nearly a week.",
+    title: "Gulf states announce $60bn rail and port corridor linking three seas",
+    dek: "The network aims to cut freight times between Asia and Europe by almost a week.",
     cat: "World",
     region: "Middle East",
     img: 30554306,
@@ -203,8 +203,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 14,
-    title: "Australia's largest solar–wind hybrid farm switches on, powering 1.2 million homes",
-    dek: "The project, built in just 26 months, is expected to cut national emissions by 6 million tonnes a year.",
+    title: "Australia's largest solar and wind farm switches on, powering 1.2 million homes",
+    dek: "Built in just 26 months, the project should cut the country's emissions by 6 million tonnes a year.",
     cat: "Environment",
     region: "Oceania",
     img: 9800092,
@@ -215,8 +215,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 15,
-    title: "Port congestion eases as shipping giants reroute Asia–Europe cargo",
-    dek: "Container rates fall for the fifth straight week, bringing relief to retailers ahead of peak season.",
+    title: "Port congestion eases as shipping lines reroute cargo between Asia and Europe",
+    dek: "Container rates have fallen for a fifth week in a row. That's welcome news for retailers before the peak season.",
     cat: "Business",
     region: "Asia",
     img: 6572432,
@@ -227,8 +227,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 16,
-    title: "Regulators open inquiry into how AI models are trained on news archives",
-    dek: "Publishers say millions of articles were used without consent; developers argue fair-use protections apply.",
+    title: "Regulators open inquiry into use of news archives to train AI models",
+    dek: "Publishers say millions of articles were used without permission. Developers say fair-use protections apply.",
     cat: "Technology",
     region: "Americas",
     img: 30547568,
@@ -239,8 +239,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 17,
-    title: "Europe's repair-first law takes effect, forcing phone makers to open up hardware",
-    dek: "Spare parts, manuals and software support must now be available for seven years after purchase.",
+    title: "Europe's repair law takes effect, forcing phone makers to open up their hardware",
+    dek: "Phone makers must now supply spare parts, manuals and software support for seven years after a sale.",
     cat: "Technology",
     region: "Europe",
     img: 9242891,
@@ -252,7 +252,7 @@ export const STORIES: Story[] = [
   {
     id: 18,
     title: "Reusable heavy-lift rocket completes tenth flight in record turnaround",
-    dek: "Nine days between launches — a milestone engineers say makes routine deep-space cargo economically viable.",
+    dek: "Only nine days passed between launches. Engineers say that makes regular cargo runs to deep space affordable.",
     cat: "Science",
     region: "Americas",
     img: 18015296,
@@ -264,7 +264,7 @@ export const STORIES: Story[] = [
   {
     id: 19,
     title: "Doctors warn of winter surge as new respiratory strain spreads through hospitals",
-    dek: "Emergency wards report a 30% jump in admissions among over-65s in just two weeks.",
+    dek: "Emergency wards report a 30% rise in admissions among people over 65 in just two weeks.",
     cat: "Health",
     region: "Americas",
     img: 6129444,
@@ -276,7 +276,7 @@ export const STORIES: Story[] = [
   {
     id: 20,
     title: "Hospital staffing crisis deepens as nurses vote on national strike",
-    dek: "Unions say vacancies have reached a record 47,000 while overtime pay has been frozen for two years.",
+    dek: "Unions say vacancies have hit a record 47,000. They add that overtime pay has been frozen for two years.",
     cat: "Health",
     region: "Europe",
     img: 4173244,
@@ -288,7 +288,7 @@ export const STORIES: Story[] = [
   {
     id: 21,
     title: "Coastal villages relocate as sea levels rise faster than forecast",
-    dek: "A new satellite study finds the rate of rise has doubled in the Bay of Bengal since 2010.",
+    dek: "A new satellite study finds that the rate of rise in the Bay of Bengal has doubled since 2010.",
     cat: "Environment",
     region: "Asia",
     img: 14823613,
@@ -299,8 +299,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 22,
-    title: "Navy commissions new frigate as fleet modernisation accelerates",
-    dek: "The vessel is the first of a 12-ship class built around autonomous sensors and long-range missiles.",
+    title: "Navy commissions new frigate as fleet upgrade speeds up",
+    dek: "It's the first of 12 ships in a class built around autonomous sensors and long-range missiles.",
     cat: "Defence",
     region: "Americas",
     img: 7994998,
@@ -312,7 +312,7 @@ export const STORIES: Story[] = [
   {
     id: 23,
     title: "Thousands march in the capital demanding cost-of-living relief",
-    dek: "Unions and student groups converge on parliament calling for energy price caps and rent controls.",
+    dek: "Unions and student groups gathered outside parliament. They want energy price caps and rent controls.",
     cat: "Politics",
     region: "Europe",
     img: 9739638,
@@ -323,8 +323,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 24,
-    title: "Senator unveils bipartisan plan to overhaul campaign finance",
-    dek: "The draft bill would cap anonymous donations and speed up disclosure to 48 hours.",
+    title: "Senator presents bipartisan plan to overhaul campaign finance",
+    dek: "The draft bill would cap anonymous donations and cut the disclosure deadline to 48 hours.",
     cat: "Politics",
     region: "Americas",
     img: 21335291,
@@ -335,7 +335,7 @@ export const STORIES: Story[] = [
   },
   {
     id: 25,
-    title: "Seoul's biennale turns the entire city into a living gallery",
+    title: "Seoul's biennale turns the whole city into a gallery",
     dek: "Subway stations, rooftops and riverbanks host 140 artists from 52 countries.",
     cat: "Culture",
     region: "Asia",
@@ -347,8 +347,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 26,
-    title: "A new wave of museums is putting visitors inside the artwork",
-    dek: "Immersive, sensor-driven galleries are drawing record crowds — and a heated debate about what art is for.",
+    title: "A new wave of museums puts visitors inside the artwork",
+    dek: "Immersive, sensor-driven galleries are drawing record crowds. They're also fuelling a heated debate about what art is for.",
     cat: "Culture",
     region: "Americas",
     img: 13432768,
@@ -359,8 +359,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 27,
-    title: "University applications from mature students hit an all-time high",
-    dek: "Career changers now account for one in five new enrolments as industries retool for automation.",
+    title: "University applications from mature students reach an all-time high",
+    dek: "Career changers now make up one in five new enrolments as industries adapt to automation.",
     cat: "Society",
     region: "Europe",
     img: 8197508,
@@ -372,7 +372,7 @@ export const STORIES: Story[] = [
   {
     id: 28,
     title: "Jobs report beats forecasts, but wage growth slows for a third month",
-    dek: "Employers added 238,000 positions in October while average hourly earnings rose just 0.2%.",
+    dek: "Employers added 238,000 jobs in October, but average hourly earnings rose only 0.2%.",
     cat: "Economy",
     region: "Americas",
     img: 534216,
@@ -383,8 +383,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 29,
-    title: "Dubai logs record foreign investment as tourism rebounds",
-    dek: "Hospitality and logistics lead a 28% year-on-year jump in new capital commitments.",
+    title: "Dubai records highest ever foreign investment as tourism recovers",
+    dek: "Hospitality and logistics lead a 28% jump in new investment pledges compared with last year.",
     cat: "Business",
     region: "Middle East",
     img: 19612315,
@@ -396,7 +396,7 @@ export const STORIES: Story[] = [
   {
     id: 30,
     title: "Sydney Harbour ferries go electric in A$400m overhaul",
-    dek: "Silent, zero-emission vessels will begin carrying commuters across the harbour next summer.",
+    dek: "Quiet, zero-emission boats will start carrying commuters across the harbour next summer.",
     cat: "Others",
     region: "Oceania",
     img: 33378301,
@@ -407,7 +407,7 @@ export const STORIES: Story[] = [
   },
   {
     id: 31,
-    title: "Nairobi's tech boom lures global venture capital as the shilling stabilises",
+    title: "Nairobi's tech boom draws global venture capital as the shilling steadies",
     dek: "Fintech and climate-tech start-ups raised a record $1.9bn across East Africa this year.",
     cat: "Economy",
     region: "Africa",
@@ -431,7 +431,7 @@ export const STORIES: Story[] = [
   },
   {
     id: 33,
-    title: "Pacific nations sign landmark climate-resilience pact in Sydney",
+    title: "Pacific nations sign climate-resilience pact in Sydney",
     dek: "Fourteen island states secure a $3bn fund for seawalls, relocation and early-warning systems.",
     cat: "World",
     region: "Oceania",
@@ -444,7 +444,7 @@ export const STORIES: Story[] = [
   {
     id: 34,
     title: "UN General Assembly opens with debt relief and climate finance at the top of the agenda",
-    dek: "Developing economies press wealthy nations to deliver long-promised funding commitments.",
+    dek: "Developing economies are pressing wealthy nations to deliver funding they promised long ago.",
     cat: "World",
     region: "Americas",
     img: 12589487,
@@ -455,8 +455,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 35,
-    title: "Twenty nations sign sweeping trade accord after three days of talks",
-    dek: "Negotiators agree to cut tariffs on 9,000 product lines and set common digital-trade rules.",
+    title: "Twenty nations sign trade accord after three days of talks",
+    dek: "Negotiators agreed to cut tariffs on 9,000 product lines and to set shared rules for digital trade.",
     cat: "World",
     region: "Europe",
     img: 6949931,
@@ -467,8 +467,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 36,
-    title: "The quiet green revolution: how one city is reclaiming its parks",
-    dek: "Rewilded corridors, rooftop farms and car-free avenues are changing the way New Yorkers live.",
+    title: "How one city is winning its parks back",
+    dek: "Rewilded corridors, rooftop farms and car-free avenues are changing how New Yorkers live.",
     cat: "Others",
     region: "Americas",
     img: 38048122,
@@ -480,7 +480,7 @@ export const STORIES: Story[] = [
   {
     id: 37,
     title: "Regional airlines reroute as airspace restrictions tighten across the Gulf",
-    dek: "Carriers add up to 90 minutes to key long-haul routes as authorities widen no-fly corridors.",
+    dek: "Carriers are adding up to 90 minutes to key long-haul routes as authorities widen no-fly corridors.",
     cat: "Security",
     region: "Middle East",
     img: 28350363,
@@ -491,8 +491,8 @@ export const STORIES: Story[] = [
   },
   {
     id: 38,
-    title: "Record crowds as the continental football cup opens with a night of upsets",
-    dek: "Three of the pre-tournament favourites drop points on opening night as stadiums sell out across the host nations.",
+    title: "Record crowds as continental football cup opens with a night of upsets",
+    dek: "Three pre-tournament favourites dropped points on opening night, and stadiums sold out across the host nations.",
     cat: "Sports",
     region: "Europe",
     img: 30651230,
@@ -507,21 +507,21 @@ export const byId = (id: number) => STORIES.find((s) => s.id === id)!;
 export const inCat = (...cats: Category[]) => STORIES.filter((s) => cats.includes(s.cat));
 
 export const BREAKING = [
-  "Parliament approves electoral reform bill 312–284 after overnight session",
+  "Parliament approves electoral reform bill 312 to 284 after overnight session",
   "Monsoon floods: death toll rises as rescue operations expand in northern districts",
-  "Bond yields hit 15-year high — major indices open lower in Europe and Asia",
-  "Naval coalition confirms first joint patrol of strategic shipping lane",
+  "Bond yields hit 15-year high as major indices open lower in Europe and Asia",
+  "Naval coalition confirms first joint patrol of a key shipping lane",
   "Health agency approves once-a-year malaria vaccine for children under five",
-  "Summit in Nairobi: leaders sign roadmap for single African market",
+  "Nairobi summit: leaders sign roadmap for a single African market",
 ];
 
 export const REGION_META: Record<Region, { img: number; blurb: string; count?: number }> = {
-  Africa: { img: 36202135, blurb: "Trade, tech and transformation across 54 nations" },
+  Africa: { img: 36202135, blurb: "Trade, technology and change across 54 nations" },
   Americas: { img: 38048122, blurb: "From Washington to São Paulo" },
-  Asia: { img: 31048512, blurb: "The engines of the global economy" },
+  Asia: { img: 31048512, blurb: "Home to many of the world's biggest economies" },
   Europe: { img: 21358217, blurb: "Politics, power and the single market" },
   "Middle East": { img: 30554306, blurb: "Energy, diplomacy and security" },
-  Oceania: { img: 33378301, blurb: "Pacific voices, rising seas" },
+  Oceania: { img: 33378301, blurb: "Pacific voices and rising seas" },
 };
 
 export const MARKETS = [

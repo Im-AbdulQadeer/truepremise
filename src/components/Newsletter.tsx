@@ -3,9 +3,9 @@ import { cn } from "../utils/cn";
 import { IconCheck, IconMail, Reveal } from "./ui";
 
 const LISTS = [
-  { id: "morning", name: "The Morning Briefing", desc: "Seven stories, 5 minutes, 6am GMT" },
-  { id: "markets", name: "Markets Weekly", desc: "Fridays: what moved and why" },
-  { id: "frontier", name: "Frontier", desc: "Tech, AI & science — twice a week" },
+  { id: "morning", name: "The Morning Briefing", desc: "Seven stories in five minutes, at 6am GMT" },
+  { id: "markets", name: "Markets Weekly", desc: "Every Friday: what moved and why" },
+  { id: "frontier", name: "Frontier", desc: "Tech, AI and science, twice a week" },
 ];
 
 export function Newsletter() {
@@ -45,7 +45,7 @@ export function Newsletter() {
                 Start your day with the <span className="italic text-silver-grad">true premise.</span>
               </h2>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-white/65">
-                Independent, fact-checked reporting from six regions — distilled into a briefing you'll actually finish. Free, always.
+                Independent, fact-checked reporting from six regions, in a briefing short enough to finish. It's free.
               </p>
               <div className="mt-8 flex items-center gap-4">
                 <div className="flex -space-x-3">
@@ -60,7 +60,7 @@ export function Newsletter() {
                   ))}
                 </div>
                 <p className="text-sm text-white/60">
-                  <strong className="text-white">1.2 million</strong> readers subscribed
+                  <strong className="text-white">1.2 million</strong> readers subscribe
                 </p>
               </div>
             </div>
@@ -73,7 +73,7 @@ export function Newsletter() {
                   </span>
                   <h3 className="font-serif text-3xl font-semibold">You're on the list.</h3>
                   <p className="mt-2 max-w-xs text-white/65">
-                    Check <strong className="text-white">{email}</strong> to confirm your subscription. Your first briefing arrives tomorrow.
+                    Check <strong className="text-white">{email}</strong> and confirm your subscription. Your first briefing arrives tomorrow.
                   </p>
                   <button
                     onClick={() => {
@@ -87,7 +87,7 @@ export function Newsletter() {
                 </div>
               ) : (
                 <form onSubmit={submit} noValidate>
-                  <p className="mb-4 font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/50">Choose your briefings</p>
+                  <p className="mb-4 font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/50">Pick your briefings</p>
                   <div className="space-y-2.5">
                     {LISTS.map((l) => {
                       const on = picked.includes(l.id);
@@ -145,8 +145,8 @@ export function Newsletter() {
                   </div>
                   <p className={cn("mt-3 text-sm", state === "error" ? "text-[#ff6b73]" : "text-white/40")} role="status">
                     {state === "error"
-                      ? "Please enter a valid email and pick at least one briefing."
-                      : "No spam. Unsubscribe in one click. See our Privacy policy."}
+                      ? "Enter a valid email address and pick at least one briefing."
+                      : "No spam. Unsubscribe with one click. Read our Privacy policy."}
                   </p>
                 </form>
               )}
