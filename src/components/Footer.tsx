@@ -35,7 +35,7 @@ function Box({
     <section
       aria-label={title}
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-white/70 p-5 backdrop-blur-xl shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.03] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] sm:p-6",
+        "relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-white/45 p-5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.05] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] sm:p-6",
         className,
       )}
     >
@@ -49,7 +49,7 @@ function Box({
           {String(count).padStart(2, "0")}
         </span>
       </header>
-      <div className="relative">{children}</div>
+      <div className="relative flex flex-1 flex-col">{children}</div>
     </section>
   );
 }
@@ -58,13 +58,13 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
   return (
     <footer
       id="footer"
-      className="relative mt-20 overflow-hidden bg-[#fafafa] text-ink dark:bg-[#030304] sm:mt-28"
+      className="relative mt-20 overflow-hidden bg-[#fafafa]/80 text-ink backdrop-blur-xl dark:bg-[#030304]/80 sm:mt-28"
     >
       {/* top hairline + ambient glow */}
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red to-transparent" />
       <div className="pointer-events-none absolute -top-40 left-1/2 h-72 w-[700px] max-w-full -translate-x-1/2 rounded-full bg-red/[0.10] blur-[120px] dark:bg-red/20" />
 
-      <div className="relative mx-auto max-w-[1400px] px-4 pb-8 pt-12 sm:px-8 sm:pt-16">
+      <div className="relative mx-auto max-w-[1400px] px-4 pb-6 pt-12 sm:px-8 sm:pt-16">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left: logo, short about text, email pill */}
           <div className="relative z-10 flex flex-col items-start gap-5 lg:col-span-4 lg:gap-6">
@@ -91,7 +91,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           {/* Right: three boxes */}
           <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-[1.7fr_1fr_1fr] lg:col-span-8">
             <Box title="Categories" count={CATEGORIES.length} className="col-span-2 md:col-span-1">
-              <ul className="grid grid-cols-2 gap-x-4">
+              <ul className="grid flex-1 grid-cols-2 content-between gap-x-4">
                 {CATEGORIES.map((c) => (
                   <li key={c}>
                     <button type="button" onClick={() => onFilter({ kind: "cat", value: c })} className={rowClass}>
@@ -104,7 +104,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
             </Box>
 
             <Box title="Regions" count={REGIONS.length}>
-              <ul>
+              <ul className="flex flex-1 flex-col justify-between">
                 {REGIONS.map((r) => (
                   <li key={r}>
                     <button type="button" onClick={() => onFilter({ kind: "region", value: r })} className={rowClass}>
@@ -117,7 +117,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
             </Box>
 
             <Box title="True Premise" count={FOOTER_LINKS.length}>
-              <ul>
+              <ul className="flex flex-1 flex-col justify-between">
                 {FOOTER_LINKS.map((l) => (
                   <li key={l}>
                     <a href="#footer" className={rowClass}>
@@ -131,17 +131,17 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           </div>
         </div>
 
-        {/* Big red outline wordmark: pulled up so about half of it sits behind the boxes (background layer) */}
+        {/* Big red outline wordmark: pulled up so about half of it sits behind the glass boxes (background layer) */}
         <div
           aria-hidden
-          className="pointer-events-none relative z-0 -mt-[0.4em] select-none text-center font-serif text-[17vw] font-semibold uppercase leading-[0.82] tracking-tighter text-transparent sm:text-[13vw] min-[1500px]:text-[195px]"
+          className="pointer-events-none relative z-0 -mb-[0.04em] -mt-[0.46em] select-none text-center font-serif text-[17vw] font-semibold uppercase leading-[0.82] tracking-tighter text-transparent sm:text-[13vw] min-[1500px]:text-[195px]"
           style={{ WebkitTextStroke: "1.5px rgba(225,6,19,0.7)" }}
         >
           True Premise
         </div>
 
         {/* Line + legal row */}
-        <div className="relative z-10 mt-5 flex flex-col gap-5 border-t border-line pt-5 text-sm text-muted sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative z-10 mt-2 flex flex-col gap-4 border-t border-line pt-4 text-sm text-muted sm:mt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] leading-relaxed sm:text-sm">
             © 2026 True Premise International News | truepremise.tech | All rights reserved.
           </p>

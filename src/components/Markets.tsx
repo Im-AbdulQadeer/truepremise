@@ -34,7 +34,7 @@ export function Markets() {
   return (
     <section className="mx-auto max-w-[1400px] px-3 pt-4 sm:px-6 lg:px-8" aria-label="Markets">
       <Reveal>
-        <div className="flex items-stretch gap-3 overflow-hidden rounded-[24px] border border-line bg-surface p-2 sm:p-3">
+        <div className="flex items-stretch gap-3 overflow-hidden rounded-[24px] border border-line glass p-2 sm:p-3">
           <div className="hidden shrink-0 flex-col justify-center rounded-2xl bg-ink px-5 text-bg md:flex">
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-60">Markets</span>
             <span className="font-serif text-xl font-semibold">Live prices</span>

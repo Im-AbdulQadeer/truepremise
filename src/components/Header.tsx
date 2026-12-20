@@ -248,7 +248,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
                       aria-current={catActive(c) ? "page" : undefined}
                       className={cn(
                         "group relative flex min-h-[92px] flex-col justify-between overflow-hidden rounded-2xl border px-4 py-3.5 text-left transition duration-300 hover:-translate-y-0.5 hover:border-red/40 hover:bg-surface hover:shadow-[0_18px_36px_-22px_rgba(225,6,19,0.55)]",
-                        catActive(c) ? "border-red/50 bg-surface" : "border-line bg-ink/[0.025]",
+                        catActive(c) ? "border-red/50 glass" : "border-line bg-ink/[0.025]",
                       )}
                     >
                       <span
@@ -312,7 +312,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
       />
       <aside
         className={cn(
-          "fixed inset-y-0 right-0 z-[90] flex w-[90%] max-w-[420px] flex-col overflow-y-auto overscroll-contain border-l border-line bg-bg p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] xl:hidden",
+          "fixed inset-y-0 right-0 z-[90] flex w-[90%] max-w-[420px] flex-col overflow-y-auto overscroll-contain border-l border-line bg-bg/85 backdrop-blur-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] xl:hidden",
           drawer ? "translate-x-0" : "translate-x-full",
         )}
         aria-hidden={!drawer}
@@ -332,7 +332,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
             setDrawer(false);
             setSearch(true);
           }}
-          className="mt-6 flex items-center gap-3 whitespace-nowrap rounded-2xl border border-line bg-surface px-4 py-3.5 text-left text-muted"
+          className="mt-6 flex items-center gap-3 whitespace-nowrap rounded-2xl border border-line glass px-4 py-3.5 text-left text-muted"
         >
           <IconSearch className="h-5 w-5 shrink-0" /> Search True Premise
         </button>
@@ -343,7 +343,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
             <button
               key={c}
               onClick={() => pick({ kind: "cat", value: c })}
-              className="flex items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3.5 text-left font-serif text-lg text-ink transition active:bg-red active:text-white"
+              className="flex items-center justify-between rounded-2xl border border-line glass px-4 py-3.5 text-left font-serif text-lg text-ink transition active:bg-red active:text-white"
             >
               {c}
               <IconArrow className="h-4 w-4 text-red" />
@@ -357,7 +357,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
             <button
               key={c}
               onClick={() => pick({ kind: "cat", value: c })}
-              className="rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink active:bg-red active:text-white"
+              className="rounded-full border border-line glass px-4 py-2.5 text-sm font-medium text-ink active:bg-red active:text-white"
             >
               {c}
             </button>
@@ -369,7 +369,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
             <button
               key={r}
               onClick={() => pick({ kind: "region", value: r })}
-              className="flex items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3.5 text-left font-serif text-lg text-ink"
+              className="flex items-center justify-between rounded-2xl border border-line glass px-4 py-3.5 text-left font-serif text-lg text-ink"
             >
               {r}
               <IconArrow className="h-4 w-4 text-red" />
@@ -438,7 +438,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label="Search"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl overflow-hidden rounded-[28px] border border-line bg-bg shadow-[0_40px_120px_-20px_rgba(225,6,19,0.35)]"
+        className="relative w-full max-w-2xl overflow-hidden rounded-[28px] border border-line bg-bg/80 backdrop-blur-2xl shadow-[0_40px_120px_-20px_rgba(225,6,19,0.35)]"
       >
         <span
           aria-hidden
@@ -447,7 +447,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
 
         {/* search box */}
         <div className="relative p-3 sm:p-4">
-          <div className="group flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-3 transition duration-300 focus-within:border-red/60 focus-within:shadow-[0_0_0_4px_rgba(225,6,19,0.12)] sm:px-5 sm:py-3.5">
+          <div className="group flex items-center gap-3 rounded-full border border-line glass px-4 py-3 transition-colors duration-300 focus-within:border-ink/30 sm:px-5 sm:py-3.5">
             <IconSearch className="h-5 w-5 shrink-0 text-red" />
             <input
               ref={inputRef}
@@ -455,7 +455,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search headlines, topics, regions or reporters"
               aria-label="Search True Premise"
-              className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted sm:text-lg"
+              className="bare-input min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-base text-ink placeholder:text-muted sm:text-lg"
             />
             {q && (
               <button
@@ -490,7 +490,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
                   <li key={s.id}>
                     <button
                       onClick={() => open(s.id)}
-                      className="group relative flex h-full w-full flex-col gap-4 overflow-hidden rounded-2xl border border-line bg-surface p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-red/40 hover:shadow-[0_18px_40px_-24px_rgba(225,6,19,0.55)] sm:p-5"
+                      className="group relative flex h-full w-full flex-col gap-4 overflow-hidden rounded-2xl border border-line glass p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-red/40 hover:shadow-[0_18px_40px_-24px_rgba(225,6,19,0.55)] sm:p-5"
                     >
                       <span className="flex items-center justify-between gap-3">
                         <span className="inline-flex items-center rounded-full bg-red/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-red">

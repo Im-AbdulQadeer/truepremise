@@ -111,7 +111,7 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
                 <span>
                   Showing <strong className="font-semibold">{filter.value}</strong> · {list.length} {list.length === 1 ? "story" : "stories"}
                 </span>
-                <button onClick={() => onFilter(null)} className="inline-flex items-center gap-1.5 font-medium text-red hover:underline">
+                <button onClick={() => onFilter(null)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-red transition-colors duration-300 hover:bg-red/10">
                   <IconClose className="h-4 w-4" /> Clear
                 </button>
               </div>
@@ -163,7 +163,7 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
             <div className="mt-6 flex justify-center">
               <button
                 onClick={() => setLimit((l) => l + 6)}
-                className="group inline-flex items-center gap-3 rounded-full border border-line bg-surface px-7 py-3.5 text-sm font-semibold transition hover:border-red/60"
+                className="group inline-flex items-center gap-3 rounded-full border border-line glass px-7 py-3.5 text-sm font-semibold transition hover:border-red/60"
               >
                 Show more stories <span className="text-muted">({list.length - limit})</span>
                 <IconArrow className="h-4 w-4 rotate-90 transition-transform group-hover:translate-y-0.5" />
@@ -186,7 +186,7 @@ function MostRead() {
   const top = [...STORIES].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 6);
   return (
     <Reveal>
-      <div id="most-read" className="relative overflow-hidden rounded-[28px] border border-line bg-surface p-5 sm:p-7">
+      <div id="most-read" className="relative overflow-hidden rounded-[28px] border border-line glass p-5 sm:p-7">
         <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-red/20 blur-3xl" />
         <div className="relative mb-2 flex items-center justify-between">
           <h2 className="font-serif text-2xl font-semibold tracking-tight">Most read</h2>

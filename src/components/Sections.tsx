@@ -110,7 +110,7 @@ export function PoliticsSection({ onFilter }: { onFilter: OnFilter }) {
           <Overlay s={lead} big className="h-[460px] sm:h-[560px] lg:h-full lg:min-h-[560px]" />
         </Reveal>
         <Reveal delay={100} className="lg:col-span-5">
-          <div className="h-full rounded-[28px] border border-line bg-surface px-5 py-2 sm:px-7">
+          <div className="h-full rounded-[28px] border border-line glass px-5 py-2 sm:px-7">
             <div className="divide-y divide-line">
               {rest.map((s) => (
                 <Row key={s.id} s={s} />
@@ -126,7 +126,7 @@ export function PoliticsSection({ onFilter }: { onFilter: OnFilter }) {
 /* ---------- 2. Business & Economy (duo) ---------- */
 function DuoPanel({ cat, lead, more, onFilter }: { cat: Category; lead: Story; more: Story[]; onFilter: OnFilter }) {
   return (
-    <div className="flex h-full flex-col rounded-[32px] border border-line bg-surface p-5 sm:p-7">
+    <div className="flex h-full flex-col rounded-[32px] border border-line glass p-5 sm:p-7">
       <div className="mb-5 flex items-center justify-between">
         <h3 className="font-serif text-2xl font-semibold tracking-tight">{cat}</h3>
         <button
@@ -168,7 +168,7 @@ export function FrontierSection({ onFilter }: { onFilter: OnFilter }) {
   return (
     <section id="sec-technology" className="mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8">
       <Reveal>
-        <div className="grain relative isolate overflow-hidden rounded-[32px] bg-[#050506] p-5 text-white sm:rounded-[44px] sm:p-10 lg:p-14">
+        <div className="grain relative isolate overflow-hidden rounded-[32px] bg-[#050506]/90 backdrop-blur-xl p-5 text-white sm:rounded-[44px] sm:p-10 lg:p-14">
           <div className="absolute -left-32 -top-32 -z-10 h-[420px] w-[420px] rounded-full bg-red/30 blur-[120px]" />
           <div className="absolute -bottom-40 right-0 -z-10 h-[420px] w-[520px] rounded-full bg-white/10 blur-[140px]" />
           <div
@@ -230,7 +230,7 @@ export function SecuritySection({ onFilter }: { onFilter: OnFilter }) {
       />
       <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
         <Reveal className="order-2 lg:order-1 lg:col-span-5">
-          <div className="h-full rounded-[28px] border border-line bg-surface px-5 py-2 sm:px-7">
+          <div className="h-full rounded-[28px] border border-line glass px-5 py-2 sm:px-7">
             <div className="divide-y divide-line">
               {rest.map((s) => (
                 <Row key={s.id} s={s} />
@@ -267,20 +267,20 @@ export function RailSection({ onFilter }: { onFilter: OnFilter }) {
         <div className="flex items-center gap-2">
           <button
             onClick={() => onFilter({ kind: "cat", value: "Health" })}
-            className="hidden rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium transition hover:border-red/60 md:block"
+            className="hidden rounded-full border border-line glass px-4 py-2 text-sm font-medium transition hover:border-red/60 md:block"
           >
             Health
           </button>
           <button
             onClick={() => onFilter({ kind: "cat", value: "Environment" })}
-            className="hidden rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium transition hover:border-red/60 md:block"
+            className="hidden rounded-full border border-line glass px-4 py-2 text-sm font-medium transition hover:border-red/60 md:block"
           >
             Environment
           </button>
-          <button onClick={() => scroll(-1)} aria-label="Scroll left" className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface transition hover:bg-ink hover:text-bg">
+          <button onClick={() => scroll(-1)} aria-label="Scroll left" className="grid h-11 w-11 place-items-center rounded-full border border-line glass transition hover:bg-ink hover:text-bg">
             <IconArrow className="h-4 w-4 rotate-180" />
           </button>
-          <button onClick={() => scroll(1)} aria-label="Scroll right" className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface transition hover:bg-ink hover:text-bg">
+          <button onClick={() => scroll(1)} aria-label="Scroll right" className="grid h-11 w-11 place-items-center rounded-full border border-line glass transition hover:bg-ink hover:text-bg">
             <IconArrow className="h-4 w-4" />
           </button>
         </div>
@@ -288,7 +288,7 @@ export function RailSection({ onFilter }: { onFilter: OnFilter }) {
       <div ref={ref} className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-3 px-3 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:px-0">
         {items.map((s) => (
           <div key={s.id} className="w-[78%] shrink-0 snap-start sm:w-[380px]">
-            <div className="card-glow h-full rounded-[28px] border border-line bg-surface p-3 pb-6">
+            <div className="card-glow h-full rounded-[28px] border border-line glass p-3 pb-6">
               <Tile s={s} aspect="aspect-[4/5]" />
               <p className="mt-3 line-clamp-2 px-1 text-sm leading-relaxed text-muted">{s.dek}</p>
             </div>
@@ -317,7 +317,7 @@ export function CultureSection({ onFilter }: { onFilter: OnFilter }) {
         </Reveal>
         {rest.map((s, n) => (
           <Reveal key={s.id} delay={80 * (n + 1)}>
-            <div className="card-glow h-full rounded-[28px] border border-line bg-surface p-3 pb-5">
+            <div className="card-glow h-full rounded-[28px] border border-line glass p-3 pb-5">
               <Tile s={s} aspect="aspect-[16/10]" />
             </div>
           </Reveal>

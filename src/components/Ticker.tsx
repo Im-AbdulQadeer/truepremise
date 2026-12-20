@@ -39,7 +39,7 @@ export function Ticker() {
               <a
                 key={i}
                 href={articleHref(BREAKING_IDS[i % BREAKING_IDS.length])}
-                className="flex shrink-0 items-center whitespace-nowrap text-[13px] font-medium tracking-[0.005em] text-white/95 transition-colors hover:text-white hover:underline hover:decoration-white/60 hover:underline-offset-4 sm:text-[13.5px]"
+                className="flex shrink-0 items-center whitespace-nowrap text-[13px] font-medium tracking-[0.005em] text-white/90 transition duration-300 hover:text-white hover:[text-shadow:0_0_18px_rgba(255,255,255,0.65)] sm:text-[13.5px]"
               >
                 {t}
                 <span className="mx-5 inline-block h-1 w-1 rounded-full bg-white/60 sm:mx-7" aria-hidden />

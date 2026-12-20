@@ -25,7 +25,7 @@ export function Newsletter() {
   return (
     <section id="newsletter" className="mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8">
       <Reveal>
-        <div className="grain relative isolate overflow-hidden rounded-[32px] bg-[#070708] p-6 text-white sm:rounded-[44px] sm:p-12 lg:p-16">
+        <div className="grain relative isolate overflow-hidden rounded-[32px] bg-[#070708]/90 backdrop-blur-xl p-6 text-white sm:rounded-[44px] sm:p-12 lg:p-16">
           <div className="absolute -right-24 -top-24 -z-10 h-[460px] w-[460px] rounded-full bg-red/50 blur-[130px]" />
           <div className="absolute -bottom-32 -left-20 -z-10 h-[380px] w-[380px] rounded-full bg-white/10 blur-[120px]" />
           <svg className="absolute -right-10 -top-10 -z-10 h-[520px] w-[520px] opacity-30" viewBox="0 0 200 200" fill="none" aria-hidden>
@@ -80,7 +80,7 @@ export function Newsletter() {
                       setState("idle");
                       setEmail("");
                     }}
-                    className="mt-6 text-sm font-medium text-white/70 underline underline-offset-4 hover:text-white"
+                    className="mt-6 rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-white/70 transition duration-300 hover:border-white/35 hover:bg-white/10 hover:text-white"
                   >
                     Use a different email
                   </button>

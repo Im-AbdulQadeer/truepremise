@@ -125,7 +125,7 @@ export function Hero() {
 
         {/* top stories */}
         <Reveal delay={120} className="lg:col-span-4">
-          <div className="flex h-full flex-col rounded-[28px] border border-line bg-surface p-4 sm:rounded-[36px] sm:p-6">
+          <div className="flex h-full flex-col rounded-[28px] border border-line glass p-4 sm:rounded-[36px] sm:p-6">
             <div className="mb-3 flex items-center justify-between px-1">
               <h2 className="font-serif text-2xl font-semibold tracking-tight">Top stories</h2>
               <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">

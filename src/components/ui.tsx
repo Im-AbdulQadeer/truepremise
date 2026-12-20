@@ -237,7 +237,7 @@ export function SectionHeader({
       {action && (
         <button
           onClick={onAction}
-          className="group hidden shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:border-red/60 sm:inline-flex"
+          className="group hidden shrink-0 items-center gap-2 rounded-full border border-line glass px-4 py-2 text-sm font-medium text-ink transition hover:border-red/60 sm:inline-flex"
         >
           {action}
           <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-1" />

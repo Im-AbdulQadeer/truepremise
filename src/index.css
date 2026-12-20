@@ -10,6 +10,8 @@
   --muted: #5d616a;
   --line: rgba(9, 9, 11, 0.09);
   --glass: rgba(255, 255, 255, 0.72);
+  --panel: rgba(255, 255, 255, 0.64);
+  --panel-edge: rgba(255, 255, 255, 0.85);
   --red: #e10613;
   --silver: #b8bcc4;
   color-scheme: light;
@@ -23,6 +25,8 @@
   --muted: #9a9ea8;
   --line: rgba(255, 255, 255, 0.09);
   --glass: rgba(14, 14, 17, 0.72);
+  --panel: rgba(255, 255, 255, 0.05);
+  --panel-edge: rgba(255, 255, 255, 0.07);
   color-scheme: dark;
 }
 
@@ -176,17 +180,39 @@ body {
   display: none;
 }
 
-/* Story hover underline */
-.story-link .headline {
-  background-image: linear-gradient(var(--red), var(--red));
-  background-repeat: no-repeat;
-  background-size: 0% 2px;
-  background-position: 0 100%;
-  transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-  padding-bottom: 2px;
+/* Soft glass surface: replaces the old solid matte panels.
+   Slightly see-through with a blur, so the ambient colour and whatever sits behind it
+   shows faintly through. Lives in the components layer so Tailwind utilities still win. */
+@layer components {
+  .glass {
+    background-color: var(--panel);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: inset 0 1px 0 var(--panel-edge);
+  }
 }
-.story-link:hover .headline {
-  background-size: 100% 2px;
+
+/* Story hover: no underline. The headline warms toward the brand red and
+   glides a few pixels to the right, quick and quiet. */
+.story-link .headline {
+  transition:
+    color 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.story-link:hover .headline,
+.story-link:focus-visible .headline {
+  color: color-mix(in srgb, currentColor 72%, var(--red));
+  transform: translateX(4px);
+}
+
+/* Search field: the field's own border is the only line. No inner focus outline. */
+.bare-input,
+.bare-input:focus,
+.bare-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
 }
 
 .card-glow {
@@ -226,5 +252,6 @@ body {
   .page-in { animation: none; }
   html { scroll-behavior: auto; }
   .marquee-track, .kenburns, .live-dot, .live-dot-red, .skeleton { animation: none; }
+  .story-link .headline { transition: none; transform: none !important; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }

@@ -265,7 +265,7 @@ function KeyPoints({ points }: { points: string[] }) {
   return (
     <aside
       aria-label="Key points"
-      className="relative overflow-hidden rounded-[28px] border border-line bg-surface p-5 shadow-[0_30px_80px_-50px_rgba(0,0,0,0.5)] sm:p-7"
+      className="relative overflow-hidden rounded-[28px] border border-line glass p-5 shadow-[0_30px_80px_-50px_rgba(0,0,0,0.5)] sm:p-7"
     >
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-red/20 blur-3xl" />
       <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red to-transparent" />
@@ -323,7 +323,7 @@ function Body({ blocks }: { blocks: Block[] }) {
         return (
           <figure
             key={i}
-            className="relative my-10 overflow-hidden rounded-[28px] border border-line bg-surface p-6 sm:my-12 sm:p-9"
+            className="relative my-10 overflow-hidden rounded-[28px] border border-line glass p-6 sm:my-12 sm:p-9"
           >
             <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-red/15 blur-3xl" />
             <span aria-hidden className="relative block font-serif text-[64px] font-semibold leading-[0.6] text-red">
@@ -345,7 +345,7 @@ function AuthorBio({ story }: { story: Story }) {
   return (
     <section
       aria-label="About the author"
-      className="relative overflow-hidden rounded-[28px] border border-line bg-surface p-5 sm:p-7"
+      className="relative overflow-hidden rounded-[28px] border border-line glass p-5 sm:p-7"
     >
       <div aria-hidden className="pointer-events-none absolute -bottom-20 -right-16 h-52 w-52 rounded-full bg-red/10 blur-3xl" />
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
@@ -368,7 +368,7 @@ function Correction({ story }: { story: Story }) {
       aria-label="Corrections"
       className="relative flex flex-col gap-4 rounded-[24px] border border-line bg-surface-2/60 p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6"
     >
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-ink">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line glass text-ink">
         <IconShield className="h-5 w-5" />
       </span>
       <div className="min-w-0 flex-1">
@@ -379,7 +379,7 @@ function Correction({ story }: { story: Story }) {
       </div>
       <a
         href={`mailto:${CONTACT_EMAIL}?subject=${subject}`}
-        className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition hover:border-red/60"
+        className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-line glass px-5 text-sm font-semibold text-ink transition hover:border-red/60"
       >
         Report an error
         <IconUpRight className="h-4 w-4 text-muted transition group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-red" />
@@ -398,7 +398,7 @@ function UpNext({ story }: { story: Story }) {
       </p>
       <a
         href={articleHref(n.id)}
-        className="story-link group block overflow-hidden rounded-[28px] border border-line bg-surface p-3 transition duration-500 hover:-translate-y-1 hover:border-red/40 hover:shadow-[0_24px_60px_-28px_rgba(225,6,19,0.45)]"
+        className="story-link group block overflow-hidden rounded-[28px] border border-line glass p-3 transition duration-500 hover:-translate-y-1 hover:border-red/40 hover:shadow-[0_24px_60px_-28px_rgba(225,6,19,0.45)]"
       >
         <Img
           src={photo(n.img, 640, 480)}
@@ -425,7 +425,7 @@ function RelatedCard({ s }: { s: Story }) {
   return (
     <a
       href={articleHref(s.id)}
-      className="story-link group flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-surface p-3 transition duration-500 hover:-translate-y-1 hover:border-red/40 hover:shadow-[0_24px_60px_-28px_rgba(225,6,19,0.4)]"
+      className="story-link group flex h-full flex-col overflow-hidden rounded-[28px] border border-line glass p-3 transition duration-500 hover:-translate-y-1 hover:border-red/40 hover:shadow-[0_24px_60px_-28px_rgba(225,6,19,0.4)]"
     >
       <div className="relative">
         <Img
@@ -573,7 +573,7 @@ export function ArticlePage({ id, onFilter }: { id: number; onFilter: (f: Filter
           </div>
 
           {/* share (end) */}
-          <div className="mt-8 rounded-[28px] border border-line bg-surface p-5 sm:p-6">
+          <div className="mt-8 rounded-[28px] border border-line glass p-5 sm:p-6">
             <p className="font-serif text-xl font-semibold tracking-tight text-ink">Share this story</p>
             <p className="mt-1 text-sm text-muted">Send it to someone who should read it.</p>
             <div className="mt-4">
