@@ -15,7 +15,6 @@ import {
   SecuritySection,
 } from "./components/Sections";
 import { Ticker } from "./components/Ticker";
-import { AdSlot } from "./components/ui";
 
 export default function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
@@ -46,9 +45,6 @@ export default function App() {
         <Ticker />
         <Hero />
         <Markets />
-        <div className="mx-auto mt-6 max-w-[1400px] px-3 sm:px-6 lg:px-8">
-          <AdSlot variant="leaderboard" />
-        </div>
         <Latest filter={filter} onFilter={applyFilter} />
         <PoliticsSection onFilter={applyFilter} />
         <EconomySection onFilter={applyFilter} />

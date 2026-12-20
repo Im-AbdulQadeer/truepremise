@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CATEGORIES, REGIONS, STORIES, photo, timeAgo } from "../data";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { AdSlot, Img, IconArrow, IconClock, IconClose, Reveal, SectionHeader } from "./ui";
+import { Img, IconArrow, IconClock, IconClose, Reveal, SectionHeader } from "./ui";
 
 function Pill({ active, children, onClick }: { active: boolean; children: React.ReactNode; onClick: () => void }) {
   return (
@@ -129,7 +129,6 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
         <aside className="space-y-6 lg:col-span-4">
           <div className="lg:sticky lg:top-28 space-y-6">
             <MostRead />
-            <AdSlot variant="rect" />
           </div>
         </aside>
       </div>

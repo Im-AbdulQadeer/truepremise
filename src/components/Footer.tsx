@@ -1,107 +1,156 @@
+import type { ReactNode } from "react";
 import { CATEGORIES, FOOTER_LINKS, REGIONS } from "../data";
+import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { Logo } from "./Logo";
+import { BrandLogo } from "./Logo";
 import { IconArrow, IconUpRight } from "./ui";
+
+const EMAIL = "contact@truepremise.tech";
+
+/** Shared look for every link row inside the three boxes. */
+const rowClass =
+  "group/row -mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-[7px] text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
+
+function RowDot() {
+  return (
+    <span
+      aria-hidden
+      className="h-1.5 w-1.5 shrink-0 scale-50 rounded-full bg-red opacity-0 transition duration-200 group-hover/row:scale-100 group-hover/row:opacity-100 group-focus-visible/row:scale-100 group-focus-visible/row:opacity-100"
+    />
+  );
+}
+
+function Box({
+  title,
+  count,
+  className,
+  children,
+}: {
+  title: string;
+  count: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-label={title}
+      className={cn(
+        "relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-white/70 p-5 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.03] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] sm:p-6",
+        className,
+      )}
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-red/[0.10] blur-3xl dark:bg-red/[0.14]"
+      />
+      <header className="relative mb-3 flex items-center justify-between gap-3 border-b border-line pb-3">
+        <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-red">{title}</h4>
+        <span className="font-mono text-[10px] tabular-nums tracking-widest text-muted/80">
+          {String(count).padStart(2, "0")}
+        </span>
+      </header>
+      <div className="relative">{children}</div>
+    </section>
+  );
+}
 
 export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
   return (
-    <footer id="footer" className="relative mt-24 overflow-hidden bg-[#030304] text-white sm:mt-32">
+    <footer
+      id="footer"
+      className="relative mt-20 overflow-hidden bg-[#fafafa] text-ink dark:bg-[#030304] sm:mt-28"
+    >
+      {/* top hairline + ambient glow */}
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red to-transparent" />
-      <div className="absolute -top-40 left-1/2 h-72 w-[700px] -translate-x-1/2 rounded-full bg-red/20 blur-[120px]" />
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-72 w-[700px] max-w-full -translate-x-1/2 rounded-full bg-red/[0.10] blur-[120px] dark:bg-red/20" />
 
-      <div className="relative mx-auto max-w-[1400px] px-5 pb-10 pt-16 sm:px-8 sm:pt-20">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <div style={{ "--ink": "#ffffff" } as React.CSSProperties}>
-              <Logo size="lg" stacked className="origin-left scale-[0.8] sm:scale-100" />
-            </div>
-            <p className="mt-6 max-w-sm leading-relaxed text-white/60">
-              Independent international journalism, built on verified facts and a simple promise: start from the true premise.
-            </p>
-            <div className="mt-6 space-y-2 text-sm">
-              <a href="mailto:support@truepremise.tech" className="group flex items-center gap-2 text-white/80 transition hover:text-white">
-                <span className="w-20 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">Support</span>
-                support@truepremise.tech
-                <IconUpRight className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" />
-              </a>
-              <a href="mailto:ads@truepremise.tech" className="group flex items-center gap-2 text-white/80 transition hover:text-white">
-                <span className="w-20 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">Advertising</span>
-                ads@truepremise.tech
-                <IconUpRight className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" />
-              </a>
-            </div>
-            <div className="mt-8 flex gap-2">
-              {["X", "Fb", "In", "Yt", "Ig"].map((s) => (
-                <a
-                  key={s}
-                  href="#top"
-                  aria-label={s}
-                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 font-mono text-xs text-white/70 transition hover:border-red hover:bg-red hover:text-white"
-                >
-                  {s}
-                </a>
-              ))}
-            </div>
+      <div className="relative mx-auto max-w-[1400px] px-4 pb-8 pt-12 sm:px-8 sm:pt-16">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Left: logo + email pill */}
+          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between lg:col-span-4 lg:flex-col lg:items-start lg:justify-start lg:gap-7">
+            <a href="#top" aria-label="True Premise International News, back to top" className="block">
+              <BrandLogo className="h-12 sm:h-14 lg:h-16" />
+            </a>
+
+            <a
+              href={`mailto:${EMAIL}`}
+              className="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-line bg-white/80 py-2.5 pl-4 pr-3.5 text-[14px] font-medium text-ink shadow-[0_10px_30px_-18px_rgba(9,9,11,0.35)] transition duration-300 hover:border-red/60 hover:shadow-[0_14px_34px_-14px_rgba(225,6,19,0.5)] dark:bg-white/[0.04]"
+            >
+              <span aria-hidden className="live-dot-red h-2 w-2 shrink-0 rounded-full bg-red" />
+              <span className="truncate">{EMAIL}</span>
+              <IconUpRight className="h-3.5 w-3.5 shrink-0 text-muted transition duration-300 group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-red" />
+            </a>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-8 lg:pl-10">
-            <div>
-              <h4 className="mb-5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-red">Topics</h4>
-              <ul className="space-y-2.5 text-[15px] text-white/70">
+          {/* Right: three boxes */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-[1.7fr_1fr_1fr] lg:col-span-8">
+            <Box title="Categories" count={CATEGORIES.length} className="col-span-2 md:col-span-1">
+              <ul className="grid grid-cols-2 gap-x-4">
                 {CATEGORIES.map((c) => (
                   <li key={c}>
-                    <button onClick={() => onFilter({ kind: "cat", value: c })} className="transition hover:text-white hover:underline">
-                      {c}
+                    <button type="button" onClick={() => onFilter({ kind: "cat", value: c })} className={rowClass}>
+                      <RowDot />
+                      <span className="truncate">{c}</span>
                     </button>
                   </li>
                 ))}
               </ul>
-            </div>
-            <div>
-              <h4 className="mb-5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-red">Regions</h4>
-              <ul className="space-y-2.5 text-[15px] text-white/70">
+            </Box>
+
+            <Box title="Regions" count={REGIONS.length}>
+              <ul>
                 {REGIONS.map((r) => (
                   <li key={r}>
-                    <button onClick={() => onFilter({ kind: "region", value: r })} className="transition hover:text-white hover:underline">
-                      {r}
+                    <button type="button" onClick={() => onFilter({ kind: "region", value: r })} className={rowClass}>
+                      <RowDot />
+                      <span className="truncate">{r}</span>
                     </button>
                   </li>
                 ))}
               </ul>
-            </div>
-            <div className="col-span-2 sm:col-span-1">
-              <h4 className="mb-5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-red">True Premise</h4>
-              <ul className="space-y-2.5 text-[15px] text-white/70">
+            </Box>
+
+            <Box title="True Premise" count={FOOTER_LINKS.length}>
+              <ul>
                 {FOOTER_LINKS.map((l) => (
                   <li key={l}>
-                    <a href="#footer" className="transition hover:text-white hover:underline">
-                      {l}
+                    <a href="#footer" className={rowClass}>
+                      <RowDot />
+                      <span className="truncate">{l}</span>
                     </a>
                   </li>
                 ))}
               </ul>
-            </div>
+            </Box>
           </div>
         </div>
 
+        {/* Big red outline wordmark, sits right under the boxes */}
         <div
           aria-hidden
-          className="pointer-events-none mt-16 select-none text-center font-serif text-[17vw] font-semibold uppercase leading-[0.8] tracking-tighter text-transparent sm:text-[13vw]"
-          style={{ WebkitTextStroke: "1px rgba(255,255,255,0.12)" }}
+          className="pointer-events-none mt-5 select-none text-center font-serif text-[17vw] font-semibold uppercase leading-[0.82] tracking-tighter text-transparent sm:mt-6 sm:text-[13vw] min-[1500px]:text-[195px]"
+          style={{ WebkitTextStroke: "1.5px rgba(225,6,19,0.8)" }}
         >
           True Premise
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/45 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} True Premise — International News · truepremise.tech · All rights reserved.</p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a href="#footer" className="hover:text-white">Privacy</a>
-            <a href="#footer" className="hover:text-white">Terms</a>
-            <a href="#footer" className="hover:text-white">Corrections</a>
-            <a href="#top" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-white/80 transition hover:border-red hover:bg-red hover:text-white">
-              Back to top <IconArrow className="h-4 w-4 -rotate-90" />
+        {/* Line + legal row */}
+        <div className="mt-5 flex flex-col gap-5 border-t border-line pt-5 text-sm text-muted sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[13px] leading-relaxed sm:text-sm">
+            © 2026 True Premise International News | truepremise.tech | All rights reserved.
+          </p>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a href="#footer" className="transition hover:text-ink">About</a>
+            <a href="#footer" className="transition hover:text-ink">Privacy</a>
+            <a href="#footer" className="transition hover:text-ink">Contact</a>
+            <a
+              href="#top"
+              className="group inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-4 py-2 font-medium text-ink transition hover:border-red hover:bg-red hover:text-white dark:bg-white/[0.04]"
+            >
+              Back to top
+              <IconArrow className="h-4 w-4 -rotate-90 transition-transform group-hover:-translate-y-0.5" />
             </a>
-          </div>
+          </nav>
         </div>
       </div>
     </footer>

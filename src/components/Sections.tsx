@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { byId, photo, timeAgo, type Category, type Story } from "../data";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { AdSlot, Chip, IconArrow, IconClock, Img, Reveal, SectionHeader } from "./ui";
+import { Chip, IconArrow, IconClock, Img, Reveal, SectionHeader } from "./ui";
 
 type OnFilter = (f: Filter) => void;
 const ids = (...n: number[]) => n.map(byId);
@@ -325,9 +325,6 @@ export function CultureSection({ onFilter }: { onFilter: OnFilter }) {
             </div>
           </Reveal>
         ))}
-      </div>
-      <div className="mt-8">
-        <AdSlot variant="leaderboard" />
       </div>
     </section>
   );
