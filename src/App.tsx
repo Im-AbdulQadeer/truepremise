@@ -41,7 +41,7 @@ export default function App() {
   return (
     <div className="relative min-h-screen">
       <div className="ambient" aria-hidden />
-      <Header dark={dark} onToggleTheme={() => setDark((d) => !d)} onFilter={applyFilter} />
+      <Header dark={dark} onToggleTheme={() => setDark((d) => !d)} onFilter={applyFilter} filter={filter} />
       <main>
         <Ticker />
         <Hero />

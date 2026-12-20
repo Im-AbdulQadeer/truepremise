@@ -98,3 +98,42 @@ export function Logo({ className, size = "md", stacked = false }: LogoProps) {
     </div>
   );
 }
+
+/**
+ * Original brand logo (public/logo-dark.png + public/logo-light.png), used as-is.
+ * The files are 1774px wide with a solid black / white backdrop and blank padding.
+ * We only CROP the empty padding (never redraw or recolour) and blend the backdrop
+ * into the surface: `screen` removes pure black (dark theme), `multiply` removes
+ * white (light theme).
+ */
+const LOGO_BASE = "./";
+
+export function BrandLogo({ className }: { className?: string }) {
+  const crop = "pointer-events-none absolute left-[-7.643%] top-[-11.11%] w-[113%] max-w-none select-none";
+  return (
+    <span
+      role="img"
+      aria-label="True Premise International News"
+      className={cn("relative block aspect-[1570/360] shrink-0 overflow-hidden", className)}
+    >
+      <img
+        src={`${LOGO_BASE}logo-dark.png`}
+        alt=""
+        width={1774}
+        height={443}
+        decoding="async"
+        draggable={false}
+        className={cn(crop, "hidden mix-blend-screen dark:block")}
+      />
+      <img
+        src={`${LOGO_BASE}logo-light.png`}
+        alt=""
+        width={1774}
+        height={444}
+        decoding="async"
+        draggable={false}
+        className={cn(crop, "block mix-blend-multiply dark:hidden")}
+      />
+    </span>
+  );
+}

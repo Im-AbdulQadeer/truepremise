@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, REGIONS, REGION_META, STORIES, photo, timeAgo, type Category, type Region } from "../data";
 import { cn } from "../utils/cn";
-import { Logo } from "./Logo";
+import { BrandLogo } from "./Logo";
 import {
   IconArrow,
   IconChevron,
   IconClose,
-  IconGlobe,
   IconMenu,
   IconMoon,
   IconSearch,
   IconSun,
-  IconUpRight,
 } from "./ui";
 
 export type Filter = { kind: "cat"; value: Category } | { kind: "region"; value: Region } | null;
@@ -20,27 +18,26 @@ interface Props {
   dark: boolean;
   onToggleTheme: () => void;
   onFilter: (f: Filter) => void;
+  filter?: Filter;
 }
 
-const PRIMARY: Category[] = ["World", "Politics", "Business", "Technology", "Science"];
+/** The four pages shown directly in the header menu. */
+const PRIMARY: Category[] = ["World", "Politics", "Business", "Technology"];
 
-export function Header({ dark, onToggleTheme, onFilter }: Props) {
+export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) {
   const [menu, setMenu] = useState<null | "topics" | "regions">(null);
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
-
-  const today = useMemo(
-    () => new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-    [],
-  );
 
   useEffect(() => {
     const onScroll = () => {
       const h = document.documentElement;
       const max = h.scrollHeight - h.clientHeight;
       setProgress(max > 0 ? (h.scrollTop / max) * 100 : 0);
+      setScrolled(h.scrollTop > 12);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -84,6 +81,8 @@ export function Header({ dark, onToggleTheme, onFilter }: Props) {
     setSearch(false);
   };
 
+  const catActive = (c: Category) => filter?.kind === "cat" && filter.value === c;
+
   return (
     <>
       {/* progress */}
@@ -94,120 +93,148 @@ export function Header({ dark, onToggleTheme, onFilter }: Props) {
         />
       </div>
 
-      {/* utility bar */}
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 pt-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <span className="hidden items-center gap-1.5 sm:inline-flex">
-            <IconGlobe className="h-3.5 w-3.5 text-red" /> International Edition
-          </span>
-          <span className="hidden h-3 w-px bg-line sm:block" />
-          <time>{today}</time>
-        </div>
-        <div className="hidden items-center gap-5 md:flex">
-          {["Corrections", "Advertise", "Contact"].map((l) => (
-            <a key={l} href="#footer" className="transition hover:text-ink">
-              {l}
-            </a>
-          ))}
-          <a href="#newsletter" className="inline-flex items-center gap-1 text-ink transition hover:text-red">
-            Newsletters <IconUpRight className="h-3 w-3" />
-          </a>
-        </div>
-      </div>
-
-      {/* main bar */}
-      <header className="sticky top-0 z-50 px-3 pb-2 pt-3 sm:px-6 lg:px-8">
+      {/* header */}
+      <header className="sticky top-0 z-50 px-2.5 pb-2 pt-3 sm:px-6 lg:px-8">
         <div ref={navRef} className="relative mx-auto max-w-[1400px]">
-          <div className="flex items-center justify-between gap-3 rounded-[22px] border border-line bg-glass px-3 py-2.5 shadow-[0_10px_40px_-18px_rgba(0,0,0,0.5)] backdrop-blur-2xl backdrop-saturate-150 sm:px-5">
-            <a href="#top" aria-label="True Premise home" className="shrink-0">
-              <Logo />
-            </a>
+          {/* gradient hairline frame */}
+          <div
+            className={cn(
+              "rounded-[26px] bg-gradient-to-b from-ink/20 via-ink/[0.07] to-ink/[0.12] p-px transition-shadow duration-500",
+              scrolled
+                ? "shadow-[0_22px_60px_-20px_rgba(0,0,0,0.65),0_0_0_1px_rgba(225,6,19,0.06)]"
+                : "shadow-[0_12px_44px_-22px_rgba(0,0,0,0.55)]",
+            )}
+          >
+            <div className="relative flex items-center gap-1.5 overflow-hidden rounded-[25px] bg-glass px-2.5 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-2xl backdrop-saturate-150 sm:gap-3 sm:px-4 xl:gap-4 xl:px-5">
+              {/* ambient brand glow + bottom accent line */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -left-24 -top-24 h-48 w-72 rounded-full bg-red/10 blur-3xl"
+              />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-16 bottom-0 h-px bg-gradient-to-r from-transparent via-red/60 to-transparent"
+              />
 
-            <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
-              {PRIMARY.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => pick({ kind: "cat", value: c })}
-                  className="rounded-full px-3.5 py-2 text-sm font-medium text-muted transition hover:bg-ink/5 hover:text-ink"
-                >
-                  {c}
-                </button>
-              ))}
-              <span className="mx-2 h-5 w-px bg-line" />
-              <MenuButton active={menu === "topics"} onClick={() => setMenu(menu === "topics" ? null : "topics")}>
-                All topics
-              </MenuButton>
-              <MenuButton active={menu === "regions"} onClick={() => setMenu(menu === "regions" ? null : "regions")}>
-                Regions
-              </MenuButton>
-            </nav>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setSearch(true)}
-                className="group hidden items-center gap-3 rounded-full border border-line bg-surface/60 py-2 pl-3.5 pr-2 text-sm text-muted transition hover:border-red/50 hover:text-ink md:flex"
-                aria-label="Search"
-              >
-                <IconSearch className="h-4 w-4" />
-                <span className="hidden xl:inline">Search stories</span>
-                <kbd className="rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
-              </button>
-              <button
-                onClick={() => setSearch(true)}
-                className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface/60 text-ink transition hover:border-red/50 md:hidden"
-                aria-label="Search"
-              >
-                <IconSearch className="h-[18px] w-[18px]" />
-              </button>
-
-              <button
-                onClick={onToggleTheme}
-                role="switch"
-                aria-checked={dark}
-                aria-label="Toggle dark and light mode"
-                className="relative flex h-10 w-[74px] items-center rounded-full border border-line bg-surface/60 p-1 transition hover:border-red/50"
-              >
-                <span
-                  className={cn(
-                    "absolute top-1 h-8 w-8 rounded-full bg-ink shadow-md transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]",
-                    dark ? "left-[calc(100%-2.25rem)]" : "left-1",
-                  )}
-                />
-                <span className={cn("relative z-10 grid h-8 w-8 place-items-center transition-colors", dark ? "text-muted" : "text-bg")}>
-                  <IconSun className="h-[17px] w-[17px]" />
-                </span>
-                <span className={cn("relative z-10 ml-auto grid h-8 w-8 place-items-center transition-colors", dark ? "text-bg" : "text-muted")}>
-                  <IconMoon className="h-[17px] w-[17px]" />
-                </span>
-              </button>
-
+              {/* logo */}
               <a
-                href="#newsletter"
-                className="hidden items-center gap-2 rounded-full bg-red px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(225,6,19,0.8)] transition hover:brightness-110 xl:inline-flex"
+                href="#top"
+                aria-label="True Premise home"
+                className="relative shrink-0 rounded-xl transition-transform duration-300 hover:scale-[1.02] active:scale-[0.99]"
               >
-                Subscribe
+                <BrandLogo className="h-8 max-[359px]:h-7 sm:h-10 md:h-11 xl:h-[52px]" />
               </a>
-              <button
-                onClick={() => setDrawer(true)}
-                className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface/60 text-ink lg:hidden"
-                aria-label="Open menu"
+
+              {/* primary navigation (desktop) */}
+              <nav
+                className="relative ml-1 hidden shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full border border-line bg-ink/[0.035] p-1 xl:flex"
+                aria-label="Primary"
               >
-                <IconMenu />
-              </button>
+                {PRIMARY.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => pick({ kind: "cat", value: c })}
+                    aria-current={catActive(c) ? "page" : undefined}
+                    className={cn(
+                      "group relative whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-medium leading-none transition-colors",
+                      catActive(c) ? "bg-ink/[0.08] text-ink" : "text-muted hover:bg-ink/[0.06] hover:text-ink",
+                    )}
+                  >
+                    {c}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute inset-x-5 -bottom-px h-[2px] rounded-full bg-red transition-all duration-300",
+                        catActive(c) ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100",
+                      )}
+                    />
+                  </button>
+                ))}
+                <span className="mx-1.5 h-5 w-px shrink-0 bg-line" aria-hidden />
+                <MenuButton active={menu === "topics"} onClick={() => setMenu(menu === "topics" ? null : "topics")}>
+                  All topics
+                </MenuButton>
+                <MenuButton active={menu === "regions"} onClick={() => setMenu(menu === "regions" ? null : "regions")}>
+                  Regions
+                </MenuButton>
+              </nav>
+
+              {/* search: flexible, one line */}
+              <div className="@container relative flex min-w-0 flex-1 justify-end">
+                <button
+                  onClick={() => setSearch(true)}
+                  aria-label="Search"
+                  className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-line bg-surface/60 text-sm text-muted transition hover:border-red/50 hover:text-ink sm:h-10 sm:w-10 @[170px]:w-full @[170px]:max-w-[300px] @[170px]:justify-start @[170px]:px-3.5"
+                >
+                  <IconSearch className="h-[18px] w-[18px] shrink-0 transition-colors group-hover:text-red" />
+                  <span className="hidden min-w-0 flex-1 truncate text-left @[170px]:inline">Search stories</span>
+                  <kbd className="hidden shrink-0 rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] leading-none @[230px]:inline">
+                    ⌘K
+                  </kbd>
+                </button>
+              </div>
+
+              {/* actions */}
+              <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <button
+                  onClick={onToggleTheme}
+                  role="switch"
+                  aria-checked={dark}
+                  aria-label="Toggle dark and light mode"
+                  className="relative flex h-10 w-[74px] items-center rounded-full border border-line bg-surface/60 p-1 transition hover:border-red/50"
+                >
+                  <span
+                    className={cn(
+                      "absolute top-1 h-8 w-8 rounded-full bg-ink shadow-md transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]",
+                      dark ? "left-[calc(100%-2.25rem)]" : "left-1",
+                    )}
+                  />
+                  <span className={cn("relative z-10 grid h-8 w-8 place-items-center transition-colors", dark ? "text-muted" : "text-bg")}>
+                    <IconSun className="h-[17px] w-[17px]" />
+                  </span>
+                  <span className={cn("relative z-10 ml-auto grid h-8 w-8 place-items-center transition-colors", dark ? "text-bg" : "text-muted")}>
+                    <IconMoon className="h-[17px] w-[17px]" />
+                  </span>
+                </button>
+
+                <a
+                  href="#newsletter"
+                  className="group relative hidden h-10 shrink-0 items-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-gradient-to-b from-[#ff2b38] to-red px-5 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(225,6,19,0.9),inset_0_1px_0_rgba(255,255,255,0.28)] ring-1 ring-inset ring-white/10 transition hover:brightness-110 active:scale-[0.97] md:inline-flex"
+                >
+                  <span
+                    aria-hidden
+                    className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-[20deg] bg-white/30 blur-[2px] transition-transform duration-700 ease-out group-hover:translate-x-[520%]"
+                  />
+                  <span className="relative">Subscribe</span>
+                  <IconArrow className="relative h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </a>
+
+                <button
+                  onClick={() => setDrawer(true)}
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface/60 text-ink transition hover:border-red/50 sm:h-10 sm:w-10 xl:hidden"
+                  aria-label="Open menu"
+                  aria-expanded={drawer}
+                >
+                  <IconMenu />
+                </button>
+              </div>
             </div>
           </div>
 
           {/* mega menu */}
           <div
             className={cn(
-              "absolute inset-x-0 top-full mt-2 hidden origin-top overflow-hidden rounded-3xl border border-line bg-glass shadow-2xl backdrop-blur-2xl transition-all duration-300 lg:block",
+              "absolute inset-x-0 top-full mt-2 hidden origin-top overflow-hidden rounded-3xl border border-line bg-glass shadow-2xl backdrop-blur-2xl transition-all duration-300 xl:block",
               menu ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
             )}
           >
             {menu === "topics" && (
               <div className="grid grid-cols-[1fr_320px] gap-8 p-8">
                 <div>
-                  <p className="mb-4 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Browse by topic</p>
+                  <div className="mb-4 flex items-center justify-between">
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Browse by topic</p>
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">{CATEGORIES.length} topics</p>
+                  </div>
                   <div className="grid grid-cols-3 gap-2">
                     {CATEGORIES.map((c, i) => (
                       <button
@@ -260,21 +287,25 @@ export function Header({ dark, onToggleTheme, onFilter }: Props) {
       {/* mobile drawer */}
       <div
         className={cn(
-          "fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm transition-opacity duration-300 lg:hidden",
+          "fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm transition-opacity duration-300 xl:hidden",
           drawer ? "opacity-100" : "pointer-events-none opacity-0",
         )}
         onClick={() => setDrawer(false)}
       />
       <aside
         className={cn(
-          "fixed inset-y-0 right-0 z-[90] flex w-[88%] max-w-[400px] flex-col overflow-y-auto border-l border-line bg-bg p-5 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] lg:hidden",
+          "fixed inset-y-0 right-0 z-[90] flex w-[90%] max-w-[420px] flex-col overflow-y-auto overscroll-contain border-l border-line bg-bg p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] xl:hidden",
           drawer ? "translate-x-0" : "translate-x-full",
         )}
         aria-hidden={!drawer}
       >
-        <div className="flex items-center justify-between">
-          <Logo size="sm" />
-          <button onClick={() => setDrawer(false)} className="grid h-10 w-10 place-items-center rounded-full border border-line" aria-label="Close menu">
+        <div className="flex items-center justify-between gap-4">
+          <BrandLogo className="h-9 sm:h-10" />
+          <button
+            onClick={() => setDrawer(false)}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line transition hover:border-red/50"
+            aria-label="Close menu"
+          >
             <IconClose />
           </button>
         </div>
@@ -283,11 +314,26 @@ export function Header({ dark, onToggleTheme, onFilter }: Props) {
             setDrawer(false);
             setSearch(true);
           }}
-          className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 text-left text-muted"
+          className="mt-6 flex items-center gap-3 whitespace-nowrap rounded-2xl border border-line bg-surface px-4 py-3.5 text-left text-muted"
         >
-          <IconSearch className="h-5 w-5" /> Search True Premise…
+          <IconSearch className="h-5 w-5 shrink-0" /> Search True Premise…
         </button>
-        <p className="mb-3 mt-8 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Topics</p>
+
+        <p className="mb-3 mt-8 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Pages</p>
+        <div className="grid grid-cols-2 gap-2">
+          {PRIMARY.map((c) => (
+            <button
+              key={c}
+              onClick={() => pick({ kind: "cat", value: c })}
+              className="flex items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3.5 text-left font-serif text-lg text-ink transition active:bg-red active:text-white"
+            >
+              {c}
+              <IconArrow className="h-4 w-4 text-red" />
+            </button>
+          ))}
+        </div>
+
+        <p className="mb-3 mt-8 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">All topics</p>
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
             <button
@@ -315,7 +361,7 @@ export function Header({ dark, onToggleTheme, onFilter }: Props) {
         <a
           href="#newsletter"
           onClick={() => setDrawer(false)}
-          className="mt-auto rounded-full bg-red py-3.5 text-center font-semibold text-white"
+          className="mt-8 rounded-full bg-gradient-to-b from-[#ff2b38] to-red py-3.5 text-center font-semibold text-white shadow-[0_10px_28px_-10px_rgba(225,6,19,0.9)]"
         >
           Subscribe to the briefing
         </a>
@@ -332,7 +378,7 @@ function MenuButton({ active, onClick, children }: { active: boolean; onClick: (
       onClick={onClick}
       aria-expanded={active}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition",
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-medium leading-none transition",
         active ? "bg-ink text-bg" : "text-ink hover:bg-ink/5",
       )}
     >
@@ -398,7 +444,7 @@ function SearchOverlay({ onClose, onPick }: { onClose: () => void; onPick: (f: F
             <div className="p-3">
               <p className="mb-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Trending topics</p>
               <div className="flex flex-wrap gap-2">
-                {(["Technology", "Economy", "Environment", "Security", "Health", "Politics"] as Category[]).map((c) => (
+                {(["Technology", "Economy", "Environment", "Security", "Health", "Politics", "Sports"] as Category[]).map((c) => (
                   <button
                     key={c}
                     onClick={() => onPick({ kind: "cat", value: c })}

@@ -11,6 +11,7 @@ export const CATEGORIES = [
   "Defence",
   "Society",
   "Culture",
+  "Sports",
   "Others",
 ] as const;
 
@@ -487,6 +488,18 @@ export const STORIES: Story[] = [
     author: "Layla Haddad",
     read: 4,
     views: 43600,
+  },
+  {
+    id: 38,
+    title: "Record crowds as the continental football cup opens with a night of upsets",
+    dek: "Three of the pre-tournament favourites drop points on opening night as stadiums sell out across the host nations.",
+    cat: "Sports",
+    region: "Europe",
+    img: 30651230,
+    mins: 1260,
+    author: "Marco Ilves",
+    read: 4,
+    views: 38400,
   },
 ];
 
