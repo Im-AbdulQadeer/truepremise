@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, REGIONS, REGION_META, STORIES, photo, timeAgo, type Category, type Region } from "../data";
-import { articleHref } from "../router";
+import { articleHref, authorHref, categoryHref, navigate, regionHref, searchHref } from "../router";
+import { searchStories, searchSuggestions } from "../search";
 import { cn } from "../utils/cn";
 import { BrandLogo } from "./Logo";
 import {
@@ -21,23 +22,15 @@ interface Props {
   onToggleTheme: () => void;
   onFilter: (f: Filter) => void;
   filter?: Filter;
-  /** Set when the address is /search?q=word. The search box opens with that word. */
-  searchQuery?: string;
-  /** Called when the search box that was opened by /search is closed. */
-  onSearchRouteClose?: () => void;
 }
 
 /** The four pages shown directly in the header menu. */
 const PRIMARY: Category[] = ["World", "Politics", "Business", "Technology"];
 
-export function Header({ dark, onToggleTheme, onFilter, filter = null, searchQuery, onSearchRouteClose }: Props) {
+export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) {
   const [menu, setMenu] = useState<null | "topics" | "regions">(null);
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
-  // The address /search?q=word opens the search box.
-  useEffect(() => {
-    if (searchQuery !== undefined) setSearch(true);
-  }, [searchQuery]);
   const [progress, setProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
@@ -373,17 +366,14 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, searchQue
       </aside>
 
       {search && (
-        <SearchOverlay
-          initialQuery={searchQuery ?? ""}
-          onClose={() => {
-            setSearch(false);
-            onSearchRouteClose?.();
-          }}
-        />
+        <SearchOverlay onClose={() => setSearch(false)} />
       )}
     </>
   );
 }
+
+const SUGGEST_CHIP =
+  "inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 py-1.5 pl-3 pr-3 text-[13px] font-medium text-ink transition duration-300 hover:border-red/50";
 
 function MenuButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -401,8 +391,11 @@ function MenuButton({ active, onClick, children }: { active: boolean; onClick: (
   );
 }
 
-function SearchOverlay({ onClose, initialQuery = "" }: { onClose: () => void; initialQuery?: string }) {
-  const [q, setQ] = useState(initialQuery);
+/** How many matches the popup lists before "See all results". */
+const POPUP_RESULTS = 6;
+
+function SearchOverlay({ onClose }: { onClose: () => void }) {
+  const [q, setQ] = useState("");
   const [closing, setClosing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -417,13 +410,20 @@ function SearchOverlay({ onClose, initialQuery = "" }: { onClose: () => void; in
     inputRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const results = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    if (!t) return [];
-    return STORIES.filter((s) =>
-      [s.title, s.dek, s.cat, s.region, s.author].join(" ").toLowerCase().includes(t),
-    ).slice(0, 6);
-  }, [q]);
+  /** Live matches: headline, category, region and author name. */
+  const all = useMemo(() => searchStories(q), [q]);
+  const results = all.slice(0, POPUP_RESULTS);
+  const suggest = useMemo(() => searchSuggestions(q), [q]);
+  const hasSuggest = suggest.authors.length + suggest.categories.length + suggest.regions.length > 0;
+
+  /** Enter (or "See all results") opens the full results page. */
+  const submit = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const t = q.trim();
+    if (!t) return;
+    navigate(searchHref(t));
+    close();
+  };
 
   /** The two most recent articles (smallest "minutes ago"). */
   const latest = useMemo(() => [...STORIES].sort((a, b) => a.mins - b.mins).slice(0, 2), []);
@@ -449,7 +449,7 @@ function SearchOverlay({ onClose, initialQuery = "" }: { onClose: () => void; in
         />
 
         {/* search box */}
-        <div className="relative shrink-0 p-3 sm:p-4">
+        <form onSubmit={submit} role="search" className="relative shrink-0 p-3 sm:p-4">
           <div className="group flex items-center gap-3 rounded-full border border-line-strong bg-surface px-4 py-3 transition-colors duration-300 focus-within:border-red sm:px-5 sm:py-3.5">
             <IconSearch className="h-5 w-5 shrink-0 text-red" />
             <input
@@ -463,6 +463,7 @@ function SearchOverlay({ onClose, initialQuery = "" }: { onClose: () => void; in
             />
             {q && (
               <button
+                type="button"
                 onClick={() => {
                   setQ("");
                   inputRef.current?.focus();
@@ -474,7 +475,7 @@ function SearchOverlay({ onClose, initialQuery = "" }: { onClose: () => void; in
               </button>
             )}
           </div>
-        </div>
+        </form>
 
         <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 sm:px-4 sm:pb-4" onClickCapture={(e) => (e.target as Element).closest("a,[role=link]") && close()}>
           {q.trim() === "" ? (
@@ -491,9 +492,40 @@ function SearchOverlay({ onClose, initialQuery = "" }: { onClose: () => void; in
                 ))}
               </ul>
             </div>
-          ) : results.length === 0 ? (
-            <p className="p-6 text-center text-muted">Nothing found for “{q}”. Try a different word.</p>
+          ) : results.length === 0 && !hasSuggest ? (
+            <div className="px-4 py-8 text-center">
+              <p className="font-serif text-xl font-semibold text-ink">No results found</p>
+              <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">Nothing matches “{q.trim()}”. Press Enter to see the latest stories instead.</p>
+              <button type="button" onClick={() => submit()} className="btn-pill group mt-5 px-5 py-3">
+                Open search page
+                <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+              </button>
+            </div>
           ) : (
+            <>
+            {hasSuggest && (
+              <div className="mb-2 flex flex-wrap items-center gap-2 px-1 pt-1">
+                <span className="mr-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted">Go to</span>
+                {suggest.authors.map((a) => (
+                  <a key={a.slug} href={authorHref(a.name)} className={SUGGEST_CHIP}>
+                    {a.name}
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">Reporter</span>
+                  </a>
+                ))}
+                {suggest.categories.map((c) => (
+                  <a key={c} href={categoryHref(c)} className={SUGGEST_CHIP}>
+                    {c}
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">Topic</span>
+                  </a>
+                ))}
+                {suggest.regions.map((r) => (
+                  <a key={r} href={regionHref(r)} className={SUGGEST_CHIP}>
+                    {r}
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">Region</span>
+                  </a>
+                ))}
+              </div>
+            )}
             <ul className="space-y-1">
               {results.map((s) => (
                 <li key={s.id}>
@@ -507,11 +539,24 @@ function SearchOverlay({ onClose, initialQuery = "" }: { onClose: () => void; in
                         {s.cat} · {s.region} · {timeAgo(s.mins)}
                       </span>
                       <span className="mt-0.5 line-clamp-2 font-serif text-[17px] font-medium leading-snug text-ink">{s.title}</span>
+                      <span className="mt-1 block truncate text-[12.5px] text-muted">By {s.author}</span>
                     </span>
                   </a>
                 </li>
               ))}
             </ul>
+            {all.length > 0 && (
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-line px-1 pt-3">
+                <p className="min-w-0 truncate text-[13px] text-muted">
+                  {all.length} {all.length === 1 ? "article" : "articles"} found
+                </p>
+                <button type="button" onClick={() => submit()} className="btn-pill group shrink-0 px-4 py-2.5">
+                  See all results
+                  <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </button>
+              </div>
+            )}
+            </>
           )}
         </div>
       </div>

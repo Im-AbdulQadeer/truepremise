@@ -2,7 +2,7 @@ import { useState } from "react";
 import { byId, photo, timeAgo } from "../data";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
-import { Img, Chip, IconArrow, IconClock, NewsCard, Reveal } from "./ui";
+import { AuthorLink, Img, Chip, IconArrow, IconClock, NewsCard, Reveal } from "./ui";
 
 const HERO_IDS = [1, 4, 7];
 const TOP_IDS = [2, 3, 5, 6];
@@ -59,16 +59,7 @@ export function Hero() {
                     </a>
                     <p className="mt-4 hidden max-w-2xl text-base leading-relaxed text-white/75 sm:block sm:text-lg">{s.dek}</p>
                     <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-white/70">
-                      <span className="flex items-center gap-2">
-                        <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 font-mono text-[10px] text-white backdrop-blur">
-                          {s.author
-                            .split(" ")
-                            .map((w) => w[0])
-                            .slice(0, 2)
-                            .join("")}
-                        </span>
-                        {s.author}
-                      </span>
+                      <AuthorLink name={s.author} className="text-sm" />
                       <span className="flex items-center gap-1.5">
                         <IconClock className="h-4 w-4" />
                         {timeAgo(s.mins)} · {s.read} min read

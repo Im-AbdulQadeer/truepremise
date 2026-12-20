@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { filterHref, getHomeScroll, goHome, goTo, navigate, useRoute } from "./router";
 import { applyHead, seoFor } from "./seo";
 import { ArticlePage } from "./components/ArticlePage";
+import { AuthorPage } from "./components/AuthorPage";
 import { Footer } from "./components/Footer";
 import { Header, type Filter } from "./components/Header";
 import { Hero } from "./components/Hero";
@@ -11,6 +12,7 @@ import { NotFound } from "./components/NotFound";
 import { LatestTop5 } from "./components/LatestTop5";
 import { Newsletter } from "./components/Newsletter";
 import { Regions } from "./components/Regions";
+import { SearchPage } from "./components/SearchPage";
 import {
   CultureSection,
   EconomySection,
@@ -84,7 +86,7 @@ export default function App() {
       const r = routeRef.current;
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (r.name === "home" && r.q === undefined) {
+      } else if (r.name === "home") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         pending.current = id ? { id } : "top";
@@ -103,7 +105,9 @@ export default function App() {
         ? `article-${route.id}`
         : route.name === "notfound"
           ? "notfound"
-          : `${route.name}-${route.value}`;
+          : route.name === "search"
+            ? "search"
+            : `${route.name}-${route.value}`;
   useLayoutEffect(() => {
     const p = pending.current;
     pending.current = null;
@@ -125,11 +129,10 @@ export default function App() {
    * Title, description, canonical, Open Graph, Twitter and schema tags follow the page.
    * The HTML file of each page already carries them, so the first load only needs to confirm that.
    */
-  const searchOpen = route.name === "home" && route.q !== undefined;
   useEffect(() => {
     if (document.head.dataset.seoPath === window.location.pathname) return;
     applyHead(seoFor(routeRef.current));
-  }, [pageKey, searchOpen]);
+  }, [pageKey]);
 
   /** Highlights the current topic in the header menu while a category page is open. */
   const headerFilter: Filter =
@@ -143,11 +146,6 @@ export default function App() {
         onToggleTheme={() => setDark((d) => !d)}
         onFilter={openFilter}
         filter={headerFilter}
-        searchQuery={route.name === "home" ? route.q : undefined}
-        onSearchRouteClose={() => {
-          const r = routeRef.current;
-          if (r.name === "home" && r.q !== undefined) navigate("/", { replace: true });
-        }}
       />
       <main>
         {route.name === "article" ? (
@@ -156,6 +154,10 @@ export default function App() {
           <ListingPage key={pageKey} target={{ kind: "cat", value: route.value }} />
         ) : route.name === "region" ? (
           <ListingPage key={pageKey} target={{ kind: "region", value: route.value }} />
+        ) : route.name === "author" ? (
+          <AuthorPage key={pageKey} name={route.value} />
+        ) : route.name === "search" ? (
+          <SearchPage key={pageKey} q={route.q} />
         ) : route.name === "page" ? (
           <TrustPage key={route.value} slug={route.value} />
         ) : route.name === "notfound" ? (

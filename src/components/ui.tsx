@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type SVGProps } from "react";
 import { photo, timeAgo, type Story } from "../data";
-import { articleHref, categoryHref, navigate } from "../router";
+import { initials } from "../articles";
+import { articleHref, authorHref, categoryHref, navigate } from "../router";
 import { cn } from "../utils/cn";
 import { LogoMark } from "./Logo";
 
@@ -230,6 +231,49 @@ export function GoLink({
   );
 }
 
+/** Initials in a circle. Used for every author, so no photos are ever needed. */
+export function Avatar({ name, className }: { name: string; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#ff2b38] via-red to-[#5a0008] font-mono font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-10px_rgba(225,6,19,0.8)]",
+        className,
+      )}
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+/**
+ * An author name that opens the author page. Safe inside a story card (the card is a link too).
+ * "tone" picks the colours: "photo" for text on photos, "page" for text on the page background.
+ */
+export function AuthorLink({ name, tone = "photo", className }: { name: string; tone?: "photo" | "page"; className?: string }) {
+  return (
+    <GoLink
+      to={authorHref(name)}
+      label={`Articles by ${name}`}
+      className={cn(
+        "group/author inline-flex max-w-full items-center gap-2 rounded-full text-[13px] font-medium",
+        tone === "photo" ? "text-white/75 hover:text-white" : "text-muted hover:text-ink",
+        className,
+      )}
+    >
+      <span
+        className={cn(
+          "grid h-6 w-6 shrink-0 place-items-center rounded-full font-mono text-[9px] font-semibold transition-colors duration-300 group-hover/author:bg-red group-hover/author:text-white",
+          tone === "photo" ? "bg-white/15 text-white backdrop-blur" : "bg-ink/[0.08] text-ink",
+        )}
+      >
+        {initials(name)}
+      </span>
+      <span className="truncate">{name}</span>
+    </GoLink>
+  );
+}
+
 export function Chip({
   children,
   className,
@@ -323,6 +367,7 @@ export function NewsCard({
   cta = false,
   eager = false,
   compact = false,
+  byline = false,
 }: {
   s: Story;
   variant?: "row" | "tile" | "feature";
@@ -333,6 +378,8 @@ export function NewsCard({
   eager?: boolean;
   /** Tighter time label, for narrow columns, so the category and time always stay on one row. */
   compact?: boolean;
+  /** Show the author name (opens the author page) under the summary. */
+  byline?: boolean;
 }) {
   const row = variant === "row";
   const feature = variant === "feature";
@@ -395,6 +442,7 @@ export function NewsCard({
         </h3>
         {feature && <p className="hidden max-w-xl text-white/70 sm:line-clamp-2 sm:block">{s.dek}</p>}
         {!feature && dek && <p className="line-clamp-2 text-[14px] leading-relaxed text-white/70">{s.dek}</p>}
+        {byline && <AuthorLink name={s.author} />}
         {cta && (
           <span className="btn-pill btn-pill-light mt-1 self-start px-5 py-2.5">
             Read now

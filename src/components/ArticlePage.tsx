@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type SVGProps } from "react";
-import { ARTICLES, PHOTO_CREDIT, bioFor, initials, nextAfter, relatedTo, type Article, type Block } from "../articles";
+import { ARTICLES, PHOTO_CREDIT, bioFor, nextAfter, relatedTo, type Article, type Block } from "../articles";
 import { CATEGORIES, REGIONS, byId, photo, timeAgo, type Story } from "../data";
-import { articleHref, categoryHref, regionHref } from "../router";
+import { articleCountLabel, authorStories } from "../authors";
+import { articleHref, authorHref, categoryHref, regionHref } from "../router";
 import { SITE_URL } from "../seo";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { IconArrow, IconChevron, IconClock, IconUpRight, Img, Kicker, NewsCard, Reveal, SectionHeader } from "./ui";
+import { Avatar, IconArrow, IconChevron, IconClock, IconUpRight, Img, Kicker, NewsCard, Reveal, SectionHeader } from "./ui";
 
 const CONTACT_EMAIL = "contact@truepremise.tech";
 
@@ -208,20 +209,6 @@ function ShareButtons({ story, layout }: { story: Story; layout: "row" | "rail" 
 }
 
 /* ---------- Pieces ---------- */
-function Avatar({ name, className }: { name: string; className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#ff2b38] via-red to-[#5a0008] font-mono font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-10px_rgba(225,6,19,0.8)]",
-        className,
-      )}
-    >
-      {initials(name)}
-    </span>
-  );
-}
-
 function Breadcrumb({ story }: { story: Story }) {
   const sep = <IconChevron className="h-3.5 w-3.5 shrink-0 -rotate-90 text-muted/60" />;
   const link =
@@ -344,6 +331,7 @@ function Body({ blocks }: { blocks: Block[] }) {
 
 function AuthorBio({ story }: { story: Story }) {
   const bio = bioFor(story.author);
+  const count = authorStories(story.author).length;
   return (
     <section
       aria-label="About the author"
@@ -354,9 +342,17 @@ function AuthorBio({ story }: { story: Story }) {
         <Avatar name={story.author} className="h-16 w-16 text-lg sm:h-[72px] sm:w-[72px] sm:text-xl" />
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted">About the author</p>
-          <h3 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-ink">{story.author}</h3>
+          <h3 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-ink">
+            <a href={authorHref(story.author)} className="rounded-lg transition-colors duration-200 hover:text-red">
+              {story.author}
+            </a>
+          </h3>
           <p className="mt-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-red">{bio.role}</p>
           <p className="mt-3 max-w-xl text-[15.5px] leading-[1.7] text-muted">{bio.text}</p>
+          <a href={authorHref(story.author)} className="btn-pill group mt-5 h-11 px-5">
+            View {articleCountLabel(count)}
+            <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </a>
         </div>
       </div>
     </section>
@@ -398,13 +394,13 @@ function UpNext({ story }: { story: Story }) {
         <span aria-hidden className="live-dot-red h-2 w-2 rounded-full bg-red" />
         Up next
       </p>
-      <NewsCard s={n} variant="tile" dek cta className="aspect-[4/5]" />
+      <NewsCard s={n} variant="tile" dek byline cta className="aspect-[4/5]" />
     </div>
   );
 }
 
 function RelatedCard({ s }: { s: Story }) {
-  return <NewsCard s={s} variant="tile" dek cta className="h-full min-h-[360px]" />;
+  return <NewsCard s={s} variant="tile" dek byline cta className="h-full min-h-[360px]" />;
 }
 
 /* ---------- Page ---------- */
@@ -444,14 +440,19 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
       {/* byline + times */}
       <div className="mt-7 overflow-hidden rounded-[28px] border border-line bg-surface/80 shadow-[0_24px_60px_-40px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:mt-9">
         <div className="grid grid-cols-3 divide-x divide-line md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
-          <div className="col-span-3 flex items-center gap-3.5 border-b border-line px-4 py-3.5 sm:px-5 md:col-span-1 md:border-b-0">
-            <Avatar name={story.author} className="h-11 w-11 text-[13px]" />
-            <div className="min-w-0">
+          <a
+            href={authorHref(story.author)}
+            aria-label={`${story.author}, ${bio.role}. See all articles by this author`}
+            className="group/by col-span-3 flex items-center gap-3.5 border-b border-line px-4 py-3.5 transition-colors duration-300 hover:bg-ink/[0.035] sm:px-5 md:col-span-1 md:border-b-0"
+          >
+            <Avatar name={story.author} className="h-11 w-11 text-[13px] transition-transform duration-300 group-hover/by:scale-105" />
+            <div className="min-w-0 flex-1">
               <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted">By</p>
-              <p className="mt-1 truncate text-[15px] font-semibold leading-tight text-ink">{story.author}</p>
+              <p className="mt-1 truncate text-[15px] font-semibold leading-tight text-ink transition-colors duration-200 group-hover/by:text-red">{story.author}</p>
               <p className="mt-0.5 truncate text-[12px] text-muted">{bio.role}</p>
             </div>
-          </div>
+            <IconArrow className="h-4 w-4 shrink-0 -translate-x-1 text-red opacity-0 transition duration-300 group-hover/by:translate-x-0 group-hover/by:opacity-100" />
+          </a>
           <MetaCell label="Published" title={t.pubAgo}>
             <time dateTime={t.pub.toISOString()}>
               <span className="block">{timeFmt.format(t.pub)}</span>

@@ -1,7 +1,8 @@
 import { ARTICLES, bioFor } from "./articles";
 import { CATEGORIES, REGIONS, STORIES, photo, type Category, type Region, type Story } from "./data";
 import { CATEGORY_BLURB, REGION_BLURB } from "./pages";
-import { articlePath, categoryHref, parseRoute, regionHref, TRUST_SLUGS, type Route, type TrustSlug } from "./router";
+import { AUTHORS, articleCountLabel, getAuthor } from "./authors";
+import { articlePath, authorHref, categoryHref, parseRoute, regionHref, TRUST_SLUGS, type Route, type TrustSlug } from "./router";
 import { TRUST_PAGES } from "./trustContent";
 
 /**
@@ -32,7 +33,6 @@ export const absUrl = (path: string) => (path === "/" ? `${SITE_URL}/` : `${SITE
 const plain = (t: string) =>
   t
     .replace(/\s*[\u2014\u2013]\s*/g, ", ")
-    .replace(/\bindependent\b/gi, "")
     .replace(/\s{2,}/g, " ")
     .trim();
 
@@ -180,7 +180,7 @@ export function seoFor(route: Route): Seo {
           image: [photo(s.img, 1200, 1200), photo(s.img, 1200, 900), photo(s.img, 1200, 675)],
           datePublished: published,
           dateModified: modified,
-          author: [{ "@type": "Person", name: s.author, jobTitle: bio.role }],
+          author: [{ "@type": "Person", name: s.author, jobTitle: bio.role, url: absUrl(authorHref(s.author)) }],
           publisher: { "@id": ORG_ID },
           isPartOf: { "@id": SITE_ID },
           articleSection: s.cat,
@@ -231,14 +231,43 @@ export function seoFor(route: Route): Seo {
       seo.jsonLd = graph();
       return seo;
     }
-    default: {
-      if (route.q !== undefined) {
-        const seo = base("/search", titled("Search"), "Search headlines, topics, regions and reporters at True Premise International News.");
-        seo.robots = ROBOTS_NOINDEX;
-        return seo;
-      }
-      return base("/", titled("Latest World News"), HOME_DESCRIPTION);
+    case "author": {
+      const a = getAuthor(route.value);
+      const path = a.href;
+      const url = absUrl(path);
+      const seo = base(
+        path,
+        titled(`${a.name}, ${a.role}`),
+        describe(`${a.bio} Read ${articleCountLabel(a.stories.length)} by ${a.name} at ${SITE_NAME}.`),
+      );
+      seo.jsonLd = graph(
+        {
+          "@type": "ProfilePage",
+          "@id": `${url}#profile`,
+          url,
+          name: `${a.name}, ${a.role}`,
+          isPartOf: { "@id": SITE_ID },
+          mainEntity: {
+            "@type": "Person",
+            "@id": `${url}#person`,
+            name: a.name,
+            jobTitle: a.role,
+            description: plain(a.bio),
+            url,
+            worksFor: { "@id": ORG_ID },
+          },
+        },
+        breadcrumb([{ name: "Home", path: "/" }, { name: a.name, path }]),
+      );
+      return seo;
     }
+    case "search": {
+      const seo = base("/search", titled("Search"), "Search headlines, topics, regions and reporters at True Premise International News.");
+      seo.robots = ROBOTS_NOINDEX;
+      return seo;
+    }
+    default:
+      return base("/", titled("Latest World News"), HOME_DESCRIPTION);
   }
 }
 
@@ -341,6 +370,11 @@ export function noscriptHtml(route: Route, seo: Seo): string {
     const name = route.value;
     const items = newest.filter((s) => (route.name === "category" ? s.cat === name : s.region === name));
     main = `<h1>${esc(name)} News</h1><p>${esc(seo.description)}</p>${list(items)}`;
+  } else if (route.name === "author") {
+    const a = getAuthor(route.value);
+    main = `<h1>${esc(a.name)}</h1><p>${esc(a.role)}</p><p>${esc(a.bio)}</p><h2>Articles by ${esc(a.name)} (${a.stories.length})</h2>${list(a.stories)}`;
+  } else if (route.name === "search") {
+    main = `<h1>Search</h1><p>${esc(seo.description)}</p><h2>Latest Top 5</h2>${list(newest.slice(0, 5))}`;
   } else if (route.name === "page") {
     const p = TRUST_PAGES[route.value];
     main = `<h1>${esc(p.title)}</h1><p>${esc(p.tagline)}</p><ul>${p.sections.map((x) => `<li>${esc(x.title)}</li>`).join("")}</ul>`;
@@ -364,7 +398,8 @@ export function allPages(): PageEntry[] {
   for (const r of REGIONS) pages.push({ path: regionHref(r), route: { name: "region", value: r } });
   for (const s of TRUST_SLUGS) pages.push({ path: `/${s}`, route: { name: "page", value: s } });
   for (const s of STORIES) pages.push({ path: articlePath(s), route: { name: "article", id: s.id } });
-  pages.push({ path: "/search", route: { name: "home", q: "" } });
+  for (const a of AUTHORS) pages.push({ path: a.href, route: { name: "author", value: a.name } });
+  pages.push({ path: "/search", route: { name: "search", q: "" } });
   return pages;
 }
 
@@ -383,6 +418,9 @@ export function sitemapXml(): string {
   }
   for (const r of REGIONS) {
     entries.push({ loc: absUrl(regionHref(r)), lastmod: day(newest(STORIES.filter((s) => s.region === r))), freq: "hourly", prio: "0.8" });
+  }
+  for (const a of AUTHORS) {
+    entries.push({ loc: absUrl(a.href), lastmod: day(newest(a.stories)), freq: "daily", prio: "0.5" });
   }
   for (const s of TRUST_SLUGS) entries.push({ loc: absUrl(`/${s}`), lastmod: buildDay, freq: "yearly", prio: "0.4" });
   for (const s of [...STORIES].sort((a, b) => a.mins - b.mins)) {

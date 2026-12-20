@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
-import { initials } from "../articles";
 import { CATEGORIES, REGIONS, STORIES, photo, timeAgo, type Category, type Region, type Story } from "../data";
 import { CATEGORY_BLURB, REGION_BLURB } from "../pages";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
-import { Chip, IconArrow, IconChevron, IconClock, Img, Kicker, NewsCard, Reveal, SectionHeader } from "./ui";
+import { AuthorLink, Chip, IconArrow, IconChevron, IconClock, Img, Kicker, NewsCard, Reveal, SectionHeader } from "./ui";
 
 /** One page design, used for all 14 categories and all 6 regions. */
 export type ListingTarget = { kind: "cat"; value: Category } | { kind: "region"; value: Region };
@@ -79,7 +78,7 @@ function BrowseBar({ target }: { target: ListingTarget }) {
 }
 
 /* ---------- Page header ---------- */
-function Crumbs({ name }: { name: string }) {
+export function Crumbs({ name }: { name: string }) {
   return (
     <nav aria-label="Breadcrumb" className="max-w-full">
       <ol className="inline-flex max-w-full items-center gap-0.5 rounded-full border border-line bg-glass px-2 py-1 text-[12.5px] backdrop-blur-xl sm:text-[13px]">
@@ -230,10 +229,7 @@ function LeadStory({ s, target }: { s: Story; target: ListingTarget }) {
         </h2>
         <p className="mt-4 hidden max-w-2xl text-base leading-relaxed text-white/75 sm:block sm:text-lg">{s.dek}</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-white/70">
-          <span className="flex items-center gap-2">
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 font-mono text-[10px] text-white backdrop-blur">{initials(s.author)}</span>
-            {s.author}
-          </span>
+          <AuthorLink name={s.author} className="pointer-events-auto text-sm" />
           <span className="flex items-center gap-1.5">
             <IconClock className="h-4 w-4" />
             {timeAgo(s.mins)} · {s.read} min read
@@ -277,6 +273,7 @@ function StoryGrid({ items }: { items: Story[] }) {
               s={s}
               variant={wide ? "feature" : "tile"}
               dek
+              byline
               cta
               className={cn("h-full min-h-[340px]", wide && "sm:min-h-[400px]")}
             />

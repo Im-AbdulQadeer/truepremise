@@ -9,7 +9,8 @@ import { CATEGORIES, REGIONS, STORIES, type Category, type Region, type Story } 
  *   /category/technology       category page
  *   /region/middle-east        region page
  *   /about, /contact, /privacy, /terms, /corrections, /advertise     trust pages
- *   /search?q=word             search (opens the search box on the home page)
+ *   /author/elena-marchetti    author page (every reporter has one)
+ *   /search?q=word             search results page
  *
  * Any other address is a 404 page. Old hash links (#/article/12, #/category/world) are
  * still understood and are rewritten to the clean URL, so links shared earlier keep working.
@@ -18,7 +19,9 @@ export const TRUST_SLUGS = ["about", "contact", "privacy", "terms", "corrections
 export type TrustSlug = (typeof TRUST_SLUGS)[number];
 
 export type Route =
-  | { name: "home"; /** Set only on /search. The text to search for. */ q?: string }
+  | { name: "home" }
+  | { name: "search"; /** The text to search for. Can be empty. */ q: string }
+  | { name: "author"; /** The full name of the author, as written in the stories. */ value: string }
   | { name: "article"; id: number }
   | { name: "category"; value: Category }
   | { name: "region"; value: Region }
@@ -54,6 +57,19 @@ function headlineSlug(title: string): string {
   return parts.join("-");
 }
 
+/* ---------- Author slugs: /author/elena-marchetti ---------- */
+export const authorSlug = (name: string) =>
+  name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/['’`]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const AUTHOR_BY_SLUG = new Map<string, string>();
+for (const s of STORIES) AUTHOR_BY_SLUG.set(authorSlug(s.author), s.author);
+
 const SLUG_BY_ID = new Map<number, string>();
 const STORY_BY_PATH = new Map<string, Story>();
 (() => {
@@ -73,6 +89,8 @@ export const articleHref = (id: number) => {
   const s = STORIES.find((x) => x.id === id);
   return s ? articlePath(s) : "/";
 };
+export const authorHref = (name: string) => `/author/${authorSlug(name)}`;
+export const searchHref = (q: string) => (q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search");
 export const categoryHref = (c: Category) => `/category/${slugify(c)}`;
 export const regionHref = (r: Region) => `/region/${slugify(r)}`;
 export const HOME_HREF = "/";
@@ -93,7 +111,7 @@ export function parseRoute(pathname: string, search = ""): Route {
   if (path === "" || path === "index.html") return { name: "home" };
 
   if (path === "search") {
-    return { name: "home", q: (new URLSearchParams(search).get("q") ?? "").slice(0, 120) };
+    return { name: "search", q: (new URLSearchParams(search).get("q") ?? "").slice(0, 120) };
   }
 
   const parts = path.split("/");
@@ -104,6 +122,9 @@ export function parseRoute(pathname: string, search = ""): Route {
     } else if (parts[0] === "region") {
       const value = REGIONS.find((x) => slugify(x) === parts[1]);
       if (value) return { name: "region", value };
+    } else if (parts[0] === "author") {
+      const value = AUTHOR_BY_SLUG.get(parts[1]);
+      if (value) return { name: "author", value };
     } else {
       const story = STORY_BY_PATH.get(path);
       if (story) return { name: "article", id: story.id };
