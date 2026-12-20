@@ -73,7 +73,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
             </a>
 
             <p className="max-w-md text-[14.5px] leading-[1.75] text-muted sm:text-[15px]">
-              True Premise is an independent news site that reports on the world as it is. We cover politics, business,
+              True Premise is a news site that reports on the world as it is. We cover politics, business,
               technology, health, security and more from six regions. Every story is checked before we publish it. Our aim
               is simple: clear facts that you can trust.
             </p>

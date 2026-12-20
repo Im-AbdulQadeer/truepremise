@@ -204,7 +204,26 @@ body {
   border-radius: 6px;
 }
 
+/* Article page */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in {
+  animation: page-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.dropcap::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 4.1em;
+  line-height: 0.78;
+  padding: 0.07em 0.12em 0 0;
+  color: var(--red);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .page-in { animation: none; }
   html { scroll-behavior: auto; }
   .marquee-track, .kenburns, .live-dot, .live-dot-red, .skeleton { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, REGIONS, REGION_META, STORIES, photo, timeAgo, type Category, type Region } from "../data";
+import { goArticle } from "../router";
 import { cn } from "../utils/cn";
 import { BrandLogo } from "./Logo";
 import {
@@ -118,7 +119,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
 
               {/* logo */}
               <a
-                href="#top"
+                href="#/"
                 aria-label="True Premise home"
                 className="relative shrink-0 rounded-xl transition-transform duration-300 hover:scale-[1.02] active:scale-[0.99]"
               >
@@ -384,7 +385,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
         </a>
       </aside>
 
-      {search && <SearchOverlay onClose={() => setSearch(false)} onPick={pick} />}
+      {search && <SearchOverlay onClose={() => setSearch(false)} />}
     </>
   );
 }
@@ -405,7 +406,11 @@ function MenuButton({ active, onClick, children }: { active: boolean; onClick: (
   );
 }
 
-function SearchOverlay({ onClose, onPick }: { onClose: () => void; onPick: (f: Filter) => void }) {
+function SearchOverlay({ onClose }: { onClose: () => void }) {
+  const open = (id: number) => {
+    onClose();
+    goArticle(id);
+  };
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -484,7 +489,7 @@ function SearchOverlay({ onClose, onPick }: { onClose: () => void; onPick: (f: F
                 {latest.map((s) => (
                   <li key={s.id}>
                     <button
-                      onClick={() => onPick({ kind: "cat", value: s.cat })}
+                      onClick={() => open(s.id)}
                       className="group relative flex h-full w-full flex-col gap-4 overflow-hidden rounded-2xl border border-line bg-surface p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-red/40 hover:shadow-[0_18px_40px_-24px_rgba(225,6,19,0.55)] sm:p-5"
                     >
                       <span className="flex items-center justify-between gap-3">
@@ -508,7 +513,7 @@ function SearchOverlay({ onClose, onPick }: { onClose: () => void; onPick: (f: F
               {results.map((s) => (
                 <li key={s.id}>
                   <button
-                    onClick={() => onPick({ kind: "cat", value: s.cat })}
+                    onClick={() => open(s.id)}
                     className="flex w-full items-center gap-4 rounded-2xl p-2.5 text-left transition hover:bg-surface"
                   >
                     <img src={photo(s.img, 160, 120)} alt="" className="h-14 w-20 shrink-0 rounded-xl object-cover" />

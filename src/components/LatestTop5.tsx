@@ -1,4 +1,5 @@
 import { STORIES, timeAgo } from "../data";
+import { articleHref } from "../router";
 import { cn } from "../utils/cn";
 import { IconClock, IconUpRight, Reveal } from "./ui";
 
@@ -37,7 +38,7 @@ export function LatestTop5() {
               {top.map((s, n) => (
                 <li key={s.id} className="min-w-0">
                   <a
-                    href="#latest"
+                    href={articleHref(s.id)}
                     className="story-link group relative flex h-full items-start gap-4 rounded-2xl p-3.5 transition-colors duration-300 hover:bg-surface-2 sm:gap-5 sm:p-4 xl:flex-col xl:gap-4 xl:p-5"
                   >
                     <span

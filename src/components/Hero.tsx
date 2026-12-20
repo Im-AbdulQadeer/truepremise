@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { byId, photo, timeAgo } from "../data";
+import { articleHref } from "../router";
 import { cn } from "../utils/cn";
 import { Img, Chip, IconArrow, IconClock, Reveal } from "./ui";
 
@@ -51,7 +52,7 @@ export function Hero() {
                       <Chip>{s.cat}</Chip>
                       <Chip>{s.region}</Chip>
                     </div>
-                    <a href="#latest" className="story-link block max-w-3xl">
+                    <a href={articleHref(s.id)} className="story-link block max-w-3xl">
                       <h1 className="headline font-serif text-[30px] font-semibold leading-[1.06] tracking-[-0.02em] text-balance sm:text-5xl lg:text-[58px]">
                         {s.title}
                       </h1>
@@ -73,7 +74,7 @@ export function Hero() {
                         {timeAgo(s.mins)} · {s.read} min read
                       </span>
                       <a
-                        href="#latest"
+                        href={articleHref(s.id)}
                         className="group/btn ml-auto inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-semibold text-black transition hover:bg-red hover:text-white"
                       >
                         Read story
@@ -136,7 +137,7 @@ export function Hero() {
                 const s = byId(id);
                 return (
                   <li key={id} className="flex-1">
-                    <a href="#latest" className="story-link group flex h-full items-center gap-4 py-4">
+                    <a href={articleHref(s.id)} className="story-link group flex h-full items-center gap-4 py-4">
                       <div className="min-w-0 flex-1">
                         <div className="mb-1.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
                           <span className="text-red">0{n + 1}</span>

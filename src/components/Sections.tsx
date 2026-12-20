@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { byId, photo, timeAgo, type Category, type Story } from "../data";
+import { articleHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
 import { Chip, IconArrow, IconClock, Img, Kicker, Reveal, SectionHeader } from "./ui";
@@ -11,7 +12,7 @@ const ids = (...n: number[]) => n.map(byId);
 function Overlay({ s, className, big = false }: { s: Story; className?: string; big?: boolean }) {
   return (
     <a
-      href="#latest"
+      href={articleHref(s.id)}
       className={cn("story-link group relative block overflow-hidden rounded-[28px] bg-black text-white", className)}
     >
       <Img
@@ -45,7 +46,7 @@ function Overlay({ s, className, big = false }: { s: Story; className?: string; 
 
 function Tile({ s, dark = false, aspect = "aspect-[4/3]" }: { s: Story; dark?: boolean; aspect?: string }) {
   return (
-    <a href="#latest" className="story-link group block">
+    <a href={articleHref(s.id)} className="story-link group block">
       <div className={cn("relative overflow-hidden rounded-3xl", aspect)}>
         <Img
           src={photo(s.img, 640, 480)}
@@ -74,7 +75,7 @@ function Tile({ s, dark = false, aspect = "aspect-[4/3]" }: { s: Story; dark?: b
 
 function Row({ s, dark = false }: { s: Story; dark?: boolean }) {
   return (
-    <a href="#latest" className="story-link group flex items-center gap-4 py-4">
+    <a href={articleHref(s.id)} className="story-link group flex items-center gap-4 py-4">
       <div className="min-w-0 flex-1">
         <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-red">
           {s.cat} <span className={dark ? "text-white/50" : "text-muted"}>· {timeAgo(s.mins)}</span>

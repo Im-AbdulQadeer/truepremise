@@ -1,5 +1,9 @@
 import { BREAKING } from "../data";
+import { articleHref } from "../router";
 import { IconArrow } from "./ui";
+
+/** The story each breaking headline opens, in the same order as BREAKING. */
+const BREAKING_IDS = [1, 2, 3, 5, 7, 12];
 
 export function Ticker() {
   const items = [...BREAKING, ...BREAKING];
@@ -34,7 +38,7 @@ export function Ticker() {
             {items.map((t, i) => (
               <a
                 key={i}
-                href="#latest"
+                href={articleHref(BREAKING_IDS[i % BREAKING_IDS.length])}
                 className="flex shrink-0 items-center whitespace-nowrap text-[13px] font-medium tracking-[0.005em] text-white/95 transition-colors hover:text-white hover:underline hover:decoration-white/60 hover:underline-offset-4 sm:text-[13.5px]"
               >
                 {t}

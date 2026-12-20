@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, REGIONS, STORIES, photo, timeAgo } from "../data";
+import { articleHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
 import { Img, IconArrow, IconClock, IconClose, Reveal, SectionHeader } from "./ui";
@@ -123,7 +124,7 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
             {list.slice(0, limit).map((s, idx) => (
               <li key={s.id} className="relative">
                 <Reveal delay={Math.min(idx, 4) * 60}>
-                  <a href="#latest" className="story-link group relative flex gap-4 py-4 sm:gap-6 sm:py-5">
+                  <a href={articleHref(s.id)} className="story-link group relative flex gap-4 py-4 sm:gap-6 sm:py-5">
                     <div className="hidden w-[72px] shrink-0 pt-1.5 text-right sm:block">
                       <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted">{timeAgo(s.mins)}</span>
                     </div>
@@ -194,7 +195,7 @@ function MostRead() {
         <ol className="relative divide-y divide-line">
           {top.map((s, n) => (
             <li key={s.id}>
-              <a href="#latest" className="story-link group flex items-start gap-4 py-4">
+              <a href={articleHref(s.id)} className="story-link group flex items-start gap-4 py-4">
                 <span
                   className={cn(
                     "w-9 shrink-0 font-serif text-[40px] font-semibold leading-none tabular-nums",
