@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type SVGProps } f
 import { ARTICLES, PHOTO_CREDIT, bioFor, initials, nextAfter, relatedTo, type Article, type Block } from "../articles";
 import { CATEGORIES, REGIONS, byId, photo, timeAgo, type Story } from "../data";
 import { articleHref, categoryHref, regionHref } from "../router";
+import { SITE_URL } from "../seo";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
 import { IconArrow, IconChevron, IconClock, IconUpRight, Img, Kicker, NewsCard, Reveal, SectionHeader } from "./ui";
@@ -145,7 +146,7 @@ function useCopy() {
 /* ---------- Share ---------- */
 function ShareButtons({ story, layout }: { story: Story; layout: "row" | "rail" }) {
   const { copied, copy } = useCopy();
-  const url = `${window.location.href.split("#")[0]}${articleHref(story.id)}`;
+  const url = `${SITE_URL}${articleHref(story.id)}`;
   const text = story.title;
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(text);
@@ -221,7 +222,7 @@ function Avatar({ name, className }: { name: string; className?: string }) {
   );
 }
 
-function Breadcrumb({ story, onFilter }: { story: Story; onFilter: (f: Filter) => void }) {
+function Breadcrumb({ story }: { story: Story }) {
   const sep = <IconChevron className="h-3.5 w-3.5 shrink-0 -rotate-90 text-muted/60" />;
   const link =
     "rounded-full px-2.5 py-1.5 font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:text-ink";
@@ -229,7 +230,7 @@ function Breadcrumb({ story, onFilter }: { story: Story; onFilter: (f: Filter) =
     <nav aria-label="Breadcrumb" className="max-w-full">
       <ol className="inline-flex max-w-full items-center gap-0.5 rounded-full border border-line bg-glass px-2 py-1 text-[12.5px] backdrop-blur-xl sm:text-[13px]">
         <li className="shrink-0">
-          <a href="#/" className={link}>
+          <a href="/" className={link}>
             Home
           </a>
         </li>
@@ -237,9 +238,9 @@ function Breadcrumb({ story, onFilter }: { story: Story; onFilter: (f: Filter) =
           {sep}
         </li>
         <li className="shrink-0">
-          <button type="button" onClick={() => onFilter({ kind: "cat", value: story.cat })} className={link}>
+          <a href={categoryHref(story.cat)} className={link}>
             {story.cat}
-          </button>
+          </a>
         </li>
         <li aria-hidden className="shrink-0">
           {sep}
@@ -407,7 +408,7 @@ function RelatedCard({ s }: { s: Story }) {
 }
 
 /* ---------- Page ---------- */
-export function ArticlePage({ id, onFilter }: { id: number; onFilter: (f: Filter) => void }) {
+export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void }) {
   const story = byId(id);
   const article = ARTICLES[id] ?? fallbackArticle(story);
   const t = useMemo(() => stamps(story), [story]);
@@ -416,19 +417,18 @@ export function ArticlePage({ id, onFilter }: { id: number; onFilter: (f: Filter
 
   return (
     <article id="top" className="page-in mx-auto max-w-[1100px] px-3 pb-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
-      <Breadcrumb story={story} onFilter={onFilter} />
+      <Breadcrumb story={story} />
 
       {/* headline block */}
       <header className="mt-6 max-w-[880px] sm:mt-8">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button
-            type="button"
-            onClick={() => onFilter({ kind: "cat", value: story.cat })}
+          <a
+            href={categoryHref(story.cat)}
             className="inline-flex items-center gap-2 rounded-full bg-red px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_10px_26px_-10px_rgba(225,6,19,0.9)] transition hover:brightness-110"
           >
             <span aria-hidden className="live-dot h-1.5 w-1.5 rounded-full bg-white" />
             {story.cat}
-          </button>
+          </a>
           <a href={regionHref(story.region)} className="group/region inline-flex items-center gap-1.5 rounded-full transition-colors hover:text-red">
             <Kicker className="text-muted transition-colors group-hover/region:text-red">{story.region}</Kicker>
             <IconArrow className="h-3.5 w-3.5 -translate-x-1 text-red opacity-0 transition duration-300 group-hover/region:translate-x-0 group-hover/region:opacity-100" />

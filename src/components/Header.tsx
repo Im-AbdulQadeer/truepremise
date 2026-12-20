@@ -21,15 +21,23 @@ interface Props {
   onToggleTheme: () => void;
   onFilter: (f: Filter) => void;
   filter?: Filter;
+  /** Set when the address is /search?q=word. The search box opens with that word. */
+  searchQuery?: string;
+  /** Called when the search box that was opened by /search is closed. */
+  onSearchRouteClose?: () => void;
 }
 
 /** The four pages shown directly in the header menu. */
 const PRIMARY: Category[] = ["World", "Politics", "Business", "Technology"];
 
-export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) {
+export function Header({ dark, onToggleTheme, onFilter, filter = null, searchQuery, onSearchRouteClose }: Props) {
   const [menu, setMenu] = useState<null | "topics" | "regions">(null);
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
+  // The address /search?q=word opens the search box.
+  useEffect(() => {
+    if (searchQuery !== undefined) setSearch(true);
+  }, [searchQuery]);
   const [progress, setProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
@@ -116,7 +124,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
 
               {/* logo */}
               <a
-                href="#/"
+                href="/"
                 aria-label="True Premise home"
                 className="relative shrink-0 rounded-xl transition-transform duration-300 hover:scale-[1.02] active:scale-[0.99]"
               >
@@ -364,7 +372,15 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
         </a>
       </aside>
 
-      {search && <SearchOverlay onClose={() => setSearch(false)} />}
+      {search && (
+        <SearchOverlay
+          initialQuery={searchQuery ?? ""}
+          onClose={() => {
+            setSearch(false);
+            onSearchRouteClose?.();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -385,8 +401,8 @@ function MenuButton({ active, onClick, children }: { active: boolean; onClick: (
   );
 }
 
-function SearchOverlay({ onClose }: { onClose: () => void }) {
-  const [q, setQ] = useState("");
+function SearchOverlay({ onClose, initialQuery = "" }: { onClose: () => void; initialQuery?: string }) {
+  const [q, setQ] = useState(initialQuery);
   const [closing, setClosing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 

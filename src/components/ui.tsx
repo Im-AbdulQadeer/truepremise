@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type SVGProps } from "react";
 import { photo, timeAgo, type Story } from "../data";
-import { articleHref, categoryHref } from "../router";
+import { articleHref, categoryHref, navigate } from "../router";
 import { cn } from "../utils/cn";
 import { LogoMark } from "./Logo";
 
@@ -205,9 +205,7 @@ export function GoLink({
   children: ReactNode;
   label?: string;
 }) {
-  const go = () => {
-    if (window.location.hash !== to) window.location.hash = to;
-  };
+  const go = () => navigate(to);
   return (
     <span
       role="link"
@@ -241,7 +239,7 @@ export function Chip({
   children: ReactNode;
   className?: string;
   solid?: boolean;
-  /** When set, the chip opens this page (a category or region hash). */
+  /** When set, the chip opens this page (a category or region path). */
   to?: string;
 }) {
   const cls = cn(

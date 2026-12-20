@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { byId } from "./data";
-import { filterHref, getHomeScroll, goHome, goTo, useRoute } from "./router";
+import { filterHref, getHomeScroll, goHome, goTo, navigate, useRoute } from "./router";
+import { applyHead, seoFor } from "./seo";
 import { ArticlePage } from "./components/ArticlePage";
 import { Footer } from "./components/Footer";
 import { Header, type Filter } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Latest } from "./components/Latest";
 import { ListingPage } from "./components/ListingPage";
+import { NotFound } from "./components/NotFound";
 import { LatestTop5 } from "./components/LatestTop5";
 import { Newsletter } from "./components/Newsletter";
 import { Regions } from "./components/Regions";
@@ -20,7 +21,6 @@ import {
 } from "./components/Sections";
 import { Ticker } from "./components/Ticker";
 import { TrustPage } from "./components/TrustPage";
-import { TRUST_PAGES } from "./trustContent";
 
 export default function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
@@ -60,23 +60,31 @@ export default function App() {
   }, []);
 
   /**
-   * In-page anchors (#latest, #newsletter, #footer, #top) keep working on both pages.
+   * Page links (/politics/article-name, /category/world, /region/asia, /about) open without a reload,
+   * so the browser history works normally and every page keeps its clean URL.
+   * In-page anchors (#latest, #newsletter, #footer, #top) scroll to their section and never change the address.
    * If the target is not on the current page, go home first, then scroll to it.
-   * Page links (#/article/12, #/category/world, #/region/asia) are left alone so the browser history works normally.
    */
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
-      if (!a || a.target === "_blank") return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       const href = a.getAttribute("href") ?? "";
-      if (href.startsWith("#/") && href !== "#/") return;
+      const isPath = href.startsWith("/") && !href.startsWith("//");
+      if (isPath && href !== "/") {
+        e.preventDefault();
+        navigate(href);
+        return;
+      }
+      if (!isPath && !href.startsWith("#")) return;
       e.preventDefault();
-      const id = href === "#/" || href === "#" ? "" : href.slice(1);
+      const id = isPath || href === "#" ? "" : href.slice(1);
       const el = id ? document.getElementById(id) : null;
+      const r = routeRef.current;
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (routeRef.current.name === "home") {
+      } else if (r.name === "home" && r.q === undefined) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         pending.current = id ? { id } : "top";
@@ -89,7 +97,13 @@ export default function App() {
 
   /** Page change: every inner page opens at the top; home returns to where the reader left it. */
   const pageKey =
-    route.name === "home" ? "home" : route.name === "article" ? `article-${route.id}` : `${route.name}-${route.value}`;
+    route.name === "home"
+      ? "home"
+      : route.name === "article"
+        ? `article-${route.id}`
+        : route.name === "notfound"
+          ? "notfound"
+          : `${route.name}-${route.value}`;
   useLayoutEffect(() => {
     const p = pending.current;
     pending.current = null;
@@ -107,17 +121,15 @@ export default function App() {
     }
   }, [pageKey]);
 
+  /**
+   * Title, description, canonical, Open Graph, Twitter and schema tags follow the page.
+   * The HTML file of each page already carries them, so the first load only needs to confirm that.
+   */
+  const searchOpen = route.name === "home" && route.q !== undefined;
   useEffect(() => {
-    const r = routeRef.current;
-    document.title =
-      r.name === "article"
-        ? `${byId(r.id).title} | True Premise`
-        : r.name === "category" || r.name === "region"
-          ? `${r.value} News | True Premise`
-          : r.name === "page"
-            ? `${TRUST_PAGES[r.value].title} | True Premise`
-            : "True Premise | International News";
-  }, [pageKey]);
+    if (document.head.dataset.seoPath === window.location.pathname) return;
+    applyHead(seoFor(routeRef.current));
+  }, [pageKey, searchOpen]);
 
   /** Highlights the current topic in the header menu while a category page is open. */
   const headerFilter: Filter =
@@ -126,7 +138,17 @@ export default function App() {
   return (
     <div className="relative min-h-screen">
       <div className="ambient" aria-hidden />
-      <Header dark={dark} onToggleTheme={() => setDark((d) => !d)} onFilter={openFilter} filter={headerFilter} />
+      <Header
+        dark={dark}
+        onToggleTheme={() => setDark((d) => !d)}
+        onFilter={openFilter}
+        filter={headerFilter}
+        searchQuery={route.name === "home" ? route.q : undefined}
+        onSearchRouteClose={() => {
+          const r = routeRef.current;
+          if (r.name === "home" && r.q !== undefined) navigate("/", { replace: true });
+        }}
+      />
       <main>
         {route.name === "article" ? (
           <ArticlePage key={route.id} id={route.id} onFilter={openFilter} />
@@ -136,6 +158,8 @@ export default function App() {
           <ListingPage key={pageKey} target={{ kind: "region", value: route.value }} />
         ) : route.name === "page" ? (
           <TrustPage key={route.value} slug={route.value} />
+        ) : route.name === "notfound" ? (
+          <NotFound />
         ) : (
           <>
             <Ticker />

@@ -5,7 +5,7 @@ Homepage for **truepremise.tech**, built with React 19, Vite 7 and Tailwind CSS 
 ```bash
 npm install
 npm run dev      # local development
-npm run build    # production build -> dist/index.html (single file)
+npm run build    # production build -> dist/ (one HTML file per page, sitemaps, robots.txt, 404.html)
 npm run preview  # preview the build
 ```
 
@@ -20,3 +20,11 @@ npm run preview  # preview the build
 
 - support@truepremise.tech
 - ads@truepremise.tech
+
+## SEO (step 12)
+
+- `src/seo.ts`: title, description, canonical, Open Graph, Twitter and schema markup for every page, plus sitemap.xml, news-sitemap.xml and robots.txt
+- `vite.config.ts`: after the build, writes one HTML file per page into `dist` (for example `dist/politics/article-name.html`, served at `truepremise.tech/politics/article-name`)
+- `src/router.ts`: clean URLs (`/politics/article-name`, `/category/politics`, `/region/asia`, `/about`, `/search?q=word`)
+- `public/og-default.png`: 1200 x 630 logo card used for link previews on pages without an article photo
+- Rebuild and redeploy daily so the news sitemap always lists the last 48 hours

@@ -120,7 +120,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
               <ul className="flex flex-1 flex-col justify-between">
                 {TRUST_ORDER.map((slug) => (
                   <li key={slug}>
-                    <a href={`#/${slug}`} aria-label={TRUST_PAGES[slug].title} className={rowClass}>
+                    <a href={`/${slug}`} aria-label={TRUST_PAGES[slug].title} className={rowClass}>
                       <RowDot />
                       <span className="truncate">{TRUST_PAGES[slug].short}</span>
                     </a>
@@ -146,12 +146,12 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
             © 2026 True Premise International News | truepremise.tech | All rights reserved.
           </p>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href="#/about" className="transition hover:text-ink">About</a>
-            <a href="#/privacy" className="transition hover:text-ink">Privacy</a>
-            <a href="#/contact" className="transition hover:text-ink">Contact</a>
-            <a href="#/terms" className="transition hover:text-ink">Terms</a>
-            <a href="#/corrections" className="transition hover:text-ink">Corrections Policy</a>
-            <a href="#/advertise" className="transition hover:text-ink">Advertise With Us</a>
+            <a href="/about" className="transition hover:text-ink">About</a>
+            <a href="/privacy" className="transition hover:text-ink">Privacy</a>
+            <a href="/contact" className="transition hover:text-ink">Contact</a>
+            <a href="/terms" className="transition hover:text-ink">Terms</a>
+            <a href="/corrections" className="transition hover:text-ink">Corrections Policy</a>
+            <a href="/advertise" className="transition hover:text-ink">Advertise With Us</a>
             <a
               href="#top"
               className="btn-pill group px-4 py-2 font-medium"

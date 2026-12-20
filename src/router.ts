@@ -1,89 +1,191 @@
 import { useEffect, useState } from "react";
-import { CATEGORIES, REGIONS, STORIES, type Category, type Region } from "./data";
+import { CATEGORIES, REGIONS, STORIES, type Category, type Region, type Story } from "./data";
 
 /**
- * Tiny hash router. The site is a single static file, so hash routes work on any host
- * without server setup and the browser back button behaves as expected.
+ * Small History API router. Every page has a clean, readable URL:
  *
- *   #/                       home
- *   #/article/12             article page for story 12
- *   #/category/technology    category page
- *   #/region/middle-east     region page
- *   #/about, #/contact, #/privacy, #/terms, #/corrections, #/advertise     trust pages
+ *   /                          home
+ *   /politics/article-name     article page
+ *   /category/technology       category page
+ *   /region/middle-east        region page
+ *   /about, /contact, /privacy, /terms, /corrections, /advertise     trust pages
+ *   /search?q=word             search (opens the search box on the home page)
+ *
+ * Any other address is a 404 page. Old hash links (#/article/12, #/category/world) are
+ * still understood and are rewritten to the clean URL, so links shared earlier keep working.
  */
 export const TRUST_SLUGS = ["about", "contact", "privacy", "terms", "corrections", "advertise"] as const;
 export type TrustSlug = (typeof TRUST_SLUGS)[number];
 
 export type Route =
-  | { name: "home" }
+  | { name: "home"; /** Set only on /search. The text to search for. */ q?: string }
   | { name: "article"; id: number }
   | { name: "category"; value: Category }
   | { name: "region"; value: Region }
-  | { name: "page"; value: TrustSlug };
+  | { name: "page"; value: TrustSlug }
+  | { name: "notfound" };
 
 export const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, "-");
 
-export const articleHref = (id: number) => `#/article/${id}`;
-export const categoryHref = (c: Category) => `#/category/${slugify(c)}`;
-export const regionHref = (r: Region) => `#/region/${slugify(r)}`;
-export const HOME_HREF = "#/";
-export const pageHref = (slug: TrustSlug) => `#/${slug}`;
+/* ---------- Article slugs: readable words taken from the headline ---------- */
+const MAX_SLUG = 64;
+const STOP = new Set(["a", "an", "the", "to", "of", "as", "in", "on", "for", "and", "or", "with", "at", "by", "is", "are", "after", "from"]);
 
-/** Hash for a category or region, used by the filter helpers in the header and footer. */
+function headlineSlug(title: string): string {
+  const words = title
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/(\d),(?=\d)/g, "$1")
+    .replace(/['’`]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean);
+  let out = "";
+  for (const w of words) {
+    const next = out ? `${out}-${w}` : w;
+    if (next.length > MAX_SLUG && out) break;
+    out = next;
+  }
+  // Do not end on a small joining word such as "to" or "as".
+  const parts = out.split("-");
+  while (parts.length > 3 && STOP.has(parts[parts.length - 1])) parts.pop();
+  return parts.join("-");
+}
+
+const SLUG_BY_ID = new Map<number, string>();
+const STORY_BY_PATH = new Map<string, Story>();
+(() => {
+  for (const s of STORIES) {
+    let slug = headlineSlug(s.title) || `story-${s.id}`;
+    // Two stories in one topic with the same words would clash, so add the id to the second one.
+    if (STORY_BY_PATH.has(`${slugify(s.cat)}/${slug}`)) slug = `${slug}-${s.id}`;
+    SLUG_BY_ID.set(s.id, slug);
+    STORY_BY_PATH.set(`${slugify(s.cat)}/${slug}`, s);
+  }
+})();
+
+/** Clean path of an article, for example /politics/lawmakers-pass-electoral-reform. */
+export const articlePath = (s: Story) => `/${slugify(s.cat)}/${SLUG_BY_ID.get(s.id)}`;
+
+export const articleHref = (id: number) => {
+  const s = STORIES.find((x) => x.id === id);
+  return s ? articlePath(s) : "/";
+};
+export const categoryHref = (c: Category) => `/category/${slugify(c)}`;
+export const regionHref = (r: Region) => `/region/${slugify(r)}`;
+export const HOME_HREF = "/";
+export const pageHref = (slug: TrustSlug) => `/${slug}`;
+
+/** Path for a category or region, used by the filter helpers in the header and footer. */
 export const filterHref = (f: { kind: "cat"; value: Category } | { kind: "region"; value: Region }) =>
   f.kind === "cat" ? categoryHref(f.value) : regionHref(f.value);
 
-export function parseRoute(hash: string): Route {
-  const a = /^#\/article\/(\d+)\/?$/.exec(hash);
-  if (a) {
-    const id = Number(a[1]);
-    if (STORIES.some((s) => s.id === id)) return { name: "article", id };
+export function parseRoute(pathname: string, search = ""): Route {
+  let path = pathname;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    /* keep the raw path */
   }
-  const c = /^#\/category\/([a-z0-9-]+)\/?$/.exec(hash);
-  if (c) {
-    const value = CATEGORIES.find((x) => slugify(x) === c[1]);
-    if (value) return { name: "category", value };
+  path = path.replace(/\/+$/, "").replace(/^\/+/, "");
+  if (path === "" || path === "index.html") return { name: "home" };
+
+  if (path === "search") {
+    return { name: "home", q: (new URLSearchParams(search).get("q") ?? "").slice(0, 120) };
   }
-  const r = /^#\/region\/([a-z0-9-]+)\/?$/.exec(hash);
-  if (r) {
-    const value = REGIONS.find((x) => slugify(x) === r[1]);
-    if (value) return { name: "region", value };
+
+  const parts = path.split("/");
+  if (parts.length === 2) {
+    if (parts[0] === "category") {
+      const value = CATEGORIES.find((x) => slugify(x) === parts[1]);
+      if (value) return { name: "category", value };
+    } else if (parts[0] === "region") {
+      const value = REGIONS.find((x) => slugify(x) === parts[1]);
+      if (value) return { name: "region", value };
+    } else {
+      const story = STORY_BY_PATH.get(path);
+      if (story) return { name: "article", id: story.id };
+    }
   }
-  const t = /^#\/([a-z]+)\/?$/.exec(hash);
-  if (t) {
-    const value = TRUST_SLUGS.find((x) => x === t[1]);
+  if (parts.length === 1) {
+    const value = TRUST_SLUGS.find((x) => x === parts[0]);
     if (value) return { name: "page", value };
   }
-  return { name: "home" };
+  return { name: "notfound" };
 }
+
+/** Turns an old hash link (#/article/12, #/category/world, #/about) into its clean path. */
+function legacyHashToPath(hash: string): string | null {
+  if (!hash.startsWith("#/") || hash === "#/") return null;
+  const a = /^#\/article\/(\d+)\/?$/.exec(hash);
+  if (a) {
+    const s = STORIES.find((x) => x.id === Number(a[1]));
+    return s ? articlePath(s) : null;
+  }
+  const path = hash.slice(1).replace(/\/+$/, "");
+  return parseRoute(path).name === "notfound" ? null : path;
+}
+
+/* ---------- Navigation (browser only) ---------- */
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+
+const currentRoute = () => parseRoute(window.location.pathname, window.location.search);
 
 /** Where the homepage was scrolled to, so "back" returns the reader to the same spot. */
 let homeScroll = 0;
 export const getHomeScroll = () => homeScroll;
+let lastWasHome = true;
+
+/** Open a clean path (or any same-site URL) without reloading the page. */
+export function navigate(to: string, opts: { replace?: boolean } = {}) {
+  const url = new URL(to, window.location.href);
+  if (url.origin !== window.location.origin) {
+    window.location.href = to;
+    return;
+  }
+  const next = url.pathname + url.search;
+  if (next === window.location.pathname + window.location.search) return;
+  if (lastWasHome) homeScroll = window.scrollY;
+  window.history[opts.replace ? "replaceState" : "pushState"](null, "", next);
+  lastWasHome = currentRoute().name === "home";
+  notify();
+}
 
 if (typeof window !== "undefined") {
-  window.addEventListener("hashchange", (e) => {
-    const oldHash = e.oldURL.includes("#") ? e.oldURL.slice(e.oldURL.indexOf("#")) : "";
-    if (parseRoute(oldHash).name === "home") homeScroll = window.scrollY;
+  // The app restores scroll itself (top for inner pages, the saved spot for home).
+  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+
+  const legacy = legacyHashToPath(window.location.hash);
+  if (legacy) window.history.replaceState(null, "", legacy);
+
+  lastWasHome = currentRoute().name === "home";
+  window.addEventListener("popstate", () => {
+    if (lastWasHome) homeScroll = window.scrollY;
+    lastWasHome = currentRoute().name === "home";
+    notify();
+  });
+  // An old hash link opened inside an open tab.
+  window.addEventListener("hashchange", () => {
+    const p = legacyHashToPath(window.location.hash);
+    if (p) navigate(p, { replace: true });
   });
 }
 
-export const goHome = () => {
-  if (window.location.hash !== HOME_HREF) window.location.hash = HOME_HREF;
-};
-export const goArticle = (id: number) => {
-  window.location.hash = articleHref(id);
-};
-export const goTo = (hash: string) => {
-  if (window.location.hash !== hash) window.location.hash = hash;
-};
+export const goHome = () => navigate(HOME_HREF);
+export const goArticle = (id: number) => navigate(articleHref(id));
+export const goTo = (path: string) => navigate(path);
 
 export function useRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+  const [route, setRoute] = useState<Route>(() => currentRoute());
   useEffect(() => {
-    const onChange = () => setRoute(parseRoute(window.location.hash));
-    window.addEventListener("hashchange", onChange);
-    return () => window.removeEventListener("hashchange", onChange);
+    const onChange = () => setRoute(currentRoute());
+    listeners.add(onChange);
+    return () => {
+      listeners.delete(onChange);
+    };
   }, []);
   return route;
 }

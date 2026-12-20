@@ -30,7 +30,7 @@ function Crumbs({ name }: { name: string }) {
       <ol className="inline-flex max-w-full items-center gap-0.5 rounded-full border border-line bg-glass px-2 py-1 text-[12.5px] backdrop-blur-xl sm:text-[13px]">
         <li className="shrink-0">
           <a
-            href="#/"
+            href="/"
             className="rounded-full px-2.5 py-1.5 font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:text-ink"
           >
             Home
@@ -478,7 +478,7 @@ function More({ current }: { current: TrustSlug }) {
             <Kicker>More from True Premise</Kicker>
             <h2 className="mt-3 font-serif text-[26px] font-semibold tracking-tight text-ink sm:text-[34px]">Other pages</h2>
           </div>
-          <PillLink href="#/" arrow="back">
+          <PillLink href="/" arrow="back">
             Back to home
           </PillLink>
         </div>
@@ -487,7 +487,7 @@ function More({ current }: { current: TrustSlug }) {
             const p = TRUST_PAGES[slug];
             return (
               <li key={slug} className="sm:last:col-span-2 lg:last:col-span-1">
-                <a href={`#/${slug}`} className={cn(GLASS, "card-glow group block h-full p-5")}>
+                <a href={`/${slug}`} className={cn(GLASS, "card-glow group block h-full p-5")}>
                   <Glow className="-right-20 -top-20 h-36 w-36" />
                   <h3 className="relative flex items-center justify-between gap-2 font-serif text-[19px] font-semibold tracking-tight text-ink">
                     <span className="truncate">{p.title}</span>

@@ -48,7 +48,7 @@ export const TRUST_PAGES: Record<TrustSlug, TrustPageData> = {
       { label: "Topics", value: "14" },
       { label: "Regions", value: "6" },
     ],
-    cta: { label: "Contact us", href: "#/contact" },
+    cta: { label: "Contact us", href: "/contact" },
     sections: [
       {
         id: "who",
@@ -115,7 +115,7 @@ export const TRUST_PAGES: Record<TrustSlug, TrustPageData> = {
             t: "p",
             text: "When a story is still developing, we say so and add details as they are confirmed. Our approach to mistakes is explained in the Corrections Policy.",
           },
-          { t: "links", items: [{ label: "Read the Corrections Policy", href: "#/corrections" }] },
+          { t: "links", items: [{ label: "Read the Corrections Policy", href: "/corrections" }] },
         ],
       },
       {
@@ -157,9 +157,9 @@ export const TRUST_PAGES: Record<TrustSlug, TrustPageData> = {
             cols: 2,
             items: [
               { title: "General questions", text: "Feedback, story ideas and anything about the site." },
-              { title: "Report an error", text: "Spotted a mistake in a story? Tell us.", href: "#/corrections", cta: "Corrections Policy" },
-              { title: "Privacy", text: "Questions about your data or cookies.", href: "#/privacy", cta: "Privacy Policy" },
-              { title: "Advertising", text: "Ads and sponsored content enquiries.", href: "#/advertise", cta: "Advertise With Us" },
+              { title: "Report an error", text: "Spotted a mistake in a story? Tell us.", href: "/corrections", cta: "Corrections Policy" },
+              { title: "Privacy", text: "Questions about your data or cookies.", href: "/privacy", cta: "Privacy Policy" },
+              { title: "Advertising", text: "Ads and sponsored content enquiries.", href: "/advertise", cta: "Advertise With Us" },
             ],
           },
         ],
@@ -344,7 +344,7 @@ export const TRUST_PAGES: Record<TrustSlug, TrustPageData> = {
       { label: "Copying", value: "Needs permission" },
       { label: "Other sites", value: "Not our control" },
     ],
-    cta: { label: "Read the Privacy Policy", href: "#/privacy" },
+    cta: { label: "Read the Privacy Policy", href: "/privacy" },
     sections: [
       {
         id: "using",
