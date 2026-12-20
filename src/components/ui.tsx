@@ -201,12 +201,17 @@ export function Chip({ children, className, solid = false }: { children: ReactNo
   );
 }
 
+/** Section label: sits under the headline. No rules or dashes, just clean type. */
 export function Kicker({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-red", className)}>
-      <span className="h-px w-5 bg-red" />
+    <p
+      className={cn(
+        "font-sans text-[12px] font-semibold uppercase leading-none tracking-[0.2em] text-red sm:text-[13px]",
+        className,
+      )}
+    >
       {children}
-    </span>
+    </p>
   );
 }
 
@@ -226,8 +231,8 @@ export function SectionHeader({
   return (
     <div className={cn("mb-6 flex items-end justify-between gap-4 sm:mb-8", className)}>
       <div>
-        {eyebrow && <Kicker className="mb-2">{eyebrow}</Kicker>}
         <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h2>
+        {eyebrow && <Kicker className="mt-3 sm:mt-3.5">{eyebrow}</Kicker>}
       </div>
       {action && (
         <button

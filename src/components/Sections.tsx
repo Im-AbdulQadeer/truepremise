@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { byId, photo, timeAgo, type Category, type Story } from "../data";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { Chip, IconArrow, IconClock, Img, Reveal, SectionHeader } from "./ui";
+import { Chip, IconArrow, IconClock, Img, Kicker, Reveal, SectionHeader } from "./ui";
 
 type OnFilter = (f: Filter) => void;
 const ids = (...n: number[]) => n.map(byId);
@@ -182,12 +182,10 @@ export function FrontierSection({ onFilter }: { onFilter: OnFilter }) {
           />
           <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-              <span className="mb-3 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-red">
-                <span className="h-px w-5 bg-red" /> Technology & Science
-              </span>
               <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-5xl">
                 What's <span className="italic text-silver-grad">new</span> in tech and science
               </h2>
+              <Kicker className="mt-3.5 sm:mt-4">Technology & Science</Kicker>
             </div>
             <div className="flex gap-2">
               <button
@@ -262,10 +260,8 @@ export function RailSection({ onFilter }: { onFilter: OnFilter }) {
     <section id="sec-health" className="mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8">
       <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
         <div>
-          <span className="mb-2 inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-red">
-            <span className="h-px w-5 bg-red" /> Health & Environment
-          </span>
           <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">Health and the planet</h2>
+          <Kicker className="mt-3 sm:mt-3.5">Health & Environment</Kicker>
         </div>
         <div className="flex items-center gap-2">
           <button

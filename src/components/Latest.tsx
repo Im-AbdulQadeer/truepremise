@@ -1,23 +1,62 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, REGIONS, STORIES, photo, timeAgo } from "../data";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
 import { Img, IconArrow, IconClock, IconClose, Reveal, SectionHeader } from "./ui";
 
-function Pill({ active, children, onClick }: { active: boolean; children: React.ReactNode; onClick: () => void }) {
+function Pill({
+  active,
+  children,
+  onClick,
+  tone = "ink",
+}: {
+  active: boolean;
+  children: React.ReactNode;
+  onClick: () => void;
+  tone?: "ink" | "red";
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+
+  // Keep the active pill visible inside the horizontally scrolling mobile rows
+  useEffect(() => {
+    const el = ref.current;
+    const box = el?.parentElement;
+    if (!active || !el || !box || box.scrollWidth <= box.clientWidth) return;
+    box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2, behavior: "smooth" });
+  }, [active]);
+
   return (
     <button
+      ref={ref}
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "shrink-0 rounded-full border px-4 py-2 text-[13px] font-medium transition",
+        "group/pill relative inline-flex h-9 shrink-0 select-none items-center gap-2 rounded-full px-4 text-[13px] font-medium tracking-[0.005em] ring-1 ring-inset transition-all duration-300 ease-out active:scale-[0.97] sm:h-[38px]",
         active
-          ? "border-ink bg-ink text-bg shadow-lg"
-          : "border-line bg-surface text-muted hover:border-red/50 hover:text-ink",
+          ? tone === "red"
+            ? "bg-gradient-to-b from-[#f01a28] to-[#b8000d] text-white shadow-[0_10px_24px_-10px_rgba(225,6,19,0.9),inset_0_1px_0_rgba(255,255,255,0.28)] ring-red/80"
+            : "bg-ink text-bg shadow-[0_10px_24px_-12px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] ring-ink"
+          : "bg-surface-2/70 text-muted ring-line hover:-translate-y-px hover:bg-surface-2 hover:text-ink hover:ring-red/40",
       )}
     >
+      {active && tone === "ink" && (
+        <span className="live-dot-red h-1.5 w-1.5 shrink-0 rounded-full bg-red" aria-hidden />
+      )}
       {children}
     </button>
+  );
+}
+
+function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:gap-5">
+      <span className="shrink-0 font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-muted sm:w-[76px] sm:pt-[11px]">
+        {label}
+      </span>
+      <div className="no-scrollbar relative -mx-3 flex min-w-0 flex-1 gap-2 overflow-x-auto px-3 [mask-image:linear-gradient(to_right,transparent,#000_12px,#000_calc(100%-32px),transparent)] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none]">
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -42,23 +81,29 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
 
           {/* filters */}
           <div className="mb-8 space-y-3">
-            <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0">
-              <Pill active={!filter} onClick={() => onFilter(null)}>
-                All
-              </Pill>
-              {CATEGORIES.map((c) => (
-                <Pill key={c} active={filter?.kind === "cat" && filter.value === c} onClick={() => onFilter({ kind: "cat", value: c })}>
-                  {c}
+            <div className="space-y-4 rounded-[26px] border border-line bg-surface/70 p-3 shadow-[0_24px_60px_-40px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-4">
+              <FilterRow label="Category">
+                <Pill active={!filter} onClick={() => onFilter(null)}>
+                  All
                 </Pill>
-              ))}
-            </div>
-            <div className="no-scrollbar -mx-3 flex items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0">
-              <span className="mr-1 shrink-0 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Region</span>
-              {REGIONS.map((r) => (
-                <Pill key={r} active={filter?.kind === "region" && filter.value === r} onClick={() => onFilter({ kind: "region", value: r })}>
-                  {r}
-                </Pill>
-              ))}
+                {CATEGORIES.map((c) => (
+                  <Pill key={c} active={filter?.kind === "cat" && filter.value === c} onClick={() => onFilter({ kind: "cat", value: c })}>
+                    {c}
+                  </Pill>
+                ))}
+              </FilterRow>
+              <FilterRow label="Region">
+                {REGIONS.map((r) => (
+                  <Pill
+                    key={r}
+                    tone="red"
+                    active={filter?.kind === "region" && filter.value === r}
+                    onClick={() => onFilter({ kind: "region", value: r })}
+                  >
+                    {r}
+                  </Pill>
+                ))}
+              </FilterRow>
             </div>
             {filter && (
               <div className="flex items-center justify-between rounded-2xl border border-red/30 bg-red/10 px-4 py-3 text-sm">

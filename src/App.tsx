@@ -3,7 +3,7 @@ import { Footer } from "./components/Footer";
 import { Header, type Filter } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Latest } from "./components/Latest";
-import { Markets } from "./components/Markets";
+import { LatestTop5 } from "./components/LatestTop5";
 import { Newsletter } from "./components/Newsletter";
 import { Regions } from "./components/Regions";
 import {
@@ -44,7 +44,7 @@ export default function App() {
       <main>
         <Ticker />
         <Hero />
-        <Markets />
+        <LatestTop5 />
         <Latest filter={filter} onFilter={applyFilter} />
         <PoliticsSection onFilter={applyFilter} />
         <EconomySection onFilter={applyFilter} />
