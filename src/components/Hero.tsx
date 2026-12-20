@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { byId, photo, timeAgo } from "../data";
-import { articleHref } from "../router";
+import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
-import { Img, Chip, IconArrow, IconClock, Reveal } from "./ui";
+import { Img, Chip, GoLink, IconArrow, IconClock, Reveal } from "./ui";
 
 const HERO_IDS = [1, 4, 7];
 const TOP_IDS = [2, 3, 5, 6];
@@ -49,8 +49,8 @@ export function Hero() {
                         <span className="live-dot h-1.5 w-1.5 rounded-full bg-white" />
                         {idx === 0 ? "Top story" : "Featured"}
                       </Chip>
-                      <Chip>{s.cat}</Chip>
-                      <Chip>{s.region}</Chip>
+                      <Chip to={categoryHref(s.cat)}>{s.cat}</Chip>
+                      <Chip to={regionHref(s.region)}>{s.region}</Chip>
                     </div>
                     <a href={articleHref(s.id)} className="story-link block max-w-3xl">
                       <h1 className="headline font-serif text-[30px] font-semibold leading-[1.06] tracking-[-0.02em] text-balance sm:text-5xl lg:text-[58px]">
@@ -142,7 +142,10 @@ export function Hero() {
                         <div className="mb-1.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
                           <span className="text-red">0{n + 1}</span>
                           <span className="text-muted">
-                            {s.cat} · {timeAgo(s.mins)}
+                            <GoLink to={categoryHref(s.cat)} className="hover:text-red">
+                              {s.cat}
+                            </GoLink>{" "}
+                            · {timeAgo(s.mins)}
                           </span>
                         </div>
                         <h3 className="headline font-serif text-[17px] font-medium leading-snug tracking-tight text-ink sm:text-lg">

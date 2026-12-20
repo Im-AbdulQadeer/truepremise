@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, REGIONS, STORIES, photo, timeAgo } from "../data";
-import { articleHref } from "../router";
+import { articleHref, categoryHref, filterHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { Img, IconArrow, IconClock, IconClose, Reveal, SectionHeader } from "./ui";
+import { GoLink, Img, IconArrow, IconClock, IconClose, Reveal, SectionHeader } from "./ui";
 
 function Pill({
   active,
@@ -111,9 +111,14 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
                 <span>
                   Showing <strong className="font-semibold">{filter.value}</strong> · {list.length} {list.length === 1 ? "story" : "stories"}
                 </span>
-                <button onClick={() => onFilter(null)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-red transition-colors duration-300 hover:bg-red/10">
-                  <IconClose className="h-4 w-4" /> Clear
-                </button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <a href={filterHref(filter)} className="group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-red transition-colors duration-300 hover:bg-red/10">
+                    Open page <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </a>
+                  <button onClick={() => onFilter(null)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-red transition-colors duration-300 hover:bg-red/10">
+                    <IconClose className="h-4 w-4" /> Clear
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -134,8 +139,12 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
                     <div className="flex min-w-0 flex-1 items-start gap-4 rounded-3xl border border-transparent p-0 transition sm:-my-2 sm:p-3 sm:group-hover:border-line sm:group-hover:bg-surface">
                       <div className="min-w-0 flex-1">
                         <div className="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em]">
-                          <span className="text-red">{s.cat}</span>
-                          <span className="text-muted">{s.region}</span>
+                          <GoLink to={categoryHref(s.cat)} className="text-red hover:underline hover:underline-offset-4">
+                            {s.cat}
+                          </GoLink>
+                          <GoLink to={regionHref(s.region)} className="text-muted hover:text-ink hover:underline hover:underline-offset-4">
+                            {s.region}
+                          </GoLink>
                           <span className="text-muted sm:hidden">· {timeAgo(s.mins)}</span>
                         </div>
                         <h3 className="headline font-serif text-[19px] font-medium leading-snug tracking-tight text-ink sm:text-[22px]">
@@ -207,7 +216,10 @@ function MostRead() {
                 <div className="min-w-0">
                   <h3 className="headline font-serif text-[16.5px] font-medium leading-snug text-ink">{s.title}</h3>
                   <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                    {s.cat} · {Math.round((s.views ?? 0) / 1000)}K reads
+                    <GoLink to={categoryHref(s.cat)} className="hover:text-red">
+                      {s.cat}
+                    </GoLink>{" "}
+                    · {Math.round((s.views ?? 0) / 1000)}K reads
                   </p>
                 </div>
               </a>

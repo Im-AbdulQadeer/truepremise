@@ -45,7 +45,7 @@ export function Newsletter() {
                 Start your day with the <span className="italic text-silver-grad">true premise.</span>
               </h2>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-white/65">
-                Independent, fact-checked reporting from six regions, in a briefing short enough to finish. It's free.
+                Clear, fact-checked reporting from six regions, in a briefing short enough to finish. It's free.
               </p>
               <div className="mt-8 flex items-center gap-4">
                 <div className="flex -space-x-3">

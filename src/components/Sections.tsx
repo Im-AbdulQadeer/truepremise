@@ -1,9 +1,9 @@
 import { useRef } from "react";
 import { byId, photo, timeAgo, type Category, type Story } from "../data";
-import { articleHref } from "../router";
+import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { Chip, IconArrow, IconClock, Img, Kicker, Reveal, SectionHeader } from "./ui";
+import { Chip, GoLink, IconArrow, IconClock, Img, Kicker, Reveal, SectionHeader } from "./ui";
 
 type OnFilter = (f: Filter) => void;
 const ids = (...n: number[]) => n.map(byId);
@@ -24,8 +24,8 @@ function Overlay({ s, className, big = false }: { s: Story; className?: string; 
       <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
         <div className="mb-3 flex gap-2">
-          <Chip solid>{s.cat}</Chip>
-          <Chip>{s.region}</Chip>
+          <Chip solid to={categoryHref(s.cat)}>{s.cat}</Chip>
+          <Chip to={regionHref(s.region)}>{s.region}</Chip>
         </div>
         <h3
           className={cn(
@@ -55,7 +55,7 @@ function Tile({ s, dark = false, aspect = "aspect-[4/3]" }: { s: Story; dark?: b
           imgClassName="transition-transform duration-[1000ms] group-hover:scale-110"
         />
         <div className="absolute left-3 top-3">
-          <Chip>{s.cat}</Chip>
+          <Chip to={categoryHref(s.cat)}>{s.cat}</Chip>
         </div>
       </div>
       <h3
@@ -67,7 +67,10 @@ function Tile({ s, dark = false, aspect = "aspect-[4/3]" }: { s: Story; dark?: b
         {s.title}
       </h3>
       <p className={cn("mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em]", dark ? "text-white/50" : "text-muted")}>
-        {s.region} · {timeAgo(s.mins)}
+        <GoLink to={regionHref(s.region)} className="hover:text-red">
+          {s.region}
+        </GoLink>{" "}
+        · {timeAgo(s.mins)}
       </p>
     </a>
   );
@@ -78,7 +81,10 @@ function Row({ s, dark = false }: { s: Story; dark?: boolean }) {
     <a href={articleHref(s.id)} className="story-link group flex items-center gap-4 py-4">
       <div className="min-w-0 flex-1">
         <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-red">
-          {s.cat} <span className={dark ? "text-white/50" : "text-muted"}>· {timeAgo(s.mins)}</span>
+          <GoLink to={categoryHref(s.cat)} className="hover:underline hover:underline-offset-4">
+            {s.cat}
+          </GoLink>{" "}
+          <span className={dark ? "text-white/50" : "text-muted"}>· {timeAgo(s.mins)}</span>
         </p>
         <h3 className={cn("headline font-serif text-[17px] font-medium leading-snug tracking-tight sm:text-lg", dark ? "text-white" : "text-ink")}>
           {s.title}

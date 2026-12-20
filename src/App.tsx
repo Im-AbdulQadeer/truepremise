@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { byId } from "./data";
-import { getHomeScroll, goHome, useRoute } from "./router";
+import { filterHref, getHomeScroll, goHome, goTo, useRoute } from "./router";
 import { ArticlePage } from "./components/ArticlePage";
 import { Footer } from "./components/Footer";
 import { Header, type Filter } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Latest } from "./components/Latest";
+import { ListingPage } from "./components/ListingPage";
 import { LatestTop5 } from "./components/LatestTop5";
 import { Newsletter } from "./components/Newsletter";
 import { Regions } from "./components/Regions";
@@ -21,9 +22,9 @@ import { Ticker } from "./components/Ticker";
 
 export default function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
-  const [filter, setFilter] = useState<Filter>(null);
+  /** Filter used only by the "Latest news" chips on the homepage. */
+  const [homeFilter, setHomeFilter] = useState<Filter>(null);
   const route = useRoute();
-  const isArticle = route.name === "article";
   /** Where to scroll once the homepage is on screen again (set when a link needs the home page). */
   const pending = useRef<{ id: string } | "top" | null>(null);
   const routeRef = useRef(route);
@@ -39,13 +40,18 @@ export default function App() {
     }
   }, [dark]);
 
-  const applyFilter = useCallback((f: Filter) => {
-    setFilter(f);
-    if (routeRef.current.name === "article") {
-      pending.current = { id: "latest" };
+  /** Header menus, footer lists, section buttons and labels: open the category or region page. */
+  const openFilter = useCallback((f: Filter) => {
+    if (!f) {
       goHome();
       return;
     }
+    goTo(filterHref(f));
+  }, []);
+
+  /** The filter chips inside "Latest news" on the homepage filter in place. */
+  const applyHomeFilter = useCallback((f: Filter) => {
+    setHomeFilter(f);
     requestAnimationFrame(() => {
       document.getElementById("latest")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -54,7 +60,7 @@ export default function App() {
   /**
    * In-page anchors (#latest, #newsletter, #footer, #top) keep working on both pages.
    * If the target is not on the current page, go home first, then scroll to it.
-   * Article links (#/article/12) are left alone so the browser history works normally.
+   * Page links (#/article/12, #/category/world, #/region/asia) are left alone so the browser history works normally.
    */
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -62,7 +68,7 @@ export default function App() {
       const a = (e.target as Element | null)?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
       if (!a || a.target === "_blank") return;
       const href = a.getAttribute("href") ?? "";
-      if (href.startsWith("#/article/")) return;
+      if (href.startsWith("#/") && href !== "#/") return;
       e.preventDefault();
       const id = href === "#/" || href === "#" ? "" : href.slice(1);
       const el = id ? document.getElementById(id) : null;
@@ -79,12 +85,13 @@ export default function App() {
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  /** Page change: article opens at the top; home returns to where the reader left it. */
-  const articleId = route.name === "article" ? route.id : 0;
+  /** Page change: every inner page opens at the top; home returns to where the reader left it. */
+  const pageKey =
+    route.name === "home" ? "home" : route.name === "article" ? `article-${route.id}` : `${route.name}-${route.value}`;
   useLayoutEffect(() => {
     const p = pending.current;
     pending.current = null;
-    if (articleId) {
+    if (routeRef.current.name !== "home") {
       window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
@@ -96,37 +103,51 @@ export default function App() {
     } else {
       window.scrollTo({ top: getHomeScroll(), behavior: "instant" });
     }
-  }, [articleId]);
+  }, [pageKey]);
 
   useEffect(() => {
-    document.title = articleId ? `${byId(articleId).title} | True Premise` : "True Premise | International News";
-  }, [articleId]);
+    const r = routeRef.current;
+    document.title =
+      r.name === "article"
+        ? `${byId(r.id).title} | True Premise`
+        : r.name === "category" || r.name === "region"
+          ? `${r.value} News | True Premise`
+          : "True Premise | International News";
+  }, [pageKey]);
+
+  /** Highlights the current topic in the header menu while a category page is open. */
+  const headerFilter: Filter =
+    route.name === "category" ? { kind: "cat", value: route.value } : route.name === "region" ? { kind: "region", value: route.value } : null;
 
   return (
     <div className="relative min-h-screen">
       <div className="ambient" aria-hidden />
-      <Header dark={dark} onToggleTheme={() => setDark((d) => !d)} onFilter={applyFilter} filter={isArticle ? null : filter} />
+      <Header dark={dark} onToggleTheme={() => setDark((d) => !d)} onFilter={openFilter} filter={headerFilter} />
       <main>
         {route.name === "article" ? (
-          <ArticlePage key={route.id} id={route.id} onFilter={applyFilter} />
+          <ArticlePage key={route.id} id={route.id} onFilter={openFilter} />
+        ) : route.name === "category" ? (
+          <ListingPage key={pageKey} target={{ kind: "cat", value: route.value }} />
+        ) : route.name === "region" ? (
+          <ListingPage key={pageKey} target={{ kind: "region", value: route.value }} />
         ) : (
           <>
             <Ticker />
             <Hero />
             <LatestTop5 />
-            <Latest filter={filter} onFilter={applyFilter} />
-            <PoliticsSection onFilter={applyFilter} />
-            <EconomySection onFilter={applyFilter} />
-            <FrontierSection onFilter={applyFilter} />
-            <SecuritySection onFilter={applyFilter} />
-            <RailSection onFilter={applyFilter} />
-            <Regions onFilter={applyFilter} />
-            <CultureSection onFilter={applyFilter} />
+            <Latest filter={homeFilter} onFilter={applyHomeFilter} />
+            <PoliticsSection onFilter={openFilter} />
+            <EconomySection onFilter={openFilter} />
+            <FrontierSection onFilter={openFilter} />
+            <SecuritySection onFilter={openFilter} />
+            <RailSection onFilter={openFilter} />
+            <Regions onFilter={openFilter} />
+            <CultureSection onFilter={openFilter} />
             <Newsletter />
           </>
         )}
       </main>
-      <Footer onFilter={applyFilter} />
+      <Footer onFilter={openFilter} />
     </div>
   );
 }

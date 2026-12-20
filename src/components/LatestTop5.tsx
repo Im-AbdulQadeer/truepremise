@@ -1,6 +1,6 @@
 import { STORIES, timeAgo } from "../data";
-import { articleHref } from "../router";
-import { IconClock, IconUpRight, Reveal } from "./ui";
+import { articleHref, categoryHref } from "../router";
+import { GoLink, IconClock, IconUpRight, Reveal } from "./ui";
 
 /** The five newest stories. */
 export function LatestTop5() {
@@ -45,9 +45,12 @@ export function LatestTop5() {
                         {s.title}
                       </h3>
                       <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                        <span className="rounded-full bg-red/10 px-2.5 py-1 font-sans text-[10.5px] font-semibold uppercase tracking-[0.14em] text-red ring-1 ring-inset ring-red/20">
+                        <GoLink
+                          to={categoryHref(s.cat)}
+                          className="rounded-full bg-red/10 px-2.5 py-1 font-sans text-[10.5px] font-semibold uppercase tracking-[0.14em] text-red ring-1 ring-inset ring-red/20 hover:bg-red hover:text-white"
+                        >
                           {s.cat}
-                        </span>
+                        </GoLink>
                         <span className="inline-flex items-center gap-1.5 font-sans text-[12px] font-medium text-muted">
                           <IconClock className="h-3.5 w-3.5" /> {timeAgo(s.mins)}
                         </span>

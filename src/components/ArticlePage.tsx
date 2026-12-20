@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type SVGProps } from "react";
 import { ARTICLES, PHOTO_CREDIT, bioFor, initials, nextAfter, relatedTo, type Article, type Block } from "../articles";
-import { byId, photo, timeAgo, type Story } from "../data";
-import { articleHref } from "../router";
+import { CATEGORIES, REGIONS, byId, photo, timeAgo, type Story } from "../data";
+import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { IconArrow, IconChevron, IconClock, IconUpRight, Img, Kicker, Reveal, SectionHeader } from "./ui";
+import { GoLink, IconArrow, IconChevron, IconClock, IconUpRight, Img, Kicker, Reveal, SectionHeader } from "./ui";
 
 const CONTACT_EMAIL = "contact@truepremise.tech";
 
@@ -88,6 +88,14 @@ const fallbackArticle = (s: Story): Article => ({
   caption: s.title,
   tags: [s.cat, s.region],
 });
+
+/** A tag that names a category or a region opens that page. */
+const tagHref = (tag: string): string | null => {
+  const c = CATEGORIES.find((x) => x === tag);
+  if (c) return categoryHref(c);
+  const r = REGIONS.find((x) => x === tag);
+  return r ? regionHref(r) : null;
+};
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const timeFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -408,7 +416,10 @@ function UpNext({ story }: { story: Story }) {
         />
         <div className="p-3 pt-4">
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-red">
-            {n.cat} <span className="text-muted">· {timeAgo(n.mins)}</span>
+            <GoLink to={categoryHref(n.cat)} className="hover:underline hover:underline-offset-4">
+              {n.cat}
+            </GoLink>{" "}
+            <span className="text-muted">· {timeAgo(n.mins)}</span>
           </p>
           <h3 className="headline mt-2 font-serif text-[19px] font-medium leading-snug tracking-tight text-ink">{n.title}</h3>
           <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-ink">
@@ -434,9 +445,12 @@ function RelatedCard({ s }: { s: Story }) {
           className="aspect-[4/3] rounded-[20px]"
           imgClassName="transition-transform duration-[1000ms] group-hover:scale-110"
         />
-        <span className="absolute left-3 top-3 inline-flex items-center rounded-full border border-white/20 bg-black/40 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md">
+        <GoLink
+          to={categoryHref(s.cat)}
+          className="absolute left-3 top-3 inline-flex items-center rounded-full border border-white/20 bg-black/40 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md hover:border-white/50 hover:bg-black/60"
+        >
           {s.cat}
-        </span>
+        </GoLink>
       </div>
       <div className="flex flex-1 flex-col p-3 pt-4">
         <h3 className="headline font-serif text-[19px] font-medium leading-snug tracking-tight text-ink sm:text-[20px]">{s.title}</h3>
@@ -471,7 +485,10 @@ export function ArticlePage({ id, onFilter }: { id: number; onFilter: (f: Filter
             <span aria-hidden className="live-dot h-1.5 w-1.5 rounded-full bg-white" />
             {story.cat}
           </button>
-          <Kicker className="text-muted">{story.region}</Kicker>
+          <a href={regionHref(story.region)} className="group/region inline-flex items-center gap-1.5 rounded-full transition-colors hover:text-red">
+            <Kicker className="text-muted transition-colors group-hover/region:text-red">{story.region}</Kicker>
+            <IconArrow className="h-3.5 w-3.5 -translate-x-1 text-red opacity-0 transition duration-300 group-hover/region:translate-x-0 group-hover/region:opacity-100" />
+          </a>
         </div>
 
         <h1 className="mt-5 text-balance font-serif text-[34px] font-semibold leading-[1.05] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[60px]">
@@ -562,14 +579,19 @@ export function ArticlePage({ id, onFilter }: { id: number; onFilter: (f: Filter
             <span className="mr-1 inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted">
               <IconTag className="h-4 w-4" /> Tags
             </span>
-            {article.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full border border-line bg-surface-2/70 px-3.5 py-1.5 text-[13px] font-medium text-ink/80"
-              >
-                {tag}
-              </span>
-            ))}
+            {article.tags.map((tag) => {
+              const href = tagHref(tag);
+              const cls = "rounded-full border border-line bg-surface-2/70 px-3.5 py-1.5 text-[13px] font-medium text-ink/80";
+              return href ? (
+                <a key={tag} href={href} className={cn(cls, "transition duration-300 hover:border-red/50 hover:bg-red/10 hover:text-ink")}>
+                  {tag}
+                </a>
+              ) : (
+                <span key={tag} className={cls}>
+                  {tag}
+                </span>
+              );
+            })}
           </div>
 
           {/* share (end) */}

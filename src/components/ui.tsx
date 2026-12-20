@@ -187,18 +187,75 @@ export function Reveal({
 }
 
 /* ---------- Small atoms ---------- */
-export function Chip({ children, className, solid = false }: { children: ReactNode; className?: string; solid?: boolean }) {
+
+/**
+ * A label that opens a category or region page. It is safe to place inside a story card
+ * (which is itself a link): the click is caught here, so the card does not open the article.
+ */
+export function GoLink({
+  to,
+  className,
+  children,
+  label,
+}: {
+  to: string;
+  className?: string;
+  children: ReactNode;
+  label?: string;
+}) {
+  const go = () => {
+    if (window.location.hash !== to) window.location.hash = to;
+  };
   return (
     <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em]",
-        solid ? "bg-red text-white" : "border border-white/20 bg-black/40 text-white backdrop-blur-md",
-        className,
-      )}
+      role="link"
+      tabIndex={0}
+      aria-label={label}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        go();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+          go();
+        }
+      }}
+      className={cn("cursor-pointer transition-colors duration-200", className)}
     >
       {children}
     </span>
   );
+}
+
+export function Chip({
+  children,
+  className,
+  solid = false,
+  to,
+}: {
+  children: ReactNode;
+  className?: string;
+  solid?: boolean;
+  /** When set, the chip opens this page (a category or region hash). */
+  to?: string;
+}) {
+  const cls = cn(
+    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em]",
+    solid ? "bg-red text-white" : "border border-white/20 bg-black/40 text-white backdrop-blur-md",
+    to && (solid ? "hover:brightness-110" : "hover:border-white/50 hover:bg-black/60"),
+    className,
+  );
+  if (to) {
+    return (
+      <GoLink to={to} className={cls}>
+        {children}
+      </GoLink>
+    );
+  }
+  return <span className={cls}>{children}</span>;
 }
 
 /** Section label: sits under the headline. No rules or dashes, just clean type. */
