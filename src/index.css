@@ -9,6 +9,7 @@
   --ink: #09090b;
   --muted: #5d616a;
   --line: rgba(9, 9, 11, 0.09);
+  --line-strong: rgba(9, 9, 11, 0.2);
   --glass: rgba(255, 255, 255, 0.72);
   --panel: rgba(255, 255, 255, 0.64);
   --panel-edge: rgba(255, 255, 255, 0.85);
@@ -24,6 +25,7 @@
   --ink: #f5f5f6;
   --muted: #9a9ea8;
   --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.22);
   --glass: rgba(14, 14, 17, 0.72);
   --panel: rgba(255, 255, 255, 0.05);
   --panel-edge: rgba(255, 255, 255, 0.07);
@@ -37,6 +39,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-glass: var(--glass);
   --color-red: var(--red);
   --color-silver: var(--silver);
@@ -46,6 +49,7 @@
 }
 
 html {
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
 }
@@ -192,18 +196,95 @@ body {
   }
 }
 
-/* Story hover: no underline. The headline warms toward the brand red and
-   glides a few pixels to the right, quick and quiet. */
+/* Story hover: no underline, no pink. The headline turns the solid brand red and glides a few
+   pixels to the right. The whole box forms a thin red outline and a soft red light blinks around it. */
 .story-link .headline {
   transition:
-    color 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
     transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
   will-change: transform;
 }
 .story-link:hover .headline,
 .story-link:focus-visible .headline {
-  color: color-mix(in srgb, currentColor 72%, var(--red));
+  color: var(--red);
   transform: translateX(4px);
+}
+.story-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  pointer-events: none;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.story-link:hover::before,
+.story-link:focus-visible::before {
+  border-color: rgba(225, 6, 19, 0.85);
+  box-shadow: inset 0 0 26px rgba(225, 6, 19, 0.22);
+}
+.story-link:hover,
+.story-link:focus-visible {
+  outline: none;
+  animation: glow-blink 2.4s ease-in-out infinite;
+}
+@keyframes glow-blink {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(225, 6, 19, 0.35), 0 12px 34px -14px rgba(225, 6, 19, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(225, 6, 19, 0.75), 0 16px 48px -8px rgba(225, 6, 19, 0.7);
+  }
+}
+
+/* No underline anywhere on the site */
+a,
+a:hover,
+[role="link"],
+[role="link"]:hover {
+  text-decoration: none;
+}
+
+/* Pill button: transparent, thin outline. On hover only the background turns red;
+   text and arrow keep their colour. Used by every button on the site. */
+@layer components {
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid var(--line-strong);
+    background-color: transparent;
+    padding: 0.7rem 1.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 0.35s,
+      box-shadow 0.35s,
+      transform 0.25s;
+  }
+  .btn-pill-light {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+  .btn-pill:hover,
+  .btn-pill:focus-visible,
+  .story-link:hover .btn-pill {
+    background-color: var(--red);
+    border-color: var(--red);
+    box-shadow: 0 14px 32px -14px rgba(225, 6, 19, 0.85);
+  }
+  .btn-pill:active {
+    transform: scale(0.97);
+  }
 }
 
 /* Search field: the field's own border is the only line. No inner focus outline. */
@@ -227,8 +308,27 @@ body {
 :focus-visible {
   outline: 2px solid var(--red);
   outline-offset: 3px;
-  border-radius: 6px;
 }
+/* Text fields draw their own single outline (border + soft glow). Never a second line, never square corners. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+/* Search popup motion */
+@keyframes search-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes search-rise {
+  from { opacity: 0; transform: translateY(-14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.search-backdrop { animation: search-fade 0.22s ease-out both; }
+.search-panel { animation: search-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.search-backdrop.is-closing { animation: search-fade 0.18s ease-in reverse both; }
+.search-backdrop.is-closing .search-panel { animation: search-rise 0.18s ease-in reverse both; }
 
 /* Article page */
 @keyframes page-in {
@@ -253,5 +353,6 @@ body {
   html { scroll-behavior: auto; }
   .marquee-track, .kenburns, .live-dot, .live-dot-red, .skeleton { animation: none; }
   .story-link .headline { transition: none; transform: none !important; }
+  .story-link:hover, .story-link:focus-visible, .search-backdrop, .search-panel { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }

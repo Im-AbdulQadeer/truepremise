@@ -4,7 +4,7 @@ import { CATEGORIES, REGIONS, STORIES, photo, timeAgo, type Category, type Regio
 import { CATEGORY_BLURB, REGION_BLURB } from "../pages";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
-import { Chip, IconArrow, IconChevron, IconClock, Img, Kicker, Reveal, SectionHeader } from "./ui";
+import { Chip, IconArrow, IconChevron, IconClock, Img, Kicker, NewsCard, Reveal, SectionHeader } from "./ui";
 
 /** One page design, used for all 14 categories and all 6 regions. */
 export type ListingTarget = { kind: "cat"; value: Category } | { kind: "region"; value: Region };
@@ -238,9 +238,9 @@ function LeadStory({ s, target }: { s: Story; target: ListingTarget }) {
             <IconClock className="h-4 w-4" />
             {timeAgo(s.mins)} · {s.read} min read
           </span>
-          <span className="ml-auto inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-semibold text-black transition group-hover:bg-red group-hover:text-white">
-            Read story
-            <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          <span className="btn-pill btn-pill-light ml-auto px-5 py-3">
+            Read now
+            <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </span>
         </div>
       </div>
@@ -250,87 +250,9 @@ function LeadStory({ s, target }: { s: Story; target: ListingTarget }) {
 
 /* ---------- Story grid ----------
    A 6-track grid. Cards are normally a third of the row. The last row is rebuilt so it never
-   leaves a hole: one card left over becomes a wide card, two left over share the row evenly. */
-function StoryCard({
-  s,
-  label,
-  wideSm,
-  wideLg,
-}: {
-  s: Story;
-  label: "cat" | "region";
-  wideSm: boolean;
-  wideLg: boolean;
-}) {
-  const to = label === "cat" ? categoryHref(s.cat) : regionHref(s.region);
-  const wide = wideSm || wideLg;
-  return (
-    <article
-      className={cn(
-        "story-link group relative isolate flex h-full flex-col overflow-hidden rounded-[28px] border border-line glass p-3 transition duration-500 hover:-translate-y-1 hover:border-red/40 hover:shadow-[0_24px_60px_-28px_rgba(225,6,19,0.4)]",
-        wideSm && "sm:flex-row",
-        wideSm && !wideLg && "lg:flex-col",
-        wideLg && "lg:flex-row",
-      )}
-    >
-      <div
-        className={cn(
-          "relative aspect-[4/3] w-full shrink-0",
-          wideSm && "sm:aspect-auto sm:min-h-[250px] sm:w-[44%] sm:self-stretch",
-          wideSm && !wideLg && "lg:aspect-[4/3] lg:min-h-0 lg:w-full lg:self-auto",
-          !wideSm && wideLg && "lg:aspect-auto lg:min-h-[270px] lg:w-[44%] lg:self-stretch",
-        )}
-      >
-        <Img
-          src={photo(s.img, wide ? 900 : 700, wide ? 700 : 500)}
-          alt=""
-          className="absolute inset-0 rounded-[20px]"
-          imgClassName="transition-transform duration-[1000ms] group-hover:scale-110"
-        />
-        <div className="absolute left-3 top-3 z-20">
-          <Chip to={to}>{label === "cat" ? s.cat : s.region}</Chip>
-        </div>
-      </div>
-
-      <div
-        className={cn(
-          "flex flex-1 flex-col p-3 pt-4",
-          wideSm && "sm:justify-center sm:p-5 sm:pl-7",
-          wideSm && !wideLg && "lg:justify-start lg:p-3 lg:pt-4",
-          !wideSm && wideLg && "lg:justify-center lg:p-5 lg:pl-8",
-        )}
-      >
-        <h3
-          className={cn(
-            "headline font-serif text-[20px] font-medium leading-snug tracking-tight text-ink",
-            wideSm && "sm:text-[26px] sm:leading-[1.15]",
-            wideSm && !wideLg && "lg:text-[20px] lg:leading-snug",
-            !wideSm && wideLg && "lg:text-[28px] lg:leading-[1.15]",
-          )}
-        >
-          <a href={articleHref(s.id)} className="after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:content-['']">
-            {s.title}
-          </a>
-        </h3>
-        <p className="mt-2.5 line-clamp-2 text-[14.5px] leading-relaxed text-muted">{s.dek}</p>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-          <p className="flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
-            <IconClock className="h-3.5 w-3.5" />
-            {timeAgo(s.mins)} · {s.read} min read
-          </p>
-          <span
-            aria-hidden
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-ink transition duration-300 group-hover:border-red group-hover:bg-red group-hover:text-white"
-          >
-            <IconArrow className="h-4 w-4 -rotate-45" />
-          </span>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function StoryGrid({ items, label }: { items: Story[]; label: "cat" | "region" }) {
+   leaves a hole: one card left over becomes a wide card, two left over share the row evenly.
+   Every card is a NewsCard: photo background, one meta row, headline, summary, Read now. */
+function StoryGrid({ items }: { items: Story[] }) {
   const m = items.length;
   return (
     <div className="grid grid-cols-6 gap-4 lg:gap-5">
@@ -340,6 +262,7 @@ function StoryGrid({ items, label }: { items: Story[]; label: "cat" | "region" }
         const rem = m % 3; // three per row on desktop
         const wideLg = rem === 1 && last;
         const halfLg = rem === 2 && i >= m - 2;
+        const wide = wideSm || wideLg;
         return (
           <Reveal
             key={s.id}
@@ -350,7 +273,13 @@ function StoryGrid({ items, label }: { items: Story[]; label: "cat" | "region" }
               wideLg ? "lg:col-span-6" : halfLg ? "lg:col-span-3" : "lg:col-span-2",
             )}
           >
-            <StoryCard s={s} label={label} wideSm={wideSm} wideLg={wideLg} />
+            <NewsCard
+              s={s}
+              variant={wide ? "feature" : "tile"}
+              dek
+              cta
+              className={cn("h-full min-h-[340px]", wide && "sm:min-h-[400px]")}
+            />
           </Reveal>
         );
       })}
@@ -361,7 +290,6 @@ function StoryGrid({ items, label }: { items: Story[]; label: "cat" | "region" }
 /* ---------- Page ---------- */
 export function ListingPage({ target }: { target: ListingTarget }) {
   const { kind, value } = target;
-  const isCat = kind === "cat";
 
   const stories = useMemo(
     () =>
@@ -404,7 +332,7 @@ export function ListingPage({ target }: { target: ListingTarget }) {
           <Reveal>
             <SectionHeader eyebrow={`${plural(rest.length, "more story", "more stories")}, newest first`} title={`More from ${value}`} />
           </Reveal>
-          <StoryGrid items={rest} label={isCat ? "region" : "cat"} />
+          <StoryGrid items={rest} />
         </section>
       )}
 
@@ -413,7 +341,7 @@ export function ListingPage({ target }: { target: ListingTarget }) {
           <Reveal>
             <SectionHeader eyebrow="More top stories" title="Keep reading" />
           </Reveal>
-          <StoryGrid items={more} label="cat" />
+          <StoryGrid items={more} />
         </section>
       )}
     </div>

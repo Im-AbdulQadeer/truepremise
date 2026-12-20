@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, REGIONS, STORIES, photo, timeAgo } from "../data";
-import { articleHref, categoryHref, filterHref, regionHref } from "../router";
+import { CATEGORIES, REGIONS, STORIES } from "../data";
+import { filterHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { GoLink, Img, IconArrow, IconClock, IconClose, Reveal, SectionHeader } from "./ui";
+import { IconArrow, IconClose, NewsCard, Reveal, SectionHeader } from "./ui";
 
 function Pill({
   active,
@@ -107,15 +107,15 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
               </FilterRow>
             </div>
             {filter && (
-              <div className="flex items-center justify-between rounded-2xl border border-red/30 bg-red/10 px-4 py-3 text-sm">
+              <div className="flex items-center justify-between rounded-2xl border border-red/40 bg-surface/60 px-4 py-3 text-sm">
                 <span>
                   Showing <strong className="font-semibold">{filter.value}</strong> · {list.length} {list.length === 1 ? "story" : "stories"}
                 </span>
-                <div className="flex shrink-0 items-center gap-1">
-                  <a href={filterHref(filter)} className="group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-red transition-colors duration-300 hover:bg-red/10">
-                    Open page <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                <div className="flex shrink-0 items-center gap-2">
+                  <a href={filterHref(filter)} className="btn-pill group px-4 py-2">
+                    Open page <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                   </a>
-                  <button onClick={() => onFilter(null)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium text-red transition-colors duration-300 hover:bg-red/10">
+                  <button onClick={() => onFilter(null)} className="btn-pill px-4 py-2">
                     <IconClose className="h-4 w-4" /> Clear
                   </button>
                 </div>
@@ -125,44 +125,18 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
 
           {/* timeline */}
           <ol className="relative">
-            <span className="absolute bottom-3 left-[5px] top-3 w-px bg-gradient-to-b from-red via-line to-transparent sm:left-[101px]" aria-hidden />
+            <span className="absolute bottom-3 left-[5px] top-3 w-px bg-gradient-to-b from-red via-line to-transparent" aria-hidden />
             {list.slice(0, limit).map((s, idx) => (
-              <li key={s.id} className="relative">
+              <li key={s.id} className="relative pb-4 pl-8 sm:pl-10">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute left-0 top-7 h-[11px] w-[11px] rounded-full border-2 border-bg",
+                    idx === 0 ? "live-dot-red bg-red" : "bg-silver",
+                  )}
+                />
                 <Reveal delay={Math.min(idx, 4) * 60}>
-                  <a href={articleHref(s.id)} className="story-link group relative flex gap-4 py-4 sm:gap-6 sm:py-5">
-                    <div className="hidden w-[72px] shrink-0 pt-1.5 text-right sm:block">
-                      <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted">{timeAgo(s.mins)}</span>
-                    </div>
-                    <span className="relative mt-2 h-[11px] w-[11px] shrink-0 sm:mt-2.5">
-                      <span className={cn("absolute inset-0 rounded-full border-2 border-bg", idx === 0 ? "live-dot-red bg-red" : "bg-silver")} />
-                    </span>
-                    <div className="flex min-w-0 flex-1 items-start gap-4 rounded-3xl border border-transparent p-0 transition sm:-my-2 sm:p-3 sm:group-hover:border-line sm:group-hover:bg-surface">
-                      <div className="min-w-0 flex-1">
-                        <div className="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em]">
-                          <GoLink to={categoryHref(s.cat)} className="text-red hover:underline hover:underline-offset-4">
-                            {s.cat}
-                          </GoLink>
-                          <GoLink to={regionHref(s.region)} className="text-muted hover:text-ink hover:underline hover:underline-offset-4">
-                            {s.region}
-                          </GoLink>
-                          <span className="text-muted sm:hidden">· {timeAgo(s.mins)}</span>
-                        </div>
-                        <h3 className="headline font-serif text-[19px] font-medium leading-snug tracking-tight text-ink sm:text-[22px]">
-                          {s.title}
-                        </h3>
-                        <p className="mt-2 hidden text-[15px] leading-relaxed text-muted sm:line-clamp-2">{s.dek}</p>
-                        <div className="mt-3 hidden items-center gap-1.5 text-xs text-muted sm:flex">
-                          <IconClock className="h-3.5 w-3.5" /> {s.read} min read · {s.author}
-                        </div>
-                      </div>
-                      <Img
-                        src={photo(s.img, 360, 280)}
-                        alt=""
-                        className="h-[84px] w-[84px] shrink-0 rounded-2xl sm:h-[116px] sm:w-[150px]"
-                        imgClassName="transition-transform duration-700 group-hover:scale-110"
-                      />
-                    </div>
-                  </a>
+                  <NewsCard s={s} variant="tile" dek cta className="min-h-[250px] sm:min-h-[270px]" />
                 </Reveal>
               </li>
             ))}
@@ -172,10 +146,10 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
             <div className="mt-6 flex justify-center">
               <button
                 onClick={() => setLimit((l) => l + 6)}
-                className="group inline-flex items-center gap-3 rounded-full border border-line glass px-7 py-3.5 text-sm font-semibold transition hover:border-red/60"
+                className="btn-pill group px-7 py-3.5"
               >
                 Show more stories <span className="text-muted">({list.length - limit})</span>
-                <IconArrow className="h-4 w-4 rotate-90 transition-transform group-hover:translate-y-0.5" />
+                <IconArrow className="h-4 w-4 rotate-90 transition-transform duration-300 group-hover:translate-y-0.5" />
               </button>
             </div>
           )}
@@ -201,28 +175,10 @@ function MostRead() {
           <h2 className="font-serif text-2xl font-semibold tracking-tight">Most read</h2>
           <span className="rounded-full border border-line px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">24h</span>
         </div>
-        <ol className="relative divide-y divide-line">
+        <ol className="relative mt-4 space-y-3">
           {top.map((s, n) => (
             <li key={s.id}>
-              <a href={articleHref(s.id)} className="story-link group flex items-start gap-4 py-4">
-                <span
-                  className={cn(
-                    "w-9 shrink-0 font-serif text-[40px] font-semibold leading-none tabular-nums",
-                    n < 3 ? "text-silver-adapt" : "outline-num",
-                  )}
-                >
-                  {n + 1}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="headline font-serif text-[16.5px] font-medium leading-snug text-ink">{s.title}</h3>
-                  <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                    <GoLink to={categoryHref(s.cat)} className="hover:text-red">
-                      {s.cat}
-                    </GoLink>{" "}
-                    · {Math.round((s.views ?? 0) / 1000)}K reads
-                  </p>
-                </div>
-              </a>
+              <NewsCard s={s} variant="row" rank={n + 1} />
             </li>
           ))}
         </ol>

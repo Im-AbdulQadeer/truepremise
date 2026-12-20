@@ -60,8 +60,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
       id="footer"
       className="relative mt-20 overflow-hidden bg-[#fafafa]/80 text-ink backdrop-blur-xl dark:bg-[#030304]/80 sm:mt-28"
     >
-      {/* top hairline + ambient glow */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red to-transparent" />
+      {/* ambient glow */}
       <div className="pointer-events-none absolute -top-40 left-1/2 h-72 w-[700px] max-w-full -translate-x-1/2 rounded-full bg-red/[0.10] blur-[120px] dark:bg-red/20" />
 
       <div className="relative mx-auto max-w-[1400px] px-4 pb-6 pt-12 sm:px-8 sm:pt-16">
@@ -80,11 +79,11 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
 
             <a
               href={`mailto:${EMAIL}`}
-              className="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-line bg-white/80 py-2.5 pl-4 pr-3.5 text-[14px] font-medium text-ink shadow-[0_10px_30px_-18px_rgba(9,9,11,0.35)] backdrop-blur-xl transition duration-300 hover:border-red/60 hover:shadow-[0_14px_34px_-14px_rgba(225,6,19,0.5)] dark:bg-white/[0.04]"
+              className="btn-pill group max-w-full gap-2.5 py-2.5 pl-4 pr-3.5 text-[14px] font-medium"
             >
               <span aria-hidden className="live-dot-red h-2 w-2 shrink-0 rounded-full bg-red" />
               <span className="truncate">{EMAIL}</span>
-              <IconUpRight className="h-3.5 w-3.5 shrink-0 text-muted transition duration-300 group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-red" />
+              <IconUpRight className="h-3.5 w-3.5 shrink-0 transition duration-300 group-hover:-translate-y-px group-hover:translate-x-px" />
             </a>
           </div>
 
@@ -151,10 +150,10 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
             <a href="#footer" className="transition hover:text-ink">Contact</a>
             <a
               href="#top"
-              className="group inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-4 py-2 font-medium text-ink transition hover:border-red hover:bg-red hover:text-white dark:bg-white/[0.04]"
+              className="btn-pill group px-4 py-2 font-medium"
             >
               Back to top
-              <IconArrow className="h-4 w-4 -rotate-90 transition-transform group-hover:-translate-y-0.5" />
+              <IconArrow className="h-4 w-4 -rotate-90 transition-transform duration-300 group-hover:-translate-y-0.5" />
             </a>
           </nav>
         </div>

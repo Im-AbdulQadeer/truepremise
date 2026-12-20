@@ -2,7 +2,7 @@ import { useState } from "react";
 import { byId, photo, timeAgo } from "../data";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
-import { Img, Chip, GoLink, IconArrow, IconClock, Reveal } from "./ui";
+import { Img, Chip, IconArrow, IconClock, NewsCard, Reveal } from "./ui";
 
 const HERO_IDS = [1, 4, 7];
 const TOP_IDS = [2, 3, 5, 6];
@@ -52,7 +52,7 @@ export function Hero() {
                       <Chip to={categoryHref(s.cat)}>{s.cat}</Chip>
                       <Chip to={regionHref(s.region)}>{s.region}</Chip>
                     </div>
-                    <a href={articleHref(s.id)} className="story-link block max-w-3xl">
+                    <a href={articleHref(s.id)} className="story-link relative -m-3 block max-w-3xl rounded-2xl p-3">
                       <h1 className="headline font-serif text-[30px] font-semibold leading-[1.06] tracking-[-0.02em] text-balance sm:text-5xl lg:text-[58px]">
                         {s.title}
                       </h1>
@@ -73,12 +73,9 @@ export function Hero() {
                         <IconClock className="h-4 w-4" />
                         {timeAgo(s.mins)} · {s.read} min read
                       </span>
-                      <a
-                        href={articleHref(s.id)}
-                        className="group/btn ml-auto inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-semibold text-black transition hover:bg-red hover:text-white"
-                      >
-                        Read story
-                        <IconArrow className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
+                      <a href={articleHref(s.id)} className="btn-pill btn-pill-light group ml-auto px-5 py-3">
+                        Read now
+                        <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                       </a>
                     </div>
                   </div>
@@ -132,36 +129,12 @@ export function Hero() {
                 <span className="live-dot-red h-2 w-2 rounded-full bg-red" /> Live
               </span>
             </div>
-            <ol className="flex flex-1 flex-col divide-y divide-line">
-              {TOP_IDS.map((id, n) => {
-                const s = byId(id);
-                return (
-                  <li key={id} className="flex-1">
-                    <a href={articleHref(s.id)} className="story-link group flex h-full items-center gap-4 py-4">
-                      <div className="min-w-0 flex-1">
-                        <div className="mb-1.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
-                          <span className="text-red">0{n + 1}</span>
-                          <span className="text-muted">
-                            <GoLink to={categoryHref(s.cat)} className="hover:text-red">
-                              {s.cat}
-                            </GoLink>{" "}
-                            · {timeAgo(s.mins)}
-                          </span>
-                        </div>
-                        <h3 className="headline font-serif text-[17px] font-medium leading-snug tracking-tight text-ink sm:text-lg">
-                          {s.title}
-                        </h3>
-                      </div>
-                      <Img
-                        src={photo(s.img, 240, 240)}
-                        alt=""
-                        className="h-20 w-20 shrink-0 rounded-2xl sm:h-[88px] sm:w-[88px]"
-                        imgClassName="transition-transform duration-700 group-hover:scale-110"
-                      />
-                    </a>
-                  </li>
-                );
-              })}
+            <ol className="flex flex-1 flex-col gap-3">
+              {TOP_IDS.map((id, n) => (
+                <li key={id} className="flex-1">
+                  <NewsCard s={byId(id)} variant="row" rank={n + 1} className="h-full" />
+                </li>
+              ))}
             </ol>
           </div>
         </Reveal>

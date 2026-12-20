@@ -4,7 +4,7 @@ import { CATEGORIES, REGIONS, byId, photo, timeAgo, type Story } from "../data";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { GoLink, IconArrow, IconChevron, IconClock, IconUpRight, Img, Kicker, Reveal, SectionHeader } from "./ui";
+import { IconArrow, IconChevron, IconClock, IconUpRight, Img, Kicker, NewsCard, Reveal, SectionHeader } from "./ui";
 
 const CONTACT_EMAIL = "contact@truepremise.tech";
 
@@ -159,8 +159,8 @@ function ShareButtons({ story, layout }: { story: Story; layout: "row" | "rail" 
 
   const rail = layout === "rail";
   const base = rail
-    ? "grid h-11 w-11 place-items-center rounded-full text-ink transition duration-300 hover:bg-red hover:text-white active:scale-95"
-    : "group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface/80 px-3.5 text-[13.5px] font-medium text-ink transition duration-300 hover:-translate-y-0.5 hover:border-red hover:bg-red hover:text-white hover:shadow-[0_14px_30px_-14px_rgba(225,6,19,0.7)] active:scale-95 sm:px-4";
+    ? "grid h-11 w-11 place-items-center rounded-full text-ink transition duration-300 hover:bg-red active:scale-95"
+    : "btn-pill group h-11 px-3.5 text-[13.5px] font-medium sm:px-4";
 
   return (
     <div
@@ -193,13 +193,7 @@ function ShareButtons({ story, layout }: { story: Story; layout: "row" | "rail" 
         title="Copy link"
         className={cn(
           base,
-          rail
-            ? copied
-              ? "bg-red text-white"
-              : "bg-ink text-bg hover:bg-red hover:text-white"
-            : copied
-              ? "border-red bg-red text-white"
-              : "border-ink bg-ink text-bg hover:border-red",
+          copied && "border-red bg-red",
         )}
       >
         {copied ? <IconCheck className="h-[18px] w-[18px]" /> : <IconLink className="h-[18px] w-[18px]" />}
@@ -276,7 +270,6 @@ function KeyPoints({ points }: { points: string[] }) {
       className="relative overflow-hidden rounded-[28px] border border-line glass p-5 shadow-[0_30px_80px_-50px_rgba(0,0,0,0.5)] sm:p-7"
     >
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-red/20 blur-3xl" />
-      <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red to-transparent" />
       <div className="relative flex items-center gap-3">
         <span className="grid h-9 w-9 place-items-center rounded-xl bg-red text-white shadow-[0_10px_24px_-10px_rgba(225,6,19,0.9)]">
           <IconBolt className="h-[18px] w-[18px]" />
@@ -286,7 +279,7 @@ function KeyPoints({ points }: { points: string[] }) {
       <ol className="relative mt-5 space-y-4">
         {points.map((p, i) => (
           <li key={i} className="flex gap-4">
-            <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-red/10 font-mono text-[11px] font-semibold text-red ring-1 ring-inset ring-red/25">
+            <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-red font-mono text-[11px] font-semibold text-white">
               {i + 1}
             </span>
             <span className="text-[16px] font-medium leading-[1.55] text-ink sm:text-[17px]">{p}</span>
@@ -387,10 +380,10 @@ function Correction({ story }: { story: Story }) {
       </div>
       <a
         href={`mailto:${CONTACT_EMAIL}?subject=${subject}`}
-        className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-line glass px-5 text-sm font-semibold text-ink transition hover:border-red/60"
+        className="btn-pill group h-11 shrink-0 px-5"
       >
         Report an error
-        <IconUpRight className="h-4 w-4 text-muted transition group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-red" />
+        <IconUpRight className="h-4 w-4 transition duration-300 group-hover:-translate-y-px group-hover:translate-x-px" />
       </a>
     </section>
   );
@@ -404,62 +397,13 @@ function UpNext({ story }: { story: Story }) {
         <span aria-hidden className="live-dot-red h-2 w-2 rounded-full bg-red" />
         Up next
       </p>
-      <a
-        href={articleHref(n.id)}
-        className="story-link group block overflow-hidden rounded-[28px] border border-line glass p-3 transition duration-500 hover:-translate-y-1 hover:border-red/40 hover:shadow-[0_24px_60px_-28px_rgba(225,6,19,0.45)]"
-      >
-        <Img
-          src={photo(n.img, 640, 480)}
-          alt=""
-          className="aspect-[4/3] rounded-[20px]"
-          imgClassName="transition-transform duration-[1000ms] group-hover:scale-110"
-        />
-        <div className="p-3 pt-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-red">
-            <GoLink to={categoryHref(n.cat)} className="hover:underline hover:underline-offset-4">
-              {n.cat}
-            </GoLink>{" "}
-            <span className="text-muted">· {timeAgo(n.mins)}</span>
-          </p>
-          <h3 className="headline mt-2 font-serif text-[19px] font-medium leading-snug tracking-tight text-ink">{n.title}</h3>
-          <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-ink">
-            Read next
-            <IconArrow className="h-4 w-4 text-red transition-transform group-hover:translate-x-1" />
-          </span>
-        </div>
-      </a>
+      <NewsCard s={n} variant="tile" dek cta className="aspect-[4/5]" />
     </div>
   );
 }
 
 function RelatedCard({ s }: { s: Story }) {
-  return (
-    <a
-      href={articleHref(s.id)}
-      className="story-link group flex h-full flex-col overflow-hidden rounded-[28px] border border-line glass p-3 transition duration-500 hover:-translate-y-1 hover:border-red/40 hover:shadow-[0_24px_60px_-28px_rgba(225,6,19,0.4)]"
-    >
-      <div className="relative">
-        <Img
-          src={photo(s.img, 700, 500)}
-          alt=""
-          className="aspect-[4/3] rounded-[20px]"
-          imgClassName="transition-transform duration-[1000ms] group-hover:scale-110"
-        />
-        <GoLink
-          to={categoryHref(s.cat)}
-          className="absolute left-3 top-3 inline-flex items-center rounded-full border border-white/20 bg-black/40 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md hover:border-white/50 hover:bg-black/60"
-        >
-          {s.cat}
-        </GoLink>
-      </div>
-      <div className="flex flex-1 flex-col p-3 pt-4">
-        <h3 className="headline font-serif text-[19px] font-medium leading-snug tracking-tight text-ink sm:text-[20px]">{s.title}</h3>
-        <p className="mt-auto flex items-center gap-1.5 pt-4 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">
-          <IconClock className="h-3.5 w-3.5" /> {timeAgo(s.mins)} · {s.read} min read
-        </p>
-      </div>
-    </a>
-  );
+  return <NewsCard s={s} variant="tile" dek cta className="h-full min-h-[360px]" />;
 }
 
 /* ---------- Page ---------- */
@@ -583,7 +527,7 @@ export function ArticlePage({ id, onFilter }: { id: number; onFilter: (f: Filter
               const href = tagHref(tag);
               const cls = "rounded-full border border-line bg-surface-2/70 px-3.5 py-1.5 text-[13px] font-medium text-ink/80";
               return href ? (
-                <a key={tag} href={href} className={cn(cls, "transition duration-300 hover:border-red/50 hover:bg-red/10 hover:text-ink")}>
+                <a key={tag} href={href} className={cn(cls, "transition duration-300 hover:border-red hover:bg-red hover:text-ink")}>
                   {tag}
                 </a>
               ) : (

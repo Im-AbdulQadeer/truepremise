@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type SVGProps } from "react";
+import { photo, timeAgo, type Story } from "../data";
+import { articleHref, categoryHref } from "../router";
 import { cn } from "../utils/cn";
 import { LogoMark } from "./Logo";
 
@@ -286,20 +288,122 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-6 flex items-end justify-between gap-4 sm:mb-8", className)}>
+    <div className={cn("mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:gap-4", className)}>
       <div>
         <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h2>
         {eyebrow && <Kicker className="mt-3 sm:mt-3.5">{eyebrow}</Kicker>}
       </div>
       {action && (
-        <button
-          onClick={onAction}
-          className="group hidden shrink-0 items-center gap-2 rounded-full border border-line glass px-4 py-2 text-sm font-medium text-ink transition hover:border-red/60 sm:inline-flex"
-        >
+        <button onClick={onAction} className="btn-pill group shrink-0 self-start sm:self-auto">
           {action}
-          <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
         </button>
       )}
     </div>
+  );
+}
+
+/* ---------- News card: the news photo is the background ---------- */
+
+/**
+ * One card for every news item on the site. The photo fills the box, a dark gradient keeps the
+ * text readable, and the information always follows the same pattern:
+ *   1. ONE meta row: category chip, then the time
+ *   2. headline
+ *   3. optional summary and a "Read now" pill
+ *
+ *  variant "row"     compact, for lists
+ *  variant "tile"    medium, the height is set by the caller (aspect ratio or fixed height)
+ *  variant "feature" large, with summary
+ */
+export function NewsCard({
+  s,
+  variant = "tile",
+  className,
+  rank,
+  dek = false,
+  cta = false,
+  eager = false,
+  compact = false,
+}: {
+  s: Story;
+  variant?: "row" | "tile" | "feature";
+  className?: string;
+  rank?: number;
+  dek?: boolean;
+  cta?: boolean;
+  eager?: boolean;
+  /** Tighter time label, for narrow columns, so the category and time always stay on one row. */
+  compact?: boolean;
+}) {
+  const row = variant === "row";
+  const feature = variant === "feature";
+  return (
+    <a
+      href={articleHref(s.id)}
+      className={cn(
+        "story-link group relative isolate block overflow-hidden bg-black text-white",
+        row ? "min-h-[116px] rounded-[22px]" : "rounded-[28px]",
+        className,
+      )}
+    >
+      <Img
+        src={photo(s.img, feature ? 1100 : row ? 640 : 760, feature ? 900 : row ? 360 : 640)}
+        alt=""
+        eager={eager}
+        className="absolute inset-0"
+        imgClassName="transition-transform duration-[1200ms] ease-out group-hover:scale-[1.07]"
+      />
+      <div
+        aria-hidden
+        className={cn(
+          "absolute inset-0",
+          row
+            ? "bg-gradient-to-t from-black/90 via-black/55 to-black/25"
+            : "bg-gradient-to-t from-black/95 via-black/40 to-black/5",
+        )}
+      />
+      <div
+        className={cn(
+          "relative z-10 flex h-full flex-col justify-end",
+          row ? "gap-2 p-4 sm:p-5" : feature ? "gap-3 p-5 sm:p-7" : "gap-2.5 p-4 sm:p-5",
+        )}
+      >
+        {rank !== undefined && (
+          <span className="absolute right-4 top-3 font-serif text-[34px] font-semibold leading-none text-white/35 tabular-nums sm:right-5">
+            {String(rank).padStart(2, "0")}
+          </span>
+        )}
+        <div className={cn("flex min-w-0 items-center whitespace-nowrap", compact ? "gap-2" : "gap-2.5", rank !== undefined && "pr-12")}>
+          <Chip solid to={categoryHref(s.cat)} className="shrink-0">
+            {s.cat}
+          </Chip>
+          <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-mono text-[10.5px] uppercase tracking-[0.1em] text-white/70">
+            {!compact && <IconClock className="h-3.5 w-3.5 shrink-0" />}
+            <span className="truncate">{compact ? timeAgo(s.mins).replace(" min ago", "m ago") : timeAgo(s.mins)}</span>
+          </span>
+        </div>
+        <h3
+          className={cn(
+            "headline font-serif font-semibold leading-[1.12] tracking-tight text-white text-balance",
+            row
+              ? "line-clamp-3 text-[17px] sm:text-[18px]"
+              : feature
+                ? "text-2xl sm:text-4xl"
+                : "text-[20px] sm:text-[22px]",
+          )}
+        >
+          {s.title}
+        </h3>
+        {feature && <p className="hidden max-w-xl text-white/70 sm:line-clamp-2 sm:block">{s.dek}</p>}
+        {!feature && dek && <p className="line-clamp-2 text-[14px] leading-relaxed text-white/70">{s.dek}</p>}
+        {cta && (
+          <span className="btn-pill btn-pill-light mt-1 self-start px-5 py-2.5">
+            Read now
+            <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </span>
+        )}
+      </div>
+    </a>
   );
 }

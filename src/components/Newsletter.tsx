@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cn } from "../utils/cn";
-import { IconCheck, IconMail, Reveal } from "./ui";
+import { IconArrow, IconCheck, IconMail, Reveal } from "./ui";
 
 const LISTS = [
   { id: "morning", name: "The Morning Briefing", desc: "Seven stories in five minutes, at 6am GMT" },
@@ -80,7 +80,7 @@ export function Newsletter() {
                       setState("idle");
                       setEmail("");
                     }}
-                    className="mt-6 rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-white/70 transition duration-300 hover:border-white/35 hover:bg-white/10 hover:text-white"
+                    className="btn-pill btn-pill-light mt-6 px-5 py-2.5"
                   >
                     Use a different email
                   </button>
@@ -132,18 +132,19 @@ export function Newsletter() {
                       }}
                       placeholder="you@email.com"
                       className={cn(
-                        "min-w-0 flex-1 rounded-full border bg-black/40 px-5 py-4 text-white outline-none transition placeholder:text-white/35 focus:border-white/60",
+                        "min-w-0 flex-1 rounded-full border bg-black/40 px-5 py-4 text-white outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-white/35 focus:border-red focus:shadow-[0_0_28px_-8px_rgba(225,6,19,0.75)]",
                         state === "error" ? "border-red" : "border-white/15",
                       )}
                     />
                     <button
                       type="submit"
-                      className="rounded-full bg-red px-7 py-4 font-semibold text-white shadow-[0_10px_30px_-8px_rgba(225,6,19,0.9)] transition hover:brightness-110 active:scale-[0.98]"
+                      className="btn-pill btn-pill-light group px-7 py-4"
                     >
                       Subscribe
+                      <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </button>
                   </div>
-                  <p className={cn("mt-3 text-sm", state === "error" ? "text-[#ff6b73]" : "text-white/40")} role="status">
+                  <p className={cn("mt-3 text-sm", state === "error" ? "text-red" : "text-white/40")} role="status">
                     {state === "error"
                       ? "Enter a valid email address and pick at least one briefing."
                       : "No spam. Unsubscribe with one click. Read our Privacy policy."}

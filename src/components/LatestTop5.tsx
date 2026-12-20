@@ -1,6 +1,5 @@
-import { STORIES, timeAgo } from "../data";
-import { articleHref, categoryHref } from "../router";
-import { GoLink, IconClock, IconUpRight, Reveal } from "./ui";
+import { STORIES } from "../data";
+import { NewsCard, Reveal } from "./ui";
 
 /** The five newest stories. */
 export function LatestTop5() {
@@ -33,34 +32,10 @@ export function LatestTop5() {
             </div>
 
             {/* list */}
-            <ol className="grid min-w-0 flex-1 divide-y divide-line xl:grid-cols-5 xl:divide-x xl:divide-y-0">
+            <ol className="grid min-w-0 flex-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-5 xl:gap-3">
               {top.map((s) => (
-                <li key={s.id} className="min-w-0">
-                  <a
-                    href={articleHref(s.id)}
-                    className="story-link group relative flex h-full items-start gap-4 rounded-2xl p-3.5 transition-colors duration-300 hover:bg-ink/[0.04] sm:p-4 xl:flex-col xl:gap-4 xl:p-5"
-                  >
-                    <div className="flex min-w-0 flex-1 flex-col gap-3 pr-6 xl:w-full xl:pr-0">
-                      <h3 className="headline font-serif text-[16.5px] font-medium leading-snug tracking-tight text-ink sm:text-[18px] xl:line-clamp-4 xl:text-[17px]">
-                        {s.title}
-                      </h3>
-                      <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                        <GoLink
-                          to={categoryHref(s.cat)}
-                          className="rounded-full bg-red/10 px-2.5 py-1 font-sans text-[10.5px] font-semibold uppercase tracking-[0.14em] text-red ring-1 ring-inset ring-red/20 hover:bg-red hover:text-white"
-                        >
-                          {s.cat}
-                        </GoLink>
-                        <span className="inline-flex items-center gap-1.5 font-sans text-[12px] font-medium text-muted">
-                          <IconClock className="h-3.5 w-3.5" /> {timeAgo(s.mins)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <IconUpRight
-                      className="absolute right-3.5 top-3.5 h-4 w-4 -translate-x-1 translate-y-1 text-muted opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 sm:right-4 sm:top-4 xl:right-4 xl:top-5"
-                    />
-                  </a>
+                <li key={s.id} className="min-w-0 sm:last:col-span-2 xl:last:col-span-1">
+                  <NewsCard s={s} variant="tile" compact className="h-full min-h-[168px] xl:min-h-[250px]" />
                 </li>
               ))}
             </ol>
