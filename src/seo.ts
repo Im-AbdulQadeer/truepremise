@@ -1,3 +1,4 @@
+import { API_ARTICLES } from "./apiArticles";
 import { ARTICLES, bioFor } from "./articles";
 import { CATEGORIES, REGIONS, STORIES, photo, type Category, type Region, type Story } from "./data";
 import { CATEGORY_BLURB, REGION_BLURB } from "./pages";
@@ -161,9 +162,9 @@ export function seoFor(route: Route): Seo {
       const dek = plain(s.dek);
       const description = describe(dek.length < 90 ? `${dek} Reported by ${s.author} for ${SITE_NAME}.` : dek);
       const image = photo(s.img, 1200, 630);
-      const tags = ARTICLES[s.id]?.tags ?? [s.cat, s.region];
-      const published = minsToIso(s.mins);
-      const modified = minsToIso(updatedMins(s));
+      const tags = (ARTICLES[s.id] ?? API_ARTICLES[s.id])?.tags ?? [s.cat, s.region];
+      const published = s.publishedAt ?? minsToIso(s.mins);
+      const modified = s.updatedAt ?? minsToIso(updatedMins(s));
       const seo = base(path, titled(plain(s.title)), description);
       seo.ogTitle = plain(s.title);
       seo.ogType = "article";
@@ -364,8 +365,9 @@ export function headTags(seo: Seo): HeadTag[] {
 
 /** Write the tags into the open document. Used when the reader moves to another page. */
 export function applyHead(seo: Seo) {
-  document.title = seo.title;
   document.head.querySelectorAll("[data-seo]").forEach((el) => el.remove());
+  // Set after the old tags are removed: the title tag written into the HTML file is one of them.
+  document.title = seo.title;
   for (const t of headTags(seo)) {
     const el = document.createElement(t.tag);
     for (const [k, v] of Object.entries(t.attrs)) el.setAttribute(k, v);
@@ -406,7 +408,7 @@ export function noscriptHtml(route: Route, seo: Seo): string {
   let main = "";
   if (route.name === "article") {
     const s = STORIES.find((x) => x.id === route.id)!;
-    const art = ARTICLES[s.id];
+    const art = ARTICLES[s.id] ?? API_ARTICLES[s.id];
     const body = (art?.body ?? [s.dek])
       .map((b) => (typeof b === "string" ? `<p>${esc(b)}</p>` : "h" in b ? `<h2>${esc(b.h)}</h2>` : `<blockquote>${esc(b.q)} (${esc(b.by)})</blockquote>`))
       .join("");

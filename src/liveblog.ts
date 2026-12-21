@@ -97,6 +97,9 @@ export const LIVE = {
   ] as LiveUpdate[],
 };
 
+/** The data one live blog page needs. The built-in example above and every live article from the API use this shape. */
+export type LiveData = typeof LIVE;
+
 export const liveStory = (): Story => byId(LIVE.storyId);
 
 /** The newest update decides the author and the "updated" time shown at the top. */

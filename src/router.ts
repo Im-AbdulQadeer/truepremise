@@ -70,19 +70,34 @@ export const authorSlug = (name: string) =>
     .replace(/^-+|-+$/g, "");
 
 const AUTHOR_BY_SLUG = new Map<string, string>();
-for (const s of STORIES) AUTHOR_BY_SLUG.set(authorSlug(s.author), s.author);
-
 const SLUG_BY_ID = new Map<number, string>();
 const STORY_BY_PATH = new Map<string, Story>();
-(() => {
+/** Articles from the publishing API, found by slug alone, so an address keeps working if the topic changes. */
+const STORY_BY_API_SLUG = new Map<string, Story>();
+
+/** Reads STORIES and builds the lookup tables. Runs once at start and again when API articles arrive. */
+function indexStories() {
+  AUTHOR_BY_SLUG.clear();
+  SLUG_BY_ID.clear();
+  STORY_BY_PATH.clear();
+  STORY_BY_API_SLUG.clear();
+  for (const s of STORIES) AUTHOR_BY_SLUG.set(authorSlug(s.author), s.author);
   for (const s of STORIES) {
-    let slug = headlineSlug(s.title) || `story-${s.id}`;
+    let slug = s.slug || headlineSlug(s.title) || `story-${s.id}`;
     // Two stories in one topic with the same words would clash, so add the id to the second one.
     if (STORY_BY_PATH.has(`${slugify(s.cat)}/${slug}`)) slug = `${slug}-${s.id}`;
     SLUG_BY_ID.set(s.id, slug);
     STORY_BY_PATH.set(`${slugify(s.cat)}/${slug}`, s);
+    if (s.api && s.slug) STORY_BY_API_SLUG.set(s.slug, s);
   }
-})();
+}
+indexStories();
+
+/** Call after STORIES changed. Rebuilds the lookups and re-reads the current address. */
+export function reindexRoutes() {
+  indexStories();
+  notify();
+}
 
 /** Clean path of an article, for example /politics/lawmakers-pass-electoral-reform. */
 export const articlePath = (s: Story) => `/${slugify(s.cat)}/${SLUG_BY_ID.get(s.id)}`;
@@ -131,7 +146,7 @@ export function parseRoute(pathname: string, search = ""): Route {
       const value = AUTHOR_BY_SLUG.get(parts[1]);
       if (value) return { name: "author", value };
     } else {
-      const story = STORY_BY_PATH.get(path);
+      const story = STORY_BY_PATH.get(path) ?? STORY_BY_API_SLUG.get(parts[1]);
       if (story) return { name: "article", id: story.id };
     }
   }

@@ -31,10 +31,22 @@ export interface Story {
   author: string;
   read: number;
   views?: number;
+  /** Set only on articles that come from the publishing API (see apiArticles.ts). */
+  api?: boolean;
+  slug?: string;
+  publishedAt?: string;
+  updatedAt?: string;
+  breaking?: boolean;
+  live?: boolean;
 }
+
+/** Photos of API articles: a full image address kept under a negative number, so story.img stays a number. */
+const CUSTOM_PHOTOS = new Map<number, string>();
+export const registerPhoto = (id: number, url: string) => CUSTOM_PHOTOS.set(id, url);
 
 /** Build an optimised, cropped photo URL. */
 export const photo = (id: number, w = 800, h = 520) =>
+  CUSTOM_PHOTOS.get(id) ??
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}&h=${h}`;
 
 export const timeAgo = (mins: number) => {

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type SVGProps } from "react";
+import { API_ARTICLES } from "../apiArticles";
 import { ARTICLES, PHOTO_CREDIT, bioFor, nextAfter, relatedTo, type Article, type Block } from "../articles";
 import { CATEGORIES, REGIONS, byId, photo, timeAgo, type Story } from "../data";
 import { articleCountLabel, authorStories } from "../authors";
@@ -104,6 +105,13 @@ const timeFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-d
 
 function stamps(s: Story) {
   const now = Date.now();
+  // Articles from the publishing API carry their real times.
+  if (s.publishedAt) {
+    const pub = new Date(s.publishedAt);
+    const upd = new Date(s.updatedAt ?? s.publishedAt);
+    const ago = (d: Date) => timeAgo(Math.max(0, Math.floor((now - d.getTime()) / 60_000)));
+    return { pub, upd, pubAgo: `Published ${ago(pub)}`, updAgo: `Updated ${ago(upd)}` };
+  }
   const updatedMins = Math.max(1, Math.floor(s.mins / 3));
   const pub = new Date(now - s.mins * 60_000);
   const upd = new Date(now - updatedMins * 60_000);
@@ -406,7 +414,7 @@ function RelatedCard({ s }: { s: Story }) {
 /* ---------- Page ---------- */
 export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void }) {
   const story = byId(id);
-  const article = ARTICLES[id] ?? fallbackArticle(story);
+  const article = ARTICLES[id] ?? API_ARTICLES[id] ?? fallbackArticle(story);
   const t = useMemo(() => stamps(story), [story]);
   const related = useMemo(() => relatedTo(story, 3), [story]);
   const bio = bioFor(story.author);
@@ -497,9 +505,11 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
         </div>
         <figcaption className="mt-4 flex flex-col gap-1.5 px-1 text-[13.5px] leading-relaxed text-muted sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <span className="max-w-2xl">{article.caption}</span>
-          <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted/90 sm:pt-0.5">
-            Photo: {PHOTO_CREDIT}
-          </span>
+          {(article.credit ?? PHOTO_CREDIT) && (
+            <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted/90 sm:pt-0.5">
+              Photo: {article.credit ?? PHOTO_CREDIT}
+            </span>
+          )}
         </figcaption>
       </figure>
 
@@ -516,7 +526,7 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
         </div>
 
         <div className="min-w-0">
-          <KeyPoints points={article.points} />
+          {article.points.length > 0 && <KeyPoints points={article.points} />}
           <Body blocks={article.body} />
 
           {/* tags */}

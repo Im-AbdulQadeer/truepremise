@@ -28,3 +28,87 @@ npm run preview  # preview the build
 - `src/router.ts`: clean URLs (`/politics/article-name`, `/category/politics`, `/region/asia`, `/about`, `/search?q=word`)
 - `public/og-default.png`: 1200 x 630 logo card used for link previews on pages without an article photo
 - Rebuild and redeploy daily so the news sitemap always lists the last 48 hours
+
+## Publishing system, part 1 (step 16)
+
+Articles are published through an API, so a breaking story can go live in a few minutes with no code change and no file upload. The API runs as Cloudflare Pages Functions (folder `functions/`) and stores articles in Workers KV.
+
+- `POST /api/articles`: create an article (API key needed)
+- `PUT /api/articles/:slug`: update an article on the same address (API key needed). Send only the fields that change
+- `DELETE /api/articles/:slug`: remove an article (API key needed)
+- `GET /api/articles`: all published articles, newest first (public). The newest 40 are returned. Use `?limit=100` for up to 100
+- `GET /api/articles/:slug`: one article (public)
+
+A wrong or missing key returns `401`. The site reads `GET /api/articles` in the browser. If the API is empty or cannot be reached, the site shows the sample articles exactly as before.
+
+### 1. Create the KV namespace
+
+1. Open the Cloudflare dashboard and go to **Storage & Databases**, then **KV**.
+2. Click **Create a namespace**, name it `truepremise-articles` and save.
+
+### 2. Bind it to the Pages project as `ARTICLES_KV`
+
+1. Go to **Workers & Pages**, open the True Premise Pages project, then **Settings**, then **Bindings** (called **Functions** in older dashboards).
+2. Click **Add**, choose **KV namespace**.
+3. Set **Variable name** to exactly `ARTICLES_KV` and pick the namespace from step 1.
+4. Add it for **Production**, and for **Preview** if you test there. Save.
+
+### 3. Set the `PUBLISH_API_KEY` environment variable
+
+1. In the same project, go to **Settings**, then **Variables and Secrets**.
+2. Click **Add**, choose type **Secret**, name it `PUBLISH_API_KEY`, and paste a long random value (for example the output of `openssl rand -hex 32`).
+3. Save, then redeploy the project once (**Deployments**, then **Retry deployment**, or push a commit) so the binding and the secret are active.
+
+Send the key in the `X-API-Key` header. `Authorization: Bearer <key>` also works. Keep the key private: anyone who has it can publish.
+
+### 4. Publish an article
+
+```bash
+curl -X POST https://truepremise.tech/api/articles \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_PUBLISH_API_KEY" \
+  -d '{
+    "slug": "parliament-passes-reform",
+    "headline": "Parliament passes reform after overnight session",
+    "subhead": "The vote ends seven months of deadlock.",
+    "category": "Politics",
+    "region": "Europe",
+    "author": "Elena Marchetti",
+    "publishedAt": "2026-01-31T09:30:00Z",
+    "image": "https://images.pexels.com/photos/21358217/pexels-photo-21358217.jpeg",
+    "imageCaption": "Lawmakers gather in the main chamber.",
+    "imageCredit": "Pexels",
+    "keyPoints": ["The bill passed 312 to 284.", "It ends seven months of deadlock."],
+    "body": ["First paragraph.", "## A subhead", "Second paragraph."],
+    "tags": ["Parliament", "Elections"],
+    "breaking": true,
+    "live": false
+  }'
+```
+
+The answer contains the address of the new article, for example `/politics/parliament-passes-reform`. To change it later, call `PUT /api/articles/parliament-passes-reform` with only the fields that changed.
+
+### Article fields
+
+| Field | Notes |
+| --- | --- |
+| `slug` | Optional. Lowercase letters, numbers and hyphens. Made from the headline if left out. Cannot change after publishing |
+| `headline`, `category`, `region`, `author`, `body` | Required. `category` is one of the 14 site categories and `region` one of the 6 regions |
+| `subhead` | Optional. The first paragraph is used if left out |
+| `publishedAt`, `updatedAt` | Optional ISO dates. Set to the current time by the server when left out. `updatedAt` is set to the current time on every `PUT` |
+| `image`, `imageCaption`, `imageCredit` | Optional. `image` must be an `https://` address. Without an image the site shows a stock photo of the region |
+| `keyPoints`, `tags` | Optional arrays of text |
+| `body` | Array of paragraphs. A paragraph that starts with `## ` becomes a subhead |
+| `breaking` | `true` shows the headline in the breaking ticker. It opens the article |
+| `live` | `true` opens the article in the live blog design. Each body paragraph is one update, newest first. See the live format below. Update times are spread between `publishedAt` and `updatedAt` |
+
+Articles from the API appear on the homepage latest list, category pages, region pages, search, author pages and Latest Top 5, mixed with the sample articles, newest first. Open pages pick up new or changed articles within about 90 seconds.
+
+Live format: a body paragraph in a live article can be written as `Result | Party A wins | The final count is in.` (tag, heading, text) or as `Party A wins | The final count is in.` (heading, text). A plain paragraph is also fine: its first sentence becomes the heading.
+
+### Notes
+
+- `public/_routes.json` keeps Functions off the static files, so only `/api/*` and article addresses run code.
+- `functions/[category]/[slug].ts` answers a direct link to a new article (which has no HTML file yet) with the site and the correct link preview tags.
+- The sitemaps are still written at build time, so they list only the sample articles until a rebuild.
+- Local test: `npx wrangler pages dev dist --kv ARTICLES_KV --binding PUBLISH_API_KEY=test-key`

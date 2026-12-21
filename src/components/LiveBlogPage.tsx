@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type SVGProps } from "react";
 import { relatedTo, bioFor } from "../articles";
 import { photo, timeAgo } from "../data";
-import { LIVE, latestUpdate, liveStory } from "../liveblog";
-import { LIVE_HREF, articleHref, authorHref, categoryHref, regionHref } from "../router";
+import { LIVE, liveStory, type LiveData } from "../liveblog";
+import type { Story } from "../data";
+import { LIVE_HREF, articleHref, articlePath, authorHref, categoryHref, regionHref } from "../router";
 import { SITE_URL } from "../seo";
 import { cn } from "../utils/cn";
 import { AuthorLink, Avatar, Chip, IconArrow, IconCheck, IconChevron, IconClock, Img, NewsCard, Reveal, SectionHeader } from "./ui";
@@ -112,11 +113,11 @@ function useCopy() {
 }
 
 /* ---------- Share ---------- */
-function ShareButtons() {
+function ShareButtons({ headline, path }: { headline: string; path: string }) {
   const { copied, copy } = useCopy();
-  const url = `${SITE_URL}${LIVE_HREF}`;
+  const url = `${SITE_URL}${path}`;
   const u = encodeURIComponent(url);
-  const t = encodeURIComponent(`Live: ${LIVE.headline}`);
+  const t = encodeURIComponent(`Live: ${headline}`);
   const items = [
     { key: "whatsapp", label: "WhatsApp", href: `https://wa.me/?text=${t}%20${u}`, icon: <IconWhatsApp className="h-[18px] w-[18px]" /> },
     { key: "x", label: "X", href: `https://twitter.com/intent/tweet?text=${t}&url=${u}`, icon: <IconX className="h-[16px] w-[16px]" /> },
@@ -233,9 +234,15 @@ function KeyPoints({ points }: { points: string[] }) {
 }
 
 /* ---------- Page ---------- */
-export function LiveBlogPage() {
-  const story = liveStory();
-  const latest = latestUpdate();
+/**
+ * Without props this is the /live page. A live article from the publishing API passes its own
+ * story and data, and the page opens at the address of that article.
+ */
+export function LiveBlogPage({ data = LIVE, story: ownStory }: { data?: LiveData; story?: Story } = {}) {
+  const story = ownStory ?? liveStory();
+  const live = data;
+  const sharePath = ownStory ? articlePath(ownStory) : LIVE_HREF;
+  const latest = useMemo(() => live.updates.reduce((a, b) => (b.mins < a.mins ? b : a)), [live]);
   const bio = bioFor(latest.author);
   const base = useMemo(() => Date.now(), []);
   const [now, setNow] = useState(base);
@@ -249,7 +256,7 @@ export function LiveBlogPage() {
 
   const when = (mins: number) => new Date(base - mins * 60_000);
   const latestAt = when(latest.mins);
-  const liveFor = Math.max(...LIVE.updates.map((u) => u.mins));
+  const liveFor = Math.max(...live.updates.map((u) => u.mins));
   const liveForLabel = liveFor >= 60 ? `${Math.round(liveFor / 60)} hours` : `${liveFor} min`;
 
   return (
@@ -275,19 +282,21 @@ export function LiveBlogPage() {
           </div>
 
           <h1 className="mt-5 max-w-4xl text-balance font-serif text-[32px] font-semibold leading-[1.06] tracking-[-0.022em] sm:text-5xl lg:text-[58px]">
-            {LIVE.headline}
+            {live.headline}
           </h1>
-          <p className="mt-4 max-w-2xl text-pretty text-[16.5px] leading-[1.6] text-white/75 sm:mt-5 sm:text-[19px]">{LIVE.summary}</p>
+          <p className="mt-4 max-w-2xl text-pretty text-[16.5px] leading-[1.6] text-white/75 sm:mt-5 sm:text-[19px]">{live.summary}</p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <a href="#updates" className="btn-pill btn-pill-light group h-11 px-5">
               Jump to updates
               <IconArrow className="h-4 w-4 rotate-90 transition-transform duration-300 group-hover:translate-y-0.5" />
             </a>
-            <a href={articleHref(story.id)} className="btn-pill btn-pill-light group h-11 px-5">
-              Read the full report
-              <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </a>
+            {!ownStory && (
+              <a href={articleHref(story.id)} className="btn-pill btn-pill-light group h-11 px-5">
+                Read the full report
+                <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </a>
+            )}
           </div>
         </div>
       </header>
@@ -317,7 +326,7 @@ export function LiveBlogPage() {
             </time>
           </MetaCell>
           <MetaCell label="Updates">
-            <span className="block">{LIVE.updates.length}</span>
+            <span className="block">{live.updates.length}</span>
             <span className="mt-0.5 block text-[12px] font-medium text-muted">posts so far</span>
           </MetaCell>
           <MetaCell label="Live for">
@@ -335,7 +344,7 @@ export function LiveBlogPage() {
         <span className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted">
           <IconShare className="h-4 w-4" /> Share
         </span>
-        <ShareButtons />
+        <ShareButtons headline={live.headline} path={sharePath} />
       </div>
 
       {/* key points + timeline */}
@@ -343,7 +352,7 @@ export function LiveBlogPage() {
         {/* key points stay at the top: first on phones, pinned beside the timeline on large screens */}
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
           <div className="space-y-4 lg:sticky lg:top-28">
-            <KeyPoints points={LIVE.points} />
+            <KeyPoints points={live.points} />
             <p className="rounded-[22px] border border-line bg-surface-2/50 px-5 py-4 text-[13.5px] leading-relaxed text-muted">
               Newest updates come first. Times are shown in your local time, and each one is checked before it is posted.
             </p>
@@ -361,7 +370,7 @@ export function LiveBlogPage() {
 
           <ol className="relative">
             <span aria-hidden className="live-rail absolute bottom-2 left-[11px] top-3 w-px sm:left-[13px]" />
-            {LIVE.updates.map((u, i) => {
+            {live.updates.map((u, i) => {
               const at = when(u.mins);
               const isLatest = i === 0;
               return (
@@ -407,7 +416,7 @@ export function LiveBlogPage() {
                     <h3 className="relative mt-3.5 text-balance font-serif text-[21px] font-semibold leading-[1.2] tracking-tight text-ink sm:text-[25px]">
                       {u.heading}
                     </h3>
-                    <p className="relative mt-2.5 text-pretty text-[15.5px] leading-[1.7] text-ink/80 sm:text-[16.5px]">{u.text}</p>
+                    {u.text && <p className="relative mt-2.5 text-pretty text-[15.5px] leading-[1.7] text-ink/80 sm:text-[16.5px]">{u.text}</p>}
                     <div className="relative mt-4 flex items-center">
                       <AuthorLink name={u.author} tone="page" />
                     </div>
@@ -424,7 +433,7 @@ export function LiveBlogPage() {
         <p className="font-serif text-xl font-semibold tracking-tight text-ink">Share this live blog</p>
         <p className="mt-1 text-sm text-muted">Send it to someone who wants to follow along.</p>
         <div className="mt-4">
-          <ShareButtons />
+          <ShareButtons headline={live.headline} path={sharePath} />
         </div>
       </div>
 

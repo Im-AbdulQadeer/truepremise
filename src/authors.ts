@@ -1,3 +1,4 @@
+import { onApiChange } from "./apiArticles";
 import { bioFor } from "./articles";
 import { STORIES, type Category, type Story } from "./data";
 import { authorHref, authorSlug } from "./router";
@@ -41,9 +42,12 @@ export function getAuthor(name: string): Author {
   };
 }
 
-/** All authors, the one with the newest story first. */
-export const AUTHORS: Author[] = [...new Set(STORIES.map((s) => s.author))]
-  .map(getAuthor)
-  .sort((a, b) => a.stories[0].mins - b.stories[0].mins);
+const buildAuthors = (): Author[] =>
+  [...new Set(STORIES.map((s) => s.author))].map(getAuthor).sort((a, b) => a.stories[0].mins - b.stories[0].mins);
+
+/** All authors, the one with the newest story first. The list is refreshed in place when API articles arrive. */
+export const AUTHORS: Author[] = buildAuthors();
+
+onApiChange(() => AUTHORS.splice(0, AUTHORS.length, ...buildAuthors()));
 
 export const articleCountLabel = (n: number) => `${n} ${n === 1 ? "article" : "articles"}`;

@@ -1,10 +1,15 @@
+import { apiBreaking } from "../apiArticles";
 import { BREAKING } from "../data";
 import { LIVE_HREF } from "../router";
 import { IconArrow } from "./ui";
 
-/** Every breaking headline below opens the live blog page. */
+/**
+ * The sample breaking headlines open the live blog page. Articles published through the API with
+ * breaking set to true come first, and each one opens its own article.
+ */
 export function Ticker() {
-  const items = [...BREAKING, ...BREAKING];
+  const once = [...apiBreaking(), ...BREAKING.map((text) => ({ text, href: LIVE_HREF }))];
+  const items = [...once, ...once];
   return (
     <div className="mx-auto max-w-[1400px] px-3 pt-2 sm:px-6 lg:px-8">
       {/* Full pill: both ends are perfect semicircles */}
@@ -36,11 +41,11 @@ export function Ticker() {
             {items.map((t, i) => (
               <a
                 key={i}
-                href={LIVE_HREF}
-                title="Follow the live blog"
+                href={t.href}
+                title={t.href === LIVE_HREF ? "Follow the live blog" : "Read the story"}
                 className="flex min-h-11 shrink-0 items-center whitespace-nowrap text-[13px] font-medium tracking-[0.005em] text-white/90 transition duration-300 hover:text-white hover:[text-shadow:0_0_18px_rgba(255,255,255,0.65)] sm:text-[13.5px]"
               >
-                {t}
+                {t.text}
                 <span className="mx-5 inline-block h-1 w-1 rounded-full bg-white/60 sm:mx-7" aria-hidden />
               </a>
             ))}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useApiState } from "../apiArticles";
 import { STORIES, photo, timeAgo } from "../data";
 import { articleHref, authorHref, categoryHref, navigate, regionHref, searchHref } from "../router";
 import { searchStories, searchSuggestions } from "../search";
@@ -29,9 +30,10 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
   }, []);
 
   /** Live matches: headline, category, region and author name. */
-  const all = useMemo(() => searchStories(q), [q]);
+  const { version } = useApiState();
+  const all = useMemo(() => searchStories(q), [q, version]);
   const results = all.slice(0, POPUP_RESULTS);
-  const suggest = useMemo(() => searchSuggestions(q), [q]);
+  const suggest = useMemo(() => searchSuggestions(q), [q, version]);
   const hasSuggest = suggest.authors.length + suggest.categories.length + suggest.regions.length > 0;
 
   /** Enter (or "See all results") opens the full results page. */
@@ -44,7 +46,7 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
   };
 
   /** The two most recent articles (smallest "minutes ago"). */
-  const latest = useMemo(() => [...STORIES].sort((a, b) => a.mins - b.mins).slice(0, 2), []);
+  const latest = useMemo(() => [...STORIES].sort((a, b) => a.mins - b.mins).slice(0, 2), [version]);
 
   return (
     <div

@@ -6,14 +6,17 @@ import { ARTICLES_B } from "./articlesB";
 export type Block = string | { h: string } | { q: string; by: string };
 
 export interface Article {
-  /** Three short key points shown in the box above the text. */
-  points: [string, string, string];
+  /** Short key points shown in the box above the text (three for the sample articles). */
+  points: string[];
   body: Block[];
   /** Photo caption. The credit line is added by the page. */
   caption: string;
+  /** Photo credit. The sample articles leave it out and use PHOTO_CREDIT. */
+  credit?: string;
   tags: string[];
 }
 
+/** Sample articles. Articles from the publishing API are added here at run time (see apiArticles.ts). */
 export const ARTICLES: Record<number, Article> = { ...ARTICLES_A, ...ARTICLES_B };
 
 export const PHOTO_CREDIT = "Pexels";

@@ -1,3 +1,4 @@
+import { onApiChange } from "./apiArticles";
 import { AUTHORS, type Author } from "./authors";
 import { CATEGORIES, REGIONS, STORIES, type Category, type Region, type Story } from "./data";
 
@@ -22,20 +23,30 @@ interface Indexed {
   dek: string;
 }
 
-const INDEX: Indexed[] = STORIES.map((story) => ({
-  story,
-  title: fold(story.title),
-  author: fold(story.author),
-  place: fold(`${story.cat} ${story.region}`),
-  dek: fold(story.dek),
-}));
+let INDEX: Indexed[] | null = null;
+
+/** When STORIES changes (API articles arrive), the next search reads the new list. */
+onApiChange(() => {
+  INDEX = null;
+});
+
+function currentIndex(): Indexed[] {
+  INDEX ??= STORIES.map((story) => ({
+    story,
+    title: fold(story.title),
+    author: fold(story.author),
+    place: fold(`${story.cat} ${story.region}`),
+    dek: fold(story.dek),
+  }));
+  return INDEX;
+}
 
 /** Stories that match, best match first, newest first on a tie. */
 export function searchStories(q: string): Story[] {
   const terms = searchTerms(q);
   if (terms.length === 0) return [];
   const hits: { story: Story; score: number }[] = [];
-  for (const row of INDEX) {
+  for (const row of currentIndex()) {
     let score = 0;
     let all = true;
     for (const t of terms) {

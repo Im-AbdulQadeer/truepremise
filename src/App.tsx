@@ -1,4 +1,6 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { liveDataFor, useApiState } from "./apiArticles";
+import { STORIES } from "./data";
 import { filterHref, getHomeScroll, goHome, goTo, navigate, useRoute } from "./router";
 import { Footer } from "./components/Footer";
 import { Header, type Filter } from "./components/Header";
@@ -39,6 +41,13 @@ export default function App() {
   /** Filter used only by the "Latest news" chips on the homepage. */
   const [homeFilter, setHomeFilter] = useState<Filter>(null);
   const route = useRoute();
+  /** Changes when articles from the publishing API arrive or are edited. `settled` is true once the API has answered. */
+  const { version, settled } = useApiState();
+  const story = route.name === "article" ? STORIES.find((s) => s.id === route.id) : undefined;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const liveData = useMemo(() => (story?.live ? liveDataFor(story) : null), [story, version]);
+  /** An address that no sample page knows may still be an article from the API, so wait for the API before showing "not found". */
+  const waitingForApi = route.name === "notfound" && !settled;
   /** Where to scroll once the homepage is on screen again (set when a link needs the home page). */
   const pending = useRef<{ id: string } | "top" | null>(null);
   const routeRef = useRef(route);
@@ -142,10 +151,11 @@ export default function App() {
    * The HTML file of each page already carries them, so the first load only needs to confirm that.
    */
   useEffect(() => {
+    if (waitingForApi) return;
     if (document.head.dataset.seoPath === window.location.pathname) return;
     const current = routeRef.current;
     void import("./seo").then((m) => m.applyHead(m.seoFor(current)));
-  }, [pageKey]);
+  }, [pageKey, waitingForApi]);
 
   /** Highlights the current topic in the header menu while a category page is open. */
   const headerFilter: Filter =
@@ -161,10 +171,16 @@ export default function App() {
         filter={headerFilter}
         liveActive={route.name === "live"}
       />
-      <main>
+      <main key={version}>
         <Suspense fallback={<PageFallback />}>
         {route.name === "article" ? (
-          <ArticlePage key={route.id} id={route.id} onFilter={openFilter} />
+          story && liveData ? (
+            <LiveBlogPage key={`live-${story.id}`} story={story} data={liveData} />
+          ) : story ? (
+            <ArticlePage key={route.id} id={route.id} onFilter={openFilter} />
+          ) : (
+            <NotFound />
+          )
         ) : route.name === "category" ? (
           <ListingPage key={pageKey} target={{ kind: "cat", value: route.value }} />
         ) : route.name === "region" ? (
@@ -178,7 +194,7 @@ export default function App() {
         ) : route.name === "page" ? (
           <TrustPage key={route.value} slug={route.value} />
         ) : route.name === "notfound" ? (
-          <NotFound />
+          waitingForApi ? <PageFallback /> : <NotFound />
         ) : (
           <>
             <Ticker />
