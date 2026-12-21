@@ -69,7 +69,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           {/* Left: logo, short about text, email pill */}
           <div className="relative z-10 flex flex-col items-start gap-5 lg:col-span-4 lg:gap-6">
             <a href="#top" aria-label="True Premise International News, back to top" className="block">
-              <BrandLogo sizes="(min-width: 1024px) 320px, (min-width: 640px) 280px, 200px" className="h-12 sm:h-14 lg:h-16" />
+              <BrandLogo className="h-12 sm:h-14 lg:h-16" />
             </a>
 
             <p className="max-w-md text-[14.5px] leading-[1.75] text-muted sm:text-[15px]">
@@ -131,10 +131,10 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           </div>
         </div>
 
-        {/* Big red outline wordmark: pulled up so about half of it sits behind the glass boxes (background layer) */}
+        {/* Big red outline wordmark: sits below the boxes, never overlapping or cut */}
         <div
           aria-hidden
-          className="pointer-events-none relative z-0 -mb-[0.04em] -mt-[0.46em] select-none text-center font-serif text-[17vw] font-semibold uppercase leading-[0.82] tracking-tighter text-transparent sm:text-[13vw] min-[1500px]:text-[195px]"
+          className="pointer-events-none relative z-0 mt-10 select-none overflow-visible whitespace-nowrap py-2 text-center font-serif text-[13vw] font-semibold uppercase leading-[1.1] tracking-tighter text-transparent sm:mt-12 sm:text-[11vw] min-[1500px]:text-[160px]"
           style={{ WebkitTextStroke: "1.5px rgba(225,6,19,0.7)" }}
         >
           True Premise

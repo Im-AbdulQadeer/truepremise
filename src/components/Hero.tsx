@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { byId, photo, timeAgo } from "../data";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
-import { AuthorLink, Img, Chip, IconArrow, IconClock, NewsCard, Reveal } from "./ui";
+import { AuthorLink, Img, Chip, IconArrow, IconClock, Reveal, StoryRow } from "./ui";
 
 const HERO_IDS = [1, 4, 7];
 const TOP_IDS = [2, 3, 5, 6];
@@ -66,8 +66,8 @@ export function Hero() {
                       <Chip to={categoryHref(s.cat)}>{s.cat}</Chip>
                       <Chip to={regionHref(s.region)}>{s.region}</Chip>
                     </div>
-                    <a href={articleHref(s.id)} className="story-link relative -m-3 block max-w-3xl rounded-2xl p-3">
-                      <h1 className="headline font-serif text-[30px] font-semibold leading-[1.06] tracking-[-0.02em] text-balance sm:text-5xl lg:text-[58px]">
+                    <a href={articleHref(s.id)} className="group block max-w-3xl">
+                      <h1 className="font-serif text-[30px] font-semibold leading-[1.06] tracking-[-0.02em] text-white text-balance sm:text-5xl lg:text-[58px]">
                         {s.title}
                       </h1>
                     </a>
@@ -128,16 +128,16 @@ export function Hero() {
         {/* top stories */}
         <Reveal delay={120} className="lg:col-span-4">
           <div className="flex h-full flex-col rounded-[28px] border border-line glass p-4 sm:rounded-[36px] sm:p-6">
-            <div className="mb-3 flex items-center justify-between px-1">
+            <div className="mb-2 flex items-center justify-between px-1">
               <h2 className="font-serif text-2xl font-semibold tracking-tight">Top stories</h2>
               <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
                 <span className="live-dot-red h-2 w-2 rounded-full bg-red" /> Live
               </span>
             </div>
-            <ol className="flex flex-1 flex-col gap-3">
-              {TOP_IDS.map((id, n) => (
-                <li key={id} className="flex-1">
-                  <NewsCard s={byId(id)} variant="row" rank={n + 1} className="h-full" />
+            <ol className="flex flex-1 flex-col divide-y divide-line">
+              {TOP_IDS.map((id) => (
+                <li key={id} className="flex flex-1 items-center">
+                  <StoryRow s={byId(id)} className="w-full py-3.5" />
                 </li>
               ))}
             </ol>

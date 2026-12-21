@@ -61,7 +61,7 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label="Search"
         onClick={(e) => e.stopPropagation()}
-        className="search-panel relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[680px] flex-col overflow-hidden rounded-[28px] border border-line-strong bg-bg shadow-[0_40px_120px_-30px_rgba(0,0,0,0.75)]"
+        className="search-panel relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[680px] flex-col overflow-hidden rounded-[28px] border border-line bg-bg shadow-[0_40px_120px_-30px_rgba(0,0,0,0.75)]"
       >
         <span
           aria-hidden
@@ -70,7 +70,7 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
 
         {/* search box */}
         <form onSubmit={submit} role="search" className="relative shrink-0 p-3 sm:p-4">
-          <div className="group flex items-center gap-3 rounded-full border border-line-strong bg-surface px-4 py-2.5 transition-colors duration-300 focus-within:border-red sm:px-5 sm:py-3.5">
+          <div className="group flex items-center gap-3 rounded-full border border-line-strong bg-transparent px-4 py-2.5 transition-colors duration-300 focus-within:border-red sm:px-5 sm:py-3.5">
             <IconSearch className="h-5 w-5 shrink-0 text-red" />
             <input
               ref={inputRef}

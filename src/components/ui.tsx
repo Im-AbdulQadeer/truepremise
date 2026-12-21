@@ -399,7 +399,6 @@ export function NewsCard({
   s,
   variant = "tile",
   className,
-  rank,
   dek = false,
   cta = false,
   eager = false,
@@ -409,7 +408,6 @@ export function NewsCard({
   s: Story;
   variant?: "row" | "tile" | "feature";
   className?: string;
-  rank?: number;
   dek?: boolean;
   cta?: boolean;
   eager?: boolean;
@@ -452,12 +450,7 @@ export function NewsCard({
           row ? "gap-2 p-4 sm:p-5" : feature ? "gap-3 p-5 sm:p-7" : "gap-2.5 p-4 sm:p-5",
         )}
       >
-        {rank !== undefined && (
-          <span className="absolute right-4 top-3 font-serif text-[34px] font-semibold leading-none text-white/35 tabular-nums sm:right-5">
-            {String(rank).padStart(2, "0")}
-          </span>
-        )}
-        <div className={cn("flex min-w-0 items-center whitespace-nowrap", compact ? "gap-2" : "gap-2.5", rank !== undefined && "pr-12")}>
+        <div className={cn("flex min-w-0 items-center whitespace-nowrap", compact ? "gap-2" : "gap-2.5")}>
           <Chip solid to={categoryHref(s.cat)} className="shrink-0">
             {s.cat}
           </Chip>
@@ -487,6 +480,77 @@ export function NewsCard({
             <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </span>
         )}
+      </div>
+    </a>
+  );
+}
+
+/* ---------- Clean list row and small card (no numbers on photos) ---------- */
+
+/**
+ * List row: category and time above the headline, small photo on the right.
+ * The headline is never clamped, so it always reads in full.
+ * tone "dark" is for rows that sit on a dark panel.
+ */
+export function StoryRow({ s, tone = "page", className }: { s: Story; tone?: "page" | "dark"; className?: string }) {
+  const dark = tone === "dark";
+  return (
+    <a href={articleHref(s.id)} className={cn("story-link group flex items-center gap-4 py-4", className)}>
+      <div className="min-w-0 flex-1">
+        <div className="mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em]">
+          <GoLink to={categoryHref(s.cat)} className="font-semibold text-red">
+            {s.cat}
+          </GoLink>
+          <span className={dark ? "text-white/55" : "text-muted"}>{timeAgo(s.mins)}</span>
+        </div>
+        <h3
+          className={cn(
+            "headline font-serif text-[17px] font-semibold leading-snug tracking-tight sm:text-[18px]",
+            dark ? "text-white" : "text-ink",
+          )}
+        >
+          {s.title}
+        </h3>
+      </div>
+      <Img
+        src={photo(s.img, 260, 200)}
+        alt=""
+        sizes="110px"
+        className="h-[76px] w-[92px] shrink-0 rounded-2xl sm:h-[84px] sm:w-[112px]"
+        imgClassName="transition-transform duration-700 md:group-hover:scale-105"
+      />
+    </a>
+  );
+}
+
+/**
+ * Small story card for the Latest Top 5 strip. Photo on the left on phones and tablets,
+ * photo on top on wide screens. Category and time above the full headline.
+ */
+export function StoryCard({ s, className }: { s: Story; className?: string }) {
+  return (
+    <a
+      href={articleHref(s.id)}
+      className={cn(
+        "story-link group flex h-full gap-4 rounded-[22px] border border-line bg-bg/40 p-3 transition-colors duration-300 hover:bg-bg/70 xl:flex-col xl:gap-3.5",
+        className,
+      )}
+    >
+      <Img
+        src={photo(s.img, 480, 300)}
+        alt=""
+        sizes="(min-width: 1280px) 240px, 130px"
+        className="h-[96px] w-[116px] shrink-0 rounded-2xl sm:h-[108px] sm:w-[136px] xl:aspect-[16/10] xl:h-auto xl:w-full"
+        imgClassName="transition-transform duration-700 md:group-hover:scale-105"
+      />
+      <div className="min-w-0 flex-1 xl:px-1 xl:pb-1.5">
+        <div className="mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em]">
+          <GoLink to={categoryHref(s.cat)} className="font-semibold text-red">
+            {s.cat}
+          </GoLink>
+          <span className="text-muted">{timeAgo(s.mins)}</span>
+        </div>
+        <h3 className="headline font-serif text-[16px] font-semibold leading-snug tracking-tight text-ink sm:text-[17px]">{s.title}</h3>
       </div>
     </a>
   );

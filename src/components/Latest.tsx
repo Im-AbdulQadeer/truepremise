@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, REGIONS, STORIES } from "../data";
-import { filterHref } from "../router";
+import { CATEGORIES, REGIONS, STORIES, photo, timeAgo } from "../data";
+import { articleHref, categoryHref, filterHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
-import { IconArrow, IconClose, NewsCard, Reveal, SectionHeader } from "./ui";
+import { AuthorLink, GoLink, IconArrow, IconClock, IconClose, Img, Reveal, SectionHeader } from "./ui";
 
 function Pill({
   active,
@@ -123,20 +123,57 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
             )}
           </div>
 
-          {/* timeline */}
+          {/* timeline: time on the left, text in the middle, small photo on the right */}
           <ol className="relative">
-            <span className="absolute bottom-3 left-[5px] top-3 w-px bg-gradient-to-b from-red via-line to-transparent" aria-hidden />
             {list.slice(0, limit).map((s, idx) => (
-              <li key={s.id} className="relative pb-4 pl-8 sm:pl-10">
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute left-0 top-7 h-[11px] w-[11px] rounded-full border-2 border-bg",
-                    idx === 0 ? "live-dot-red bg-red" : "bg-silver",
-                  )}
-                />
+              <li key={s.id}>
                 <Reveal delay={Math.min(idx, 4) * 60}>
-                  <NewsCard s={s} variant="tile" dek cta className="min-h-[250px] sm:min-h-[270px]" />
+                  <a href={articleHref(s.id)} className="story-link group flex gap-3 sm:gap-5">
+                    <div className="hidden w-[84px] shrink-0 pt-[21px] text-right sm:block">
+                      <span className="font-mono text-[11px] font-medium uppercase leading-tight tracking-wider text-muted">
+                        {timeAgo(s.mins)}
+                      </span>
+                    </div>
+                    <div className="relative w-[11px] shrink-0" aria-hidden>
+                      <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-line" />
+                      <span
+                        className={cn(
+                          "absolute left-0 top-[23px] h-[11px] w-[11px] rounded-full border-2 border-bg",
+                          idx === 0 ? "live-dot-red bg-red" : "bg-silver",
+                        )}
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-1 items-start gap-4 py-5">
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em]">
+                          <GoLink to={categoryHref(s.cat)} className="font-semibold text-red">
+                            {s.cat}
+                          </GoLink>
+                          <GoLink to={regionHref(s.region)} className="text-muted hover:text-ink">
+                            {s.region}
+                          </GoLink>
+                          <span className="text-muted sm:hidden">{timeAgo(s.mins)}</span>
+                        </div>
+                        <h3 className="headline font-serif text-[19px] font-semibold leading-snug tracking-tight text-ink sm:text-[22px]">
+                          {s.title}
+                        </h3>
+                        <p className="mt-2 line-clamp-2 text-[14.5px] leading-relaxed text-muted sm:text-[15px]">{s.dek}</p>
+                        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
+                          <span className="inline-flex items-center gap-1.5">
+                            <IconClock className="h-3.5 w-3.5" /> {s.read} min read
+                          </span>
+                          <AuthorLink name={s.author} tone="page" className="text-xs" />
+                        </div>
+                      </div>
+                      <Img
+                        src={photo(s.img, 360, 280)}
+                        alt=""
+                        sizes="160px"
+                        className="h-[84px] w-[84px] shrink-0 rounded-2xl sm:h-[112px] sm:w-[160px]"
+                        imgClassName="transition-transform duration-700 md:group-hover:scale-105"
+                      />
+                    </div>
+                  </a>
                 </Reveal>
               </li>
             ))}
@@ -166,23 +203,39 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
 }
 
 function MostRead() {
-  const top = [...STORIES].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 6);
+  const top = [...STORIES].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 5);
   return (
     <Reveal>
       <div id="most-read" className="relative overflow-hidden rounded-[28px] border border-line glass p-5 sm:p-7">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-red/20 blur-3xl" />
         <div className="relative mb-2 flex items-center justify-between">
           <h2 className="font-serif text-2xl font-semibold tracking-tight">Most read</h2>
           <span className="rounded-full border border-line px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">24h</span>
         </div>
-        <ol className="relative mt-4 space-y-3">
+        <ol className="relative mt-3 divide-y divide-line">
           {top.map((s, n) => (
             <li key={s.id}>
-              <NewsCard s={s} variant="row" rank={n + 1} />
+              <a href={articleHref(s.id)} className="story-link group flex items-start gap-4 py-4">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line-strong font-mono text-[12px] font-semibold tabular-nums text-ink">
+                  {n + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="headline font-serif text-[17px] font-semibold leading-snug tracking-tight text-ink">{s.title}</h3>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em]">
+                    <GoLink to={categoryHref(s.cat)} className="font-semibold text-red">
+                      {s.cat}
+                    </GoLink>
+                    {s.views ? <span className="text-muted">{formatReads(s.views)} reads</span> : null}
+                  </div>
+                </div>
+              </a>
             </li>
           ))}
         </ol>
       </div>
     </Reveal>
   );
+}
+
+function formatReads(n: number) {
+  return n >= 1000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : String(n);
 }

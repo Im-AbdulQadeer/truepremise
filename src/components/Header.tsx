@@ -116,29 +116,21 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
       {/* header */}
       <header className="sticky top-0 z-50 px-2.5 pb-2 pt-3 sm:px-6 lg:px-8">
         <div ref={navRef} className="relative mx-auto max-w-[1400px]">
-          {/* gradient hairline frame */}
+          {/* header bar: one soft glass pill, one thin border, no extra lines */}
           <div
             className={cn(
-              "rounded-[26px] bg-gradient-to-b from-ink/20 via-ink/[0.07] to-ink/[0.12] p-px transition-shadow duration-500",
-              scrolled
-                ? "shadow-[0_22px_60px_-20px_rgba(0,0,0,0.65),0_0_0_1px_rgba(225,6,19,0.06)]"
-                : "shadow-[0_12px_44px_-22px_rgba(0,0,0,0.55)]",
+              "rounded-[26px] transition-shadow duration-500",
+              scrolled ? "shadow-[0_22px_60px_-24px_rgba(0,0,0,0.6)]" : "shadow-[0_12px_44px_-26px_rgba(0,0,0,0.5)]",
             )}
           >
-            <div className="relative flex items-center gap-1.5 overflow-hidden rounded-[25px] bg-glass px-2.5 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-2xl backdrop-saturate-150 sm:gap-3 sm:px-4 xl:gap-4 xl:px-5">
-              {/* ambient brand glow */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute -left-24 -top-24 h-48 w-72 rounded-full bg-red/10 blur-3xl"
-              />
-
+            <div className="relative flex items-center gap-2 overflow-hidden rounded-[26px] border border-line bg-glass px-3 py-2 backdrop-blur-2xl backdrop-saturate-150 sm:gap-3 sm:px-4 xl:gap-4 xl:px-5">
               {/* logo: full size, never squeezed, with a comfortable tap area */}
               <a
                 href="/"
                 aria-label="True Premise home"
-                className="relative flex min-h-11 shrink-0 items-center rounded-xl transition-transform duration-300 hover:scale-[1.02] active:scale-[0.99]"
+                className="relative flex min-h-11 shrink-0 items-center rounded-xl"
               >
-                <BrandLogo priority className="h-8 max-[359px]:h-7 sm:h-10 md:h-11 xl:h-[52px]" />
+                <BrandLogo priority className="h-[34px] max-[359px]:h-7 sm:h-10 md:h-11 xl:h-[52px]" />
               </a>
 
               {/* primary navigation (desktop) */}
@@ -181,18 +173,18 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
                 </MenuButton>
               </nav>
 
-              {/* search: flexible, one line */}
+              {/* search: flexible, one line. Icon on the left, label, shortcut on the right. */}
               <div className="@container relative flex min-w-0 flex-1 justify-end">
                 <button
                   onClick={() => setSearch(true)}
                   onPointerEnter={() => void loadSearch()}
                   onTouchStart={() => void loadSearch()}
                   aria-label="Search"
-                  className="group flex h-11 w-11 shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-line bg-surface/60 text-sm text-muted transition hover:border-red/50 hover:text-ink active:border-red/50 sm:h-10 sm:w-10 @[170px]:w-full @[170px]:max-w-[300px] @[170px]:justify-start @[170px]:px-3.5"
+                  className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-transparent text-sm text-muted transition-colors duration-300 hover:border-red hover:text-ink active:border-red sm:h-10 sm:w-10 @[170px]:w-full @[170px]:max-w-[300px] @[170px]:justify-start @[170px]:gap-2.5 @[170px]:px-3.5"
                 >
-                  <IconSearch className="h-[19px] w-[19px] shrink-0 transition-colors group-hover:text-red sm:h-[18px] sm:w-[18px]" />
-                  <span className="hidden min-w-0 flex-1 truncate text-left @[170px]:inline">Search stories</span>
-                  <kbd className="hidden shrink-0 rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] leading-none @[230px]:inline">
+                  <IconSearch className="h-[18px] w-[18px] shrink-0" />
+                  <span className="hidden min-w-0 flex-1 truncate text-left leading-none @[170px]:block">Search stories</span>
+                  <kbd className="hidden shrink-0 rounded-md border border-line px-1.5 py-1 font-mono text-[10px] leading-none text-muted @[230px]:block">
                     ⌘K
                   </kbd>
                 </button>
@@ -206,7 +198,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
                   role="switch"
                   aria-checked={dark}
                   aria-label="Toggle dark and light mode"
-                  className="relative grid h-11 w-11 place-items-center rounded-full border border-line bg-surface/60 text-ink transition hover:border-red/50 active:border-red/50 sm:hidden"
+                  className="relative grid h-11 w-11 place-items-center rounded-full border border-line bg-transparent text-ink transition-colors hover:border-red active:border-red sm:hidden"
                 >
                   {dark ? <IconSun className="h-[19px] w-[19px]" /> : <IconMoon className="h-[19px] w-[19px]" />}
                 </button>
@@ -216,7 +208,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
                   role="switch"
                   aria-checked={dark}
                   aria-label="Toggle dark and light mode"
-                  className="relative hidden h-10 w-[74px] items-center rounded-full border border-line bg-surface/60 p-1 transition hover:border-red/50 sm:flex"
+                  className="relative hidden h-10 w-[74px] items-center rounded-full border border-line bg-transparent p-1 transition-colors hover:border-red sm:flex"
                 >
                   <span
                     className={cn(
@@ -242,7 +234,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
 
                 <button
                   onClick={() => setDrawer(true)}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-surface/60 text-ink transition hover:border-red/50 active:border-red/50 sm:h-10 sm:w-10 xl:hidden"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-transparent text-ink transition-colors hover:border-red active:border-red sm:h-10 sm:w-10 xl:hidden"
                   aria-label="Open menu"
                   aria-expanded={drawer}
                   aria-controls="mobile-menu"
