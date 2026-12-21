@@ -4,6 +4,7 @@ import { articleHref, categoryHref, filterHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
 import { AuthorLink, GoLink, IconArrow, IconClock, IconClose, Img, Reveal, SectionHeader } from "./ui";
+import { EmptyOrLoading } from "./EmptyState";
 import { Words } from "./Words";
 
 function Pill({
@@ -72,7 +73,7 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
       if (!filter) return true;
       return filter.kind === "cat" ? s.cat === filter.value : s.region === filter.value;
     });
-    // Published (API) articles first, newest first, then the sample articles, newest first.
+    // Real published articles only, newest first.
     return [...l].sort(newestFirst);
   }, [filter]);
 
@@ -126,6 +127,15 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
           </div>
 
           {/* timeline: time on the left, text in the middle, small photo on the right */}
+          {list.length === 0 && (
+            <EmptyOrLoading
+              minHeight="min-h-[300px]"
+              title={filter ? `No ${filter.value} articles yet` : "No articles published yet"}
+              text={filter ? "Nothing has been published here yet. Check back soon, or look at another topic or region." : "The first reports will appear here as soon as they are published."}
+              action={filter ? { label: "Open page", href: filterHref(filter) } : undefined}
+              compact
+            />
+          )}
           <ol className="relative">
             {list.slice(0, limit).map((s, idx) => (
               <li key={s.id}>
@@ -205,7 +215,8 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
 }
 
 function MostRead() {
-  const top = [...STORIES].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 5);
+  // Real articles only. Ranked by reads when a count exists, otherwise newest first.
+  const top = [...STORIES].sort((a, b) => (b.views ?? 0) - (a.views ?? 0) || newestFirst(a, b)).slice(0, 5);
   return (
     <Reveal>
       <div id="most-read" className="relative overflow-hidden rounded-[28px] border border-line glass p-5 sm:p-7">
@@ -213,6 +224,9 @@ function MostRead() {
           <h2 className="font-serif text-2xl font-semibold tracking-tight">Most read</h2>
           <span className="rounded-full border border-line px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">24h</span>
         </div>
+        {top.length === 0 && (
+          <p className="relative mt-3 py-8 text-center text-[14.5px] leading-relaxed text-muted">The most read stories will appear here once articles are published.</p>
+        )}
         <ol className="relative mt-3 divide-y divide-line">
           {top.map((s, n) => (
             <li key={s.id}>

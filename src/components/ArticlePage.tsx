@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode, type SVGProps } from "react";
 import { API_ARTICLES } from "../apiArticles";
-import { ARTICLES, PUBLISHER, relatedTo, type Article, type Block } from "../articles";
+import { PUBLISHER, relatedTo, type Article, type Block } from "../articles";
 import { CATEGORIES, REGIONS, byId, photo, type Story } from "../data";
 import { articlePath, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
@@ -239,7 +239,7 @@ function RelatedRail({ items }: { items: Story[] }) {
 /* ---------- Page ---------- */
 export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void }) {
   const story = byId(id);
-  const article = ARTICLES[id] ?? API_ARTICLES[id] ?? fallbackArticle(story);
+  const article = API_ARTICLES[id] ?? fallbackArticle(story);
   const t = useMemo(() => stamps(story), [story]);
   const related = useMemo(() => relatedTo(story, 6), [story]);
 
@@ -356,7 +356,7 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
       </div>
 
       {/* related: a row that scrolls sideways, with arrows at the top right */}
-      <RelatedRail key={story.id} items={related} />
+      {related.length > 0 && <RelatedRail key={story.id} items={related} />}
     </article>
   );
 }

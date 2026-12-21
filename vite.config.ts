@@ -13,9 +13,12 @@ const BUILD_TIME = Date.now();
 
 /**
  * SEO build step. After the normal build it writes, into dist:
- *   - one HTML file per page (home, articles, categories, regions, trust pages, search, 404)
+ *   - one HTML file per page (home, live, categories, regions, trust pages, search, 404).
+ *     Articles are never written here: they come only from the publishing API at run time
  *     with its own title, description, canonical, Open Graph, Twitter and schema tags
- *   - sitemap.xml, news-sitemap.xml and robots.txt
+ *   - robots.txt
+ *     (sitemap.xml and news-sitemap.xml are not written here: functions/sitemap.xml.ts and
+ *     functions/news-sitemap.xml.ts build them on every request from the publishing API)
  *
  * Files are written as /politics/article-name.html, so the host serves them at the clean URL
  * /politics/article-name (Cloudflare Pages and most static hosts remove the .html).
@@ -66,8 +69,7 @@ function seoPages(): Plugin {
           write(file, render(page.path, page.route));
         }
         write("404.html", render("/404", { name: "notfound" }));
-        write("sitemap.xml", seo.sitemapXml());
-        write("news-sitemap.xml", seo.newsSitemapXml());
+        // sitemap.xml and news-sitemap.xml are written live by Cloudflare Pages Functions from the published articles.
         write("robots.txt", seo.robotsTxt());
       } finally {
         await server.close();

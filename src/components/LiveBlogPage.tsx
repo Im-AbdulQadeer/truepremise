@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type SVGProps } from "react";
 import { relatedTo, bioFor } from "../articles";
 import { photo, timeAgo } from "../data";
-import { LIVE, liveStory, type LiveData } from "../liveblog";
+import type { LiveData } from "../liveblog";
 import type { Story } from "../data";
-import { LIVE_HREF, articleHref, articlePath, authorHref, categoryHref, regionHref } from "../router";
+import { articlePath, authorHref, categoryHref, regionHref } from "../router";
 import { SITE_URL } from "../seo";
 import { cn } from "../utils/cn";
 import { AuthorLink, Avatar, Chip, IconArrow, IconCheck, IconChevron, IconClock, Img, NewsCard, Reveal, SectionHeader } from "./ui";
@@ -235,14 +235,11 @@ function KeyPoints({ points }: { points: string[] }) {
 }
 
 /* ---------- Page ---------- */
-/**
- * Without props this is the /live page. A live article from the publishing API passes its own
- * story and data, and the page opens at the address of that article.
- */
-export function LiveBlogPage({ data = LIVE, story: ownStory }: { data?: LiveData; story?: Story } = {}) {
-  const story = ownStory ?? liveStory();
+/** A live article from the publishing API. It opens at its own address, and the /live page shows the newest one. */
+export function LiveBlogPage({ data, story }: { data: LiveData; story: Story }) {
+  const ownStory = story;
   const live = data;
-  const sharePath = ownStory ? articlePath(ownStory) : LIVE_HREF;
+  const sharePath = articlePath(ownStory);
   const latest = useMemo(() => live.updates.reduce((a, b) => (b.mins < a.mins ? b : a)), [live]);
   const bio = bioFor(latest.author);
   const base = useMemo(() => Date.now(), []);
@@ -292,12 +289,6 @@ export function LiveBlogPage({ data = LIVE, story: ownStory }: { data?: LiveData
               Jump to updates
               <IconArrow className="h-4 w-4 rotate-90 transition-transform duration-300 group-hover:translate-y-0.5" />
             </a>
-            {!ownStory && (
-              <a href={articleHref(story.id)} className="btn-pill btn-pill-light group h-11 px-5">
-                Read the full report
-                <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </a>
-            )}
           </div>
         </div>
       </header>
@@ -439,6 +430,7 @@ export function LiveBlogPage({ data = LIVE, story: ownStory }: { data?: LiveData
       </div>
 
       {/* related */}
+      {related.length > 0 && (
       <section aria-label="Related articles" className="mt-20 sm:mt-28">
         <Reveal>
           <SectionHeader eyebrow="Keep reading" title="Related articles" />
@@ -451,6 +443,7 @@ export function LiveBlogPage({ data = LIVE, story: ownStory }: { data?: LiveData
           ))}
         </div>
       </section>
+      )}
     </article>
   );
 }

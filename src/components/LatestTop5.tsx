@@ -1,9 +1,10 @@
-import { STORIES } from "../data";
+import { STORIES, newestFirst } from "../data";
 import { Reveal, StoryCard } from "./ui";
 
 /** The five newest stories: a title row, then five clean cards with room to breathe. */
 export function LatestTop5() {
-  const top = [...STORIES].sort((a, b) => a.mins - b.mins).slice(0, 5);
+  const top = [...STORIES].sort(newestFirst).slice(0, 5);
+  if (top.length === 0) return null;
 
   return (
     <section id="latest-top-5" className="mx-auto max-w-[1400px] px-3 pt-4 sm:px-6 lg:px-8" aria-labelledby="top5-title">

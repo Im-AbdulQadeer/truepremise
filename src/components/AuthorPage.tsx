@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { articleCountLabel, getAuthor } from "../authors";
-import { STORIES, timeAgo } from "../data";
+import { STORIES, newestFirst, timeAgo } from "../data";
 import { categoryHref } from "../router";
 import { Crumbs } from "./ListingPage";
 import { Masthead, Stat, StoryList } from "./StoryList";
@@ -16,7 +16,7 @@ export function AuthorPage({ name }: { name: string }) {
     if (stories.length >= 3) return [];
     const cats = new Set(stories.map((s) => s.cat));
     return STORIES.filter((s) => s.author !== name)
-      .sort((a, b) => Number(cats.has(b.cat)) - Number(cats.has(a.cat)) || (b.views ?? 0) - (a.views ?? 0))
+      .sort((a, b) => Number(cats.has(b.cat)) - Number(cats.has(a.cat)) || (b.views ?? 0) - (a.views ?? 0) || newestFirst(a, b))
       .slice(0, 3);
   }, [stories, name]);
 

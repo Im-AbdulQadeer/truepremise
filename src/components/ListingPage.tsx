@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
-import { CATEGORIES, REGIONS, STORIES, photo, timeAgo, type Category, type Region, type Story } from "../data";
+import { CATEGORIES, REGIONS, STORIES, newestFirst, photo, timeAgo, type Category, type Region, type Story } from "../data";
 import { CATEGORY_BLURB, REGION_BLURB } from "../pages";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import { AuthorLink, Chip, IconArrow, IconChevron, IconClock, Img, Kicker, NewsCard, Reveal, SectionHeader } from "./ui";
+import { EmptyOrLoading } from "./EmptyState";
 import { Words } from "./Words";
 
 /** One page design, used for all 14 categories and all 6 regions. */
@@ -184,7 +185,7 @@ function Masthead({ target, stories }: { target: ListingTarget; stories: Story[]
 
         <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
           <Stat label="Stories" value={String(stories.length)} />
-          <Stat label="Latest" value={timeAgo(stories[0].mins).replace(" ago", "")} />
+          <Stat label="Latest" value={stories[0] ? timeAgo(stories[0].mins).replace(" ago", "") : "None yet"} />
           <Stat label={isCat ? "Regions" : "Topics"} value={String(spread.length)} />
         </div>
       </div>
@@ -291,24 +292,22 @@ export function ListingPage({ target }: { target: ListingTarget }) {
 
   const stories = useMemo(
     () =>
-      STORIES.filter((s) => (kind === "cat" ? s.cat === value : s.region === value)).sort((a, b) => a.mins - b.mins),
+      STORIES.filter((s) => (kind === "cat" ? s.cat === value : s.region === value)).sort(newestFirst),
     [kind, value],
   );
   const [lead, ...rest] = stories;
 
   // A very small topic gets a short "keep reading" row so the page still feels complete.
   const more = useMemo(() => {
-    if (rest.length >= 2) return [];
+    if (rest.length >= 2 || stories.length === 0) return [];
     const used = new Set(stories.map((s) => s.id));
     const regions = new Set(stories.map((s) => s.region));
     return STORIES.filter((s) => !used.has(s.id))
       .sort(
-        (a, b) => Number(regions.has(b.region)) - Number(regions.has(a.region)) || (b.views ?? 0) - (a.views ?? 0),
+        (a, b) => Number(regions.has(b.region)) - Number(regions.has(a.region)) || (b.views ?? 0) - (a.views ?? 0) || newestFirst(a, b),
       )
       .slice(0, 3);
   }, [rest.length, stories]);
-
-  if (!lead) return null;
 
   return (
     <div id="top" className="page-in mx-auto max-w-[1400px] px-3 pb-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
@@ -319,11 +318,24 @@ export function ListingPage({ target }: { target: ListingTarget }) {
         <BrowseBar target={target} />
       </div>
 
-      <section aria-label={`Lead story in ${value}`} className="mt-4 sm:mt-5">
-        <Reveal>
-          <LeadStory s={lead} target={target} />
-        </Reveal>
-      </section>
+      {lead ? (
+        <section aria-label={`Lead story in ${value}`} className="mt-4 sm:mt-5">
+          <Reveal>
+            <LeadStory s={lead} target={target} />
+          </Reveal>
+        </section>
+      ) : (
+        <section aria-label={`${value} articles`} className="mt-4 sm:mt-5">
+          <Reveal>
+            <EmptyOrLoading
+              title={`No ${value} articles yet`}
+              text={`Nothing has been published ${target.kind === "cat" ? "in this topic" : "from this region"} yet. New reports appear here the moment they go live.`}
+              action={{ label: "Back to home", href: "/" }}
+              minHeight="min-h-[360px]"
+            />
+          </Reveal>
+        </section>
+      )}
 
       {rest.length > 0 && (
         <section aria-label={`More from ${value}`} className="mt-16 sm:mt-24">

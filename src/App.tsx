@@ -1,7 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { liveDataFor, useApiState } from "./apiArticles";
+import { latestLiveStory, liveDataFor, useApiState } from "./apiArticles";
 import { STORIES } from "./data";
 import { filterHref, getHomeScroll, goHome, goTo, navigate, useRoute } from "./router";
+import { LiveEmptyPage } from "./components/EmptyState";
 import { Footer } from "./components/Footer";
 import { Header, type Filter } from "./components/Header";
 import { Hero } from "./components/Hero";
@@ -45,7 +46,12 @@ export default function App() {
   const story = route.name === "article" ? STORIES.find((s) => s.id === route.id) : undefined;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const liveData = useMemo(() => (story?.live ? liveDataFor(story) : null), [story, version]);
-  /** An address that no sample page knows may still be an article from the API, so wait for the API before showing "not found". */
+  /** The /live page shows the newest published live article. */
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const liveStory = useMemo(() => (route.name === "live" ? latestLiveStory() : undefined), [route.name, version]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const liveStoryData = useMemo(() => (liveStory ? liveDataFor(liveStory) : null), [liveStory, version]);
+  /** An address that is not in the lists yet may still be a published article, so wait for the API before showing "not found". */
   const waitingForApi = route.name === "notfound" && !settled;
   /** Where to scroll once the homepage is on screen again (set when a link needs the home page). */
   const pending = useRef<{ id: string } | "top" | null>(null);
@@ -186,7 +192,13 @@ export default function App() {
         ) : route.name === "author" ? (
           <AuthorPage key={pageKey} name={route.value} />
         ) : route.name === "live" ? (
-          <LiveBlogPage key="live" />
+          liveStory && liveStoryData ? (
+            <LiveBlogPage key={`live-${liveStory.id}`} story={liveStory} data={liveStoryData} />
+          ) : settled ? (
+            <LiveEmptyPage />
+          ) : (
+            <PageFallback />
+          )
         ) : route.name === "search" ? (
           <SearchPage key={pageKey} q={route.q} />
         ) : route.name === "page" ? (

@@ -1,41 +1,54 @@
 import { useEffect, useState } from "react";
-import { STORIES, byId, newestFirst, photo, timeAgo, type Story } from "../data";
+import { STORIES, newestFirst, photo, timeAgo, type Story } from "../data";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import { AuthorLink, Img, Chip, IconArrow, IconClock, Reveal, StoryRow } from "./ui";
+import { EmptyOrLoading } from "./EmptyState";
 import { Words } from "./Words";
 
-/** Sample stories that fill the hero and Top stories when there are not enough published articles. */
-const SAMPLE_HERO_IDS = [1, 4, 7];
-const SAMPLE_TOP_IDS = [2, 3, 5, 6];
-const TOP_COUNT = SAMPLE_TOP_IDS.length;
+/** How many top stories sit next to the hero. */
+const TOP_COUNT = 4;
+/** The hero turns into a three slide carousel only when there are enough articles to fill it without repeating. */
+const CAROUSEL_MIN = 1 + 2 + TOP_COUNT;
 
 /**
- * What the hero and Top stories show.
- *  - Hero top story: the newest breaking article from the API, else the newest article from the API,
- *    else the first sample story.
- *  - Top stories: the next newest articles from the API. Sample stories only fill the empty places.
- *  - The two featured slides after the top story stay the same sample stories as before.
+ * What the hero and Top stories show. Real published articles only, newest first.
+ *  - Hero top story: the newest breaking article, else the newest article.
+ *  - Top stories: the next newest articles.
+ *  - With enough articles the hero also rotates through the two after the top story. Otherwise it is
+ *    a single story, so nothing is shown twice on the first screen.
  */
 function homePlan(): { hero: Story[]; top: Story[] } {
   const published = STORIES.filter((s) => s.api).sort(newestFirst);
   const lead = published.find((s) => s.breaking) ?? published[0];
+  if (!lead) return { hero: [], top: [] };
   const next = published.filter((s) => s !== lead);
-
-  const hero = [lead ?? byId(SAMPLE_HERO_IDS[0]), ...SAMPLE_HERO_IDS.slice(1).map(byId)];
-  const used = new Set(hero.map((s) => s.id));
-  const top = next.slice(0, TOP_COUNT);
-  top.forEach((s) => used.add(s.id));
-  for (const id of SAMPLE_TOP_IDS) {
-    if (top.length >= TOP_COUNT) break;
-    if (!used.has(id)) top.push(byId(id));
-  }
+  const carousel = published.length >= CAROUSEL_MIN;
+  const hero = carousel ? [lead, ...next.slice(0, 2)] : [lead];
+  const top = (carousel ? next.slice(2) : next).slice(0, TOP_COUNT);
   return { hero, top };
 }
 
 export function Hero() {
   // Cheap to compute, and the page remounts whenever published articles change, so it is always current.
   const { hero, top } = homePlan();
+  if (hero.length === 0) {
+    return (
+      <section id="top" className="mx-auto max-w-[1400px] px-3 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+        <EmptyOrLoading
+          minHeight="min-h-[420px] sm:min-h-[560px]"
+          title="The first stories are on their way"
+          text="True Premise is getting ready to publish. New reports appear here the moment they go live."
+          action={{ label: "About True Premise", href: "/about" }}
+          className="flex min-h-[420px] flex-col items-center justify-center sm:min-h-[560px]"
+        />
+      </section>
+    );
+  }
+  return <HeroView hero={hero} top={top} />;
+}
+
+function HeroView({ hero, top }: { hero: Story[]; top: Story[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   /** Slides whose photo may load: the first one now, the next one only when it is about to show. */
@@ -115,15 +128,8 @@ export function Hero() {
               );
             })}
 
-            {/* live readers pill (only for stories that have a reader count) */}
-            {hero[i].views ? (
-              <div className="absolute right-4 top-4 z-20 hidden items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] backdrop-blur-xl sm:flex">
-                <span className="live-dot-red h-2 w-2 rounded-full bg-red" />
-                {hero[i].views?.toLocaleString("en-GB")} reading now
-              </div>
-            ) : null}
-
             {/* slide controls */}
+            {hero.length > 1 && (
             <div className="absolute inset-x-5 bottom-5 z-20 flex gap-2 max-sm:bottom-0 sm:inset-x-9 sm:bottom-8 lg:inset-x-12">
               {hero.map((h, idx) => (
                 <button
@@ -150,6 +156,7 @@ export function Hero() {
                 </button>
               ))}
             </div>
+            )}
             <style>{`@keyframes bar{from{width:0}to{width:100%}}`}</style>
           </div>
         </Reveal>
@@ -163,13 +170,20 @@ export function Hero() {
                 <span className="live-dot-red h-2 w-2 rounded-full bg-red" /> Live
               </span>
             </div>
-            <ol className="flex flex-1 flex-col divide-y divide-line">
-              {top.map((s) => (
-                <li key={s.id} className="flex flex-1 items-center">
-                  <StoryRow s={s} className="w-full py-3.5" />
-                </li>
-              ))}
-            </ol>
+            {top.length === 0 ? (
+              <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
+                <p className="font-serif text-xl font-semibold tracking-tight">More top stories soon</p>
+                <p className="mt-2 max-w-[16rem] text-[14.5px] leading-relaxed text-muted">The next reports will appear here as soon as they are published.</p>
+              </div>
+            ) : (
+              <ol className="flex flex-1 flex-col divide-y divide-line">
+                {top.map((s) => (
+                  <li key={s.id} className="flex flex-1 items-center">
+                    <StoryRow s={s} className="w-full py-3.5" />
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
         </Reveal>
       </div>

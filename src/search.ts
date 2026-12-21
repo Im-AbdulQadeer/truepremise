@@ -1,6 +1,6 @@
 import { onApiChange } from "./apiArticles";
 import { AUTHORS, type Author } from "./authors";
-import { CATEGORIES, REGIONS, STORIES, type Category, type Region, type Story } from "./data";
+import { CATEGORIES, REGIONS, STORIES, newestFirst, type Category, type Region, type Story } from "./data";
 
 /**
  * Search over the stories. A story matches when EVERY word typed is found in its headline,
@@ -63,7 +63,7 @@ export function searchStories(q: string): Story[] {
     }
     if (all) hits.push({ story: row.story, score });
   }
-  return hits.sort((a, b) => b.score - a.score || a.story.mins - b.story.mins).map((h) => h.story);
+  return hits.sort((a, b) => b.score - a.score || newestFirst(a.story, b.story)).map((h) => h.story);
 }
 
 export interface Suggestions {

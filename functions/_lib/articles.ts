@@ -348,6 +348,16 @@ export async function listArticles(kv: KVLike, limit: number): Promise<Article[]
   return found.filter((a): a is Article => a !== null);
 }
 
+/** Articles published at or after a moment (milliseconds), newest first. Reads only the articles that qualify. */
+export async function listArticlesSince(kv: KVLike, sinceMs: number, limit: number): Promise<Article[]> {
+  const index = (await readIndex(kv))
+    .filter((e) => Date.parse(e.publishedAt) >= sinceMs)
+    .sort(newestFirst)
+    .slice(0, limit);
+  const found = await Promise.all(index.map((e) => getArticle(kv, e.slug)));
+  return found.filter((a): a is Article => a !== null);
+}
+
 export const DEFAULT_LIMIT = 40;
 export const MAX_LIMIT = 100;
 

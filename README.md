@@ -5,14 +5,14 @@ Homepage for **truepremise.tech**, built with React 19, Vite 7 and Tailwind CSS 
 ```bash
 npm install
 npm run dev      # local development
-npm run build    # production build -> dist/ (one HTML file per page, sitemaps, robots.txt, 404.html)
+npm run build    # production build -> dist/ (one HTML file per page, robots.txt, 404.html)
 npm run preview  # preview the build
 ```
 
 ## Structure
 
-- `src/data.ts`: 14 categories (World, Politics, Business, Economy, Technology, Science, Health, Environment, Security, Defence, Society, Culture, Sports, Others), regions, stories, ticker and market data (edit content here)
-- `src/components/`: Header, Ticker, Hero, Markets, Latest, Sections, Regions, Newsletter, Footer, Logo, ui
+- `src/data.ts`: 14 categories (World, Politics, Business, Economy, Technology, Science, Health, Environment, Security, Defence, Society, Culture, Sports, Others), regions and market data. There are no built-in stories: every article comes from the publishing API
+- `src/components/`: Header, Ticker, Hero, Markets, Latest, Sections, Regions, Newsletter, Footer, Logo, EmptyState, ui
 - `public/logo-dark.png` / `public/logo-light.png`: original brand logos used in the header (dark logo on dark theme, light logo on light theme; shown unmodified)
 - `src/index.css`: design tokens (light/dark themes via CSS variables), animations
 
@@ -23,11 +23,11 @@ npm run preview  # preview the build
 
 ## SEO (step 12)
 
-- `src/seo.ts`: title, description, canonical, Open Graph, Twitter and schema markup for every page, plus sitemap.xml, news-sitemap.xml and robots.txt
+- `src/seo.ts`: title, description, canonical, Open Graph, Twitter and schema markup for every page, plus robots.txt
 - `vite.config.ts`: after the build, writes one HTML file per page into `dist` (for example `dist/politics/article-name.html`, served at `truepremise.tech/politics/article-name`)
 - `src/router.ts`: clean URLs (`/politics/article-name`, `/category/politics`, `/region/asia`, `/about`, `/search?q=word`)
 - `public/og-default.png`: 1200 x 630 logo card used for link previews on pages without an article photo
-- Rebuild and redeploy daily so the news sitemap always lists the last 48 hours
+- `sitemap.xml` and `news-sitemap.xml` are written live by `functions/sitemap.xml.ts` and `functions/news-sitemap.xml.ts` from the published articles, so no rebuild is needed to keep them current (see Sitemaps below)
 
 ## Publishing system, part 1 (step 16)
 
@@ -39,7 +39,7 @@ Articles are published through an API, so a breaking story can go live in a few 
 - `GET /api/articles`: all published articles, newest first (public). The newest 40 are returned. Use `?limit=100` for up to 100
 - `GET /api/articles/:slug`: one article (public)
 
-A wrong or missing key returns `401`. The site reads `GET /api/articles` in the browser. If the API is empty or cannot be reached, the site shows the sample articles exactly as before.
+A wrong or missing key returns `401`. The site reads `GET /api/articles` in the browser. The site has no sample articles. If the API is empty or cannot be reached, every page shows a clean empty state.
 
 ### 1. Create the KV namespace
 
@@ -102,7 +102,7 @@ The answer contains the address of the new article, for example `/politics/parli
 | `breaking` | `true` shows the headline in the breaking ticker. It opens the article |
 | `live` | `true` opens the article in the live blog design. Each body paragraph is one update, newest first. See the live format below. Update times are spread between `publishedAt` and `updatedAt` |
 
-Articles from the API appear on the homepage latest list, category pages, region pages, search, author pages and Latest Top 5, mixed with the sample articles, newest first. Open pages pick up new or changed articles within about 20 seconds, and a normal page refresh shows them at once.
+Articles from the API appear on the homepage (hero, Top stories, Latest news, Most read, ticker and topic sections), category pages, region pages, search, author pages and Latest Top 5, newest first. A topic with no article yet shows an empty state. Open pages pick up new or changed articles within about 20 seconds, and a normal page refresh shows them at once.
 
 Live format: a body paragraph in a live article can be written as `Result | Party A wins | The final count is in.` (tag, heading, text) or as `Party A wins | The final count is in.` (heading, text). A plain paragraph is also fine: its first sentence becomes the heading.
 
@@ -110,7 +110,7 @@ Live format: a body paragraph in a live article can be written as `Result | Part
 
 - `public/_routes.json` keeps Functions off the static files, so only `/api/*` and article addresses run code.
 - `functions/[category]/[slug].ts` answers a direct link to a new article (which has no HTML file yet) with the site and the correct link preview tags.
-- The sitemaps are still written at build time, so they list only the sample articles until a rebuild.
+- The old built-in sample articles and sample authors are gone from the code, the pages, the search and both sitemaps.
 - Local test: `npx wrangler pages dev dist --kv ARTICLES_KV --binding PUBLISH_API_KEY=test-key`
 
 ## Newsletter subscribers (step 21)
@@ -130,3 +130,14 @@ curl -X POST https://truepremise.tech/api/subscribers \
   -H "X-API-Key: YOUR_PUBLISH_API_KEY" \
   -d '{"email":"reader@example.com","lists":["morning","markets"]}'
 ```
+
+## Sitemaps (step 25)
+
+`/sitemap.xml` and `/news-sitemap.xml` are not files. They are built on every request by Pages Functions from the articles in the publishing API (the `ARTICLES_KV` binding).
+
+- `sitemap.xml`: home, live, the 14 category pages, the 6 region pages, about, contact, privacy, terms, corrections, advertise, and every published article (newest 500), newest first. No author pages.
+- `news-sitemap.xml`: only articles published in the last 48 hours. It is a valid, empty list when there are none.
+- Without the KV binding both lists contain only the real pages.
+- `public/_routes.json` lists both addresses so the Functions run for them.
+- `/live` shows the newest published article with `live` set to true. With none, it shows an empty state.
+- An address that is not a published article (for example an old sample address) answers with the 404 page and a real `404` status.

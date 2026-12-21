@@ -1,10 +1,12 @@
-import { byId, inCat, type Category, type Story } from "../data";
+import { inCat, newestFirst, type Category, type Story } from "../data";
+import { EmptyState } from "./EmptyState";
 import type { Filter } from "./Header";
 import { RailButtons, RailTrack, useRail } from "./Rail";
 import { CardTile, IconArrow, Kicker, NewsCard, Reveal, SectionHeader, StoryRow } from "./ui";
 
 type OnFilter = (f: Filter) => void;
-const ids = (...n: number[]) => n.map(byId);
+/** Real published articles of these categories, newest first. Nothing else ever appears in a section. */
+const newestIn = (...cats: Category[]): Story[] => inCat(...cats).sort(newestFirst);
 
 /* Every category section uses the same clean two column layout:
    one big story (photo, white headline) on one side, a list of stories on the other.
@@ -49,6 +51,14 @@ function Split({
   tone?: "page" | "dark";
   footer?: React.ReactNode;
 }) {
+  if (rows.length === 0) {
+    return (
+      <Reveal>
+        <Lead s={lead} className="h-[420px] sm:h-[520px]" />
+        {footer && <div className="mt-4">{footer}</div>}
+      </Reveal>
+    );
+  }
   return (
     <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
       <Reveal className={flip ? "order-1 lg:order-2 lg:col-span-7" : "lg:col-span-7"}>
@@ -67,7 +77,8 @@ const SECTION = "mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8";
 
 /* ---------- 1. Politics & World ---------- */
 export function PoliticsSection({ onFilter }: { onFilter: OnFilter }) {
-  const [lead, ...rest] = ids(23, 24, 34, 35, 12);
+  const [lead, ...rest] = newestIn("Politics", "World").slice(0, 5);
+  if (!lead) return null;
   return (
     <section id="sec-politics" className={SECTION}>
       <SectionHeader
@@ -82,7 +93,8 @@ export function PoliticsSection({ onFilter }: { onFilter: OnFilter }) {
 }
 
 /* ---------- 2. Business & Economy: two columns, one per topic ---------- */
-function DuoPanel({ cat, lead, more, onFilter }: { cat: Category; lead: Story; more: Story[]; onFilter: OnFilter }) {
+function DuoPanel({ cat, stories, onFilter }: { cat: Category; stories: Story[]; onFilter: OnFilter }) {
+  const [lead, ...more] = stories.slice(0, 3);
   return (
     <div className="card-box card-static flex h-full flex-col rounded-[28px] p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3 px-1">
@@ -91,7 +103,11 @@ function DuoPanel({ cat, lead, more, onFilter }: { cat: Category; lead: Story; m
           See all <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
         </button>
       </div>
-      <NewsCard s={lead} variant="tile" className="h-[300px] sm:h-[340px]" />
+      {lead ? (
+        <NewsCard s={lead} variant="tile" className="h-[300px] sm:h-[340px]" />
+      ) : (
+        <EmptyState compact title={`No ${cat} articles yet`} text="The first report in this topic will appear here." className="flex flex-1 flex-col items-center justify-center" />
+      )}
       <div className="mt-2 flex flex-1 flex-col divide-y divide-line px-1">
         {more.map((s) => (
           <StoryRow key={s.id} s={s} className="flex-1" />
@@ -102,15 +118,18 @@ function DuoPanel({ cat, lead, more, onFilter }: { cat: Category; lead: Story; m
 }
 
 export function EconomySection({ onFilter }: { onFilter: OnFilter }) {
+  const business = newestIn("Business");
+  const economy = newestIn("Economy");
+  if (business.length === 0 && economy.length === 0) return null;
   return (
     <section id="sec-business" className={SECTION}>
       <SectionHeader eyebrow="Business & Economy" title="Where the money is going" />
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
         <Reveal>
-          <DuoPanel cat="Business" lead={byId(15)} more={ids(29, 3)} onFilter={onFilter} />
+          <DuoPanel cat="Business" stories={business} onFilter={onFilter} />
         </Reveal>
         <Reveal delay={100}>
-          <DuoPanel cat="Economy" lead={byId(8)} more={ids(28, 31)} onFilter={onFilter} />
+          <DuoPanel cat="Economy" stories={economy} onFilter={onFilter} />
         </Reveal>
       </div>
     </section>
@@ -130,7 +149,8 @@ const STAGGER = [
 ];
 
 export function FrontierSection({ onFilter }: { onFilter: OnFilter }) {
-  const items = ids(16, 17, 18, 4);
+  const items = newestIn("Technology", "Science").slice(0, 4);
+  if (items.length === 0) return null;
   return (
     <section id="sec-technology" className={SECTION}>
       <Reveal>
@@ -169,7 +189,8 @@ export function FrontierSection({ onFilter }: { onFilter: OnFilter }) {
 
 /* ---------- 4. Security & Defence (list first, big story second) ---------- */
 export function SecuritySection({ onFilter }: { onFilter: OnFilter }) {
-  const [lead, ...rest] = ids(32, 37, 11, 22, 5);
+  const [lead, ...rest] = newestIn("Security", "Defence").slice(0, 5);
+  if (!lead) return null;
   return (
     <section id="sec-security" className={SECTION}>
       <SectionHeader
@@ -199,11 +220,8 @@ export function SecuritySection({ onFilter }: { onFilter: OnFilter }) {
    The photos are only a little shorter than before. */
 export function RailSection({ onFilter }: { onFilter: OnFilter }) {
   const rail = useRail();
-  const first = ids(7, 2, 19, 14);
-  const more = inCat("Health", "Environment")
-    .filter((s) => !first.some((f) => f.id === s.id))
-    .sort((a, b) => a.mins - b.mins);
-  const items = [...first, ...more].slice(0, 8);
+  const items = newestIn("Health", "Environment").slice(0, 8);
+  if (items.length === 0) return null;
   return (
     <section id="sec-health" className={SECTION}>
       <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
@@ -236,7 +254,8 @@ export function RailSection({ onFilter }: { onFilter: OnFilter }) {
 
 /* ---------- 6. Society, Culture & More: one big card and four smaller cards ---------- */
 export function CultureSection({ onFilter }: { onFilter: OnFilter }) {
-  const [lead, ...rest] = ids(9, 10, 26, 30, 36);
+  const [lead, ...rest] = newestIn("Society", "Culture", "Sports", "Others").slice(0, 5);
+  if (!lead) return null;
   return (
     <section id="sec-culture" className={SECTION}>
       <SectionHeader
@@ -246,16 +265,18 @@ export function CultureSection({ onFilter }: { onFilter: OnFilter }) {
         onAction={() => onFilter({ kind: "cat", value: "Culture" })}
       />
       <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
-        <Reveal className="h-full lg:col-span-6">
+        <Reveal className={rest.length > 0 ? "h-full lg:col-span-6" : "h-full lg:col-span-12"}>
           <CardTile s={lead} ratio="fill" size="lg" dek />
         </Reveal>
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6 lg:gap-5">
-          {rest.map((s, i) => (
-            <Reveal key={s.id} delay={(i + 1) * 80} className="h-full">
-              <CardTile s={s} ratio="wide" size="sm" />
-            </Reveal>
-          ))}
-        </div>
+        {rest.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6 lg:gap-5">
+            {rest.map((s, i) => (
+              <Reveal key={s.id} delay={(i + 1) * 80} className="h-full">
+                <CardTile s={s} ratio="wide" size="sm" />
+              </Reveal>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

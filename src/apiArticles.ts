@@ -7,10 +7,10 @@ import { articlePath, reindexRoutes } from "./router";
 /**
  * Articles from the publishing API (Cloudflare Pages Functions, stored in KV).
  *
- * The site always starts with its sample articles. When the API answers with articles, they are
- * added to the same lists (STORIES, ARTICLES, authors, search), so they show up on the homepage,
+ * The site has no built-in articles. STORIES starts empty. When the API answers with articles, they are
+ * added to the site's lists (STORIES, API_ARTICLES, authors, search), so they show up on the homepage,
  * category pages, region pages, search, author pages, Latest Top 5 and the breaking ticker, newest first.
- * If the API is empty, slow or unreachable, nothing is added and the site works exactly as before.
+ * If the API is empty, slow or unreachable, the pages show a clean empty state and never any placeholder news.
  * The last good answer is kept in the browser only to paint the first frame. The site asks the API again
  * on every page load (never from the browser cache) and every 20 seconds, so a new article shows up at once.
  */
@@ -42,10 +42,7 @@ const REFRESH_MS = 20_000;
 const RESUME_MS = 5_000;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/**
- * Texts of the API articles, by story id. Kept here, and not in articles.ts, so the homepage
- * does not load the text of the sample articles (see ArticlePage and seo.ts, which read both).
- */
+/** Texts of the API articles, by story id (read by ArticlePage and seo.ts). */
 export const API_ARTICLES: Record<number, Article> = {};
 
 /** Modules that keep their own list built from STORIES (authors, search) register here to be refreshed. */
@@ -53,9 +50,6 @@ const changeHooks = new Set<() => void>();
 export const onApiChange = (fn: () => void) => {
   changeHooks.add(fn);
 };
-
-/** The sample stories, before anything from the API is added. */
-const SAMPLE_STORIES: Story[] = [...STORIES];
 
 /* ---------- Reading what the API sends (never trusted blindly) ---------- */
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -183,7 +177,7 @@ export function applyApiArticles(list: ApiArticle[]): boolean {
   byStoryId.clear();
   apiIds = new Set();
 
-  const taken = new Set<number>(SAMPLE_STORIES.map((s) => s.id));
+  const taken = new Set<number>();
   const stories: Story[] = [];
   for (const a of [...list].sort((x, y) => (x.slug < y.slug ? -1 : 1))) {
     const story = toStory(a, stableId(a.slug, taken));
@@ -193,13 +187,16 @@ export function applyApiArticles(list: ApiArticle[]): boolean {
     stories.push(story);
   }
   stories.sort(newestFirst);
-  STORIES.splice(0, STORIES.length, ...SAMPLE_STORIES, ...stories);
+  STORIES.splice(0, STORIES.length, ...stories);
 
   changeHooks.forEach((fn) => fn());
   reindexRoutes();
   emit({ ...snapshot, version: snapshot.version + 1 });
   return true;
 }
+
+/** The newest published live article, or undefined when none is live. */
+export const latestLiveStory = (): Story | undefined => STORIES.filter((s) => s.live).sort(newestFirst)[0];
 
 /* ---------- Breaking ticker and live blog ---------- */
 /** Breaking articles from the API, newest first. Each one opens its own article. */

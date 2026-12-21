@@ -15,6 +15,7 @@ export function Regions({ onFilter }: { onFilter: (f: Filter) => void }) {
             const meta = REGION_META[r];
             const count = STORIES.filter((s) => s.region === r).length;
             const on = active === i;
+            const countLabel = count === 0 ? "No stories yet" : `${count} ${count === 1 ? "story" : "stories"}`;
             return (
               <button
                 key={r}
@@ -64,10 +65,10 @@ export function Regions({ onFilter }: { onFilter: (f: Filter) => void }) {
                   <span className={cn("mt-2 block overflow-hidden transition-all duration-500", on ? "lg:max-h-24 lg:opacity-100" : "lg:max-h-0 lg:opacity-0")}>
                     <span className="block text-sm leading-snug text-white/75">{meta.blurb}</span>
                     <span className="mt-2 inline-block font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/90">
-                      {count} stories →
+                      {countLabel} →
                     </span>
                   </span>
-                  <span className="mt-2 block font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/80 lg:hidden">{count} stories</span>
+                  <span className="mt-2 block font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/80 lg:hidden">{countLabel}</span>
                 </span>
               </button>
             );

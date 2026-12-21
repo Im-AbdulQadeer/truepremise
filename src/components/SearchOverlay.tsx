@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApiState } from "../apiArticles";
-import { STORIES, photo, timeAgo } from "../data";
+import { STORIES, newestFirst, photo, timeAgo } from "../data";
 import { articleHref, authorHref, categoryHref, navigate, regionHref, searchHref } from "../router";
 import { searchStories, searchSuggestions } from "../search";
 import { cn } from "../utils/cn";
@@ -46,8 +46,8 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
     close();
   };
 
-  /** The two most recent articles (smallest "minutes ago"). */
-  const latest = useMemo(() => [...STORIES].sort((a, b) => a.mins - b.mins).slice(0, 2), [version]);
+  /** The two newest published articles. */
+  const latest = useMemo(() => [...STORIES].sort(newestFirst).slice(0, 2), [version]);
 
   return (
     <div
@@ -105,6 +105,9 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
                 <span aria-hidden className="live-dot-red h-2 w-2 rounded-full bg-red" />
                 <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-muted">Latest articles</p>
               </div>
+              {latest.length === 0 && (
+                <p className="px-1 py-6 text-[14.5px] leading-relaxed text-muted">No articles are published yet. Search will list them here as soon as they are live.</p>
+              )}
               <ul className="grid gap-3 sm:grid-cols-2">
                 {latest.map((s) => (
                   <li key={s.id}>

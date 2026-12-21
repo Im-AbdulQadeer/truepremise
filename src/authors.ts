@@ -1,6 +1,6 @@
 import { onApiChange } from "./apiArticles";
 import { bioFor } from "./articles";
-import { STORIES, type Category, type Story } from "./data";
+import { STORIES, newestFirst, type Category, type Story } from "./data";
 import { authorHref, authorSlug } from "./router";
 
 /**
@@ -20,10 +20,8 @@ export interface Author {
   topics: [Category, number][];
 }
 
-const byNewest = (a: Story, b: Story) => a.mins - b.mins;
-
 export function authorStories(name: string): Story[] {
-  return STORIES.filter((s) => s.author === name).sort(byNewest);
+  return STORIES.filter((s) => s.author === name).sort(newestFirst);
 }
 
 export function getAuthor(name: string): Author {
@@ -43,7 +41,7 @@ export function getAuthor(name: string): Author {
 }
 
 const buildAuthors = (): Author[] =>
-  [...new Set(STORIES.map((s) => s.author))].map(getAuthor).sort((a, b) => a.stories[0].mins - b.stories[0].mins);
+  [...new Set(STORIES.map((s) => s.author))].map(getAuthor).sort((a, b) => newestFirst(a.stories[0], b.stories[0]));
 
 /** All authors, the one with the newest story first. The list is refreshed in place when API articles arrive. */
 export const AUTHORS: Author[] = buildAuthors();
