@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type SVGProps } from "react";
 import { photo, timeAgo, type Story } from "../data";
 import { initials } from "../utils/initials";
-import { articleHref, authorHref, categoryHref, navigate } from "../router";
+import { articleHref, authorHref, categoryHref, navigate, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import { LogoMark } from "./Logo";
 import { Words } from "./Words";
@@ -423,7 +423,7 @@ export function NewsCard({
     <a
       href={articleHref(s.id)}
       className={cn(
-        "story-link group relative isolate block overflow-hidden bg-black text-white",
+        "story-link card-box card-box-photo group relative isolate block overflow-hidden bg-black text-white",
         row ? "min-h-[116px] rounded-[22px]" : "rounded-[28px]",
         className,
       )}
@@ -533,7 +533,7 @@ export function StoryCard({ s, className }: { s: Story; className?: string }) {
     <a
       href={articleHref(s.id)}
       className={cn(
-        "story-link group flex h-full gap-4 rounded-[22px] border border-line bg-bg/40 p-3 transition-colors duration-300 hover:bg-bg/70 xl:flex-col xl:gap-3.5",
+        "story-link card-box group flex h-full gap-4 rounded-[22px] p-3 xl:flex-col xl:gap-3.5",
         className,
       )}
     >
@@ -554,6 +554,129 @@ export function StoryCard({ s, className }: { s: Story; className?: string }) {
         <h3 className="headline font-serif text-[16px] font-semibold leading-snug tracking-tight text-ink sm:text-[17px]">
           <Words text={s.title} />
         </h3>
+      </div>
+    </a>
+  );
+}
+
+/* ---------- Brand mark (the same small logo as the favicon) ---------- */
+
+/**
+ * The small True Premise logo, the same artwork as the browser tab icon.
+ * Two real transparent PNG files, one per theme: black lettering in light mode, white in dark mode.
+ */
+export function PublisherMark({ className }: { className?: string }) {
+  return (
+    <span aria-hidden className={cn("relative block shrink-0", className)}>
+      <img
+        src="/favicon-light.png"
+        alt=""
+        width={96}
+        height={96}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className="block h-full w-full select-none object-contain dark:hidden"
+      />
+      <img
+        src="/favicon-dark.png"
+        alt=""
+        width={96}
+        height={96}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className="hidden h-full w-full select-none object-contain dark:block"
+      />
+    </span>
+  );
+}
+
+/* ---------- Card tile: photo on top, text below (the prototype card) ---------- */
+
+/**
+ * One clean card used by the section grids and the related articles.
+ *   1. photo on top inside the box, rounded corners, category pill on the photo
+ *   2. headline below the photo
+ *   3. region and time, like "OCEANIA - 14H AGO"
+ *   4. optional short summary line
+ * No text sits over the photo.
+ *
+ *  ratio "tall"  portrait photo, for rows of four
+ *  ratio "wide"  landscape photo
+ *  ratio "fill"  the photo takes all the height the box has left (big card next to small ones)
+ *  tone "dark"   for cards that sit on the dark panel
+ */
+export function CardTile({
+  s,
+  ratio = "wide",
+  tone = "page",
+  size = "md",
+  dek = false,
+  eager = false,
+  className,
+}: {
+  s: Story;
+  ratio?: "tall" | "wide" | "fill";
+  tone?: "page" | "dark";
+  size?: "sm" | "md" | "lg";
+  dek?: boolean;
+  eager?: boolean;
+  className?: string;
+}) {
+  const dark = tone === "dark";
+  const fill = ratio === "fill";
+  const src = ratio === "tall" ? photo(s.img, 720, 900) : fill ? photo(s.img, 1200, 1000) : photo(s.img, 800, 520);
+  return (
+    <a
+      href={articleHref(s.id)}
+      className={cn("story-link card-box group flex h-full flex-col rounded-[26px] p-2.5 sm:p-3", dark && "card-box-dark", className)}
+    >
+      <div
+        className={cn(
+          "relative isolate overflow-hidden rounded-[18px] bg-black sm:rounded-[20px]",
+          fill && "min-h-[260px] flex-1 sm:min-h-[340px]",
+        )}
+      >
+        <Img
+          src={src}
+          alt=""
+          eager={eager}
+          sizes={ratio === "tall" ? "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"}
+          className={fill ? "absolute inset-0" : ratio === "tall" ? "aspect-[4/3] sm:aspect-[4/5]" : "aspect-[16/10]"}
+          imgClassName="transition-transform duration-[1200ms] ease-out md:group-hover:scale-[1.05]"
+        />
+        <Chip solid to={categoryHref(s.cat)} className="absolute left-3 top-3 z-10 shadow-[0_8px_20px_-8px_rgba(225,6,19,0.9)]">
+          {s.cat}
+        </Chip>
+      </div>
+      <div className="flex flex-col px-1.5 pb-1.5 pt-3.5 sm:px-2 sm:pt-4">
+        <h3
+          className={cn(
+            "headline font-serif font-semibold tracking-tight text-balance",
+            dark ? "text-white" : "text-ink",
+            size === "lg"
+              ? "text-[24px] leading-[1.12] sm:text-[32px]"
+              : size === "sm"
+                ? "text-[16px] leading-[1.2] sm:text-[17px]"
+                : "text-[18px] leading-[1.18] sm:text-[20px]",
+          )}
+        >
+          <Words text={s.title} />
+        </h3>
+        <p
+          className={cn(
+            "mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.14em]",
+            dark ? "text-white/60" : "text-muted",
+          )}
+        >
+          <GoLink to={regionHref(s.region)} className={cn("font-semibold", dark ? "text-white/80 hover:text-white" : "text-ink/75 hover:text-red")}>
+            {s.region}
+          </GoLink>
+          <span aria-hidden className="h-[3px] w-[3px] rounded-full bg-current opacity-60" />
+          <span>{timeAgo(s.mins)}</span>
+        </p>
+        {dek && <p className={cn("mt-2.5 line-clamp-2 text-[14px] leading-relaxed", dark ? "text-white/65" : "text-muted")}>{s.dek}</p>}
       </div>
     </a>
   );

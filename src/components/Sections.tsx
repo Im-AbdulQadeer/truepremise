@@ -1,6 +1,6 @@
 import { byId, type Category, type Story } from "../data";
 import type { Filter } from "./Header";
-import { IconArrow, Kicker, NewsCard, Reveal, SectionHeader, StoryRow } from "./ui";
+import { CardTile, IconArrow, Kicker, NewsCard, Reveal, SectionHeader, StoryRow } from "./ui";
 
 type OnFilter = (f: Filter) => void;
 const ids = (...n: number[]) => n.map(byId);
@@ -21,7 +21,7 @@ function ListBox({ rows, children, tone = "page" }: { rows: Story[]; children?: 
       className={
         tone === "dark"
           ? "flex h-full flex-col rounded-[28px] border border-white/10 bg-white/[0.05] px-5 py-2 backdrop-blur-xl sm:px-7"
-          : "flex h-full flex-col rounded-[28px] border border-line glass px-5 py-2 sm:px-7"
+          : "card-box card-static flex h-full flex-col rounded-[28px] px-5 py-2 sm:px-7"
       }
     >
       <div className={tone === "dark" ? "flex flex-1 flex-col divide-y divide-white/10" : "flex flex-1 flex-col divide-y divide-line"}>
@@ -83,7 +83,7 @@ export function PoliticsSection({ onFilter }: { onFilter: OnFilter }) {
 /* ---------- 2. Business & Economy: two columns, one per topic ---------- */
 function DuoPanel({ cat, lead, more, onFilter }: { cat: Category; lead: Story; more: Story[]; onFilter: OnFilter }) {
   return (
-    <div className="flex h-full flex-col rounded-[28px] border border-line glass p-4 sm:p-6">
+    <div className="card-box card-static flex h-full flex-col rounded-[28px] p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3 px-1">
         <h3 className="font-serif text-2xl font-semibold tracking-tight">{cat}</h3>
         <button onClick={() => onFilter({ kind: "cat", value: cat })} className="btn-pill group px-4 py-2.5">
@@ -116,9 +116,9 @@ export function EconomySection({ onFilter }: { onFilter: OnFilter }) {
   );
 }
 
-/* ---------- 3. Technology & Science (dark panel) ---------- */
+/* ---------- 3. Technology & Science (dark panel): four cards in a row ---------- */
 export function FrontierSection({ onFilter }: { onFilter: OnFilter }) {
-  const [lead, ...rest] = ids(16, 17, 18, 4);
+  const items = ids(16, 17, 18, 4);
   return (
     <section id="sec-technology" className={SECTION}>
       <Reveal>
@@ -141,7 +141,13 @@ export function FrontierSection({ onFilter }: { onFilter: OnFilter }) {
               </button>
             </div>
           </div>
-          <Split lead={lead} rows={rest} tone="dark" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            {items.map((s, i) => (
+              <Reveal key={s.id} delay={i * 80} className="h-full">
+                <CardTile s={s} ratio="tall" tone="dark" />
+              </Reveal>
+            ))}
+          </div>
         </div>
       </Reveal>
     </section>
@@ -175,9 +181,9 @@ export function SecuritySection({ onFilter }: { onFilter: OnFilter }) {
   );
 }
 
-/* ---------- 5. Health & Environment ---------- */
+/* ---------- 5. Health & Environment: four cards in a row ---------- */
 export function RailSection({ onFilter }: { onFilter: OnFilter }) {
-  const [lead, ...rest] = ids(7, 2, 19, 14, 21);
+  const items = ids(7, 2, 19, 14);
   return (
     <section id="sec-health" className={SECTION}>
       <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
@@ -194,12 +200,18 @@ export function RailSection({ onFilter }: { onFilter: OnFilter }) {
           </button>
         </div>
       </div>
-      <Split lead={lead} rows={rest} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        {items.map((s, i) => (
+          <Reveal key={s.id} delay={i * 80} className="h-full">
+            <CardTile s={s} ratio="wide" dek />
+          </Reveal>
+        ))}
+      </div>
     </section>
   );
 }
 
-/* ---------- 6. Society, Culture & More ---------- */
+/* ---------- 6. Society, Culture & More: one big card and four smaller cards ---------- */
 export function CultureSection({ onFilter }: { onFilter: OnFilter }) {
   const [lead, ...rest] = ids(9, 10, 26, 30, 36);
   return (
@@ -210,7 +222,18 @@ export function CultureSection({ onFilter }: { onFilter: OnFilter }) {
         action="All culture"
         onAction={() => onFilter({ kind: "cat", value: "Culture" })}
       />
-      <Split lead={lead} rows={rest} />
+      <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
+        <Reveal className="h-full lg:col-span-6">
+          <CardTile s={lead} ratio="fill" size="lg" dek />
+        </Reveal>
+        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6 lg:gap-5">
+          {rest.map((s, i) => (
+            <Reveal key={s.id} delay={(i + 1) * 80} className="h-full">
+              <CardTile s={s} ratio="wide" size="sm" />
+            </Reveal>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

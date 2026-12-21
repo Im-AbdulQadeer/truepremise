@@ -1,5 +1,5 @@
 import { API_ARTICLES } from "./apiArticles";
-import { ARTICLES, bioFor } from "./articles";
+import { ARTICLES } from "./articles";
 import { CATEGORIES, REGIONS, STORIES, photo, type Category, type Region, type Story } from "./data";
 import { CATEGORY_BLURB, REGION_BLURB } from "./pages";
 import { AUTHORS, articleCountLabel, getAuthor } from "./authors";
@@ -158,9 +158,8 @@ export function seoFor(route: Route): Seo {
       const s = STORIES.find((x) => x.id === route.id)!;
       const path = articlePath(s);
       const url = absUrl(path);
-      const bio = bioFor(s.author);
       const dek = plain(s.dek);
-      const description = describe(dek.length < 90 ? `${dek} Reported by ${s.author} for ${SITE_NAME}.` : dek);
+      const description = describe(dek.length < 90 ? `${dek} Reported by True Premise for ${SITE_NAME}.` : dek);
       const image = photo(s.img, 1200, 630);
       const tags = (ARTICLES[s.id] ?? API_ARTICLES[s.id])?.tags ?? [s.cat, s.region];
       const published = s.publishedAt ?? minsToIso(s.mins);
@@ -170,7 +169,7 @@ export function seoFor(route: Route): Seo {
       seo.ogType = "article";
       seo.image = image;
       seo.imageAlt = plain(s.title);
-      seo.article = { published, modified, section: s.cat, author: s.author, tags };
+      seo.article = { published, modified, section: s.cat, author: "True Premise", tags };
       seo.jsonLd = graph(
         {
           "@type": "NewsArticle",
@@ -182,7 +181,7 @@ export function seoFor(route: Route): Seo {
           image: [photo(s.img, 1200, 1200), photo(s.img, 1200, 900), photo(s.img, 1200, 675)],
           datePublished: published,
           dateModified: modified,
-          author: [{ "@type": "Person", name: s.author, jobTitle: bio.role, url: absUrl(authorHref(s.author)) }],
+          author: [{ "@id": ORG_ID }],
           publisher: { "@id": ORG_ID },
           isPartOf: { "@id": SITE_ID },
           articleSection: s.cat,
@@ -410,9 +409,9 @@ export function noscriptHtml(route: Route, seo: Seo): string {
     const s = STORIES.find((x) => x.id === route.id)!;
     const art = ARTICLES[s.id] ?? API_ARTICLES[s.id];
     const body = (art?.body ?? [s.dek])
-      .map((b) => (typeof b === "string" ? `<p>${esc(b)}</p>` : "h" in b ? `<h2>${esc(b.h)}</h2>` : `<blockquote>${esc(b.q)} (${esc(b.by)})</blockquote>`))
+      .map((b) => (typeof b === "string" ? `<p>${esc(b)}</p>` : "h" in b ? `<h2>${esc(b.h)}</h2>` : "img" in b ? "" : `<blockquote>${esc(b.q)} (${esc(b.by)})</blockquote>`))
       .join("");
-    main = `<article><p>${a(categoryHref(s.cat), s.cat)} | ${a(regionHref(s.region), s.region)}</p><h1>${esc(s.title)}</h1><p>${esc(s.dek)}</p><p>By ${esc(s.author)}</p>${body}</article>${list(newest.filter((x) => x.id !== s.id).slice(0, 5))}`;
+    main = `<article><p>${a(categoryHref(s.cat), s.cat)} | ${a(regionHref(s.region), s.region)}</p><h1>${esc(s.title)}</h1><p>${esc(s.dek)}</p><p>By True Premise</p>${body}</article>${list(newest.filter((x) => x.id !== s.id).slice(0, 5))}`;
   } else if (route.name === "category" || route.name === "region") {
     const name = route.value;
     const items = newest.filter((s) => (route.name === "category" ? s.cat === name : s.region === name));

@@ -1,9 +1,18 @@
 import { STORIES, type Story } from "./data";
 import { ARTICLES_A } from "./articlesA";
 import { ARTICLES_B } from "./articlesB";
+import { MORE_A } from "./articlesMoreA";
+import { MORE_B } from "./articlesMoreB";
+import { MORE_C } from "./articlesMoreC";
 
-/** A block of article body: a paragraph, a subhead, or a pull quote. */
-export type Block = string | { h: string } | { q: string; by: string };
+/**
+ * A block of article body: a paragraph, a subhead, a pull quote, or a photo.
+ * A photo block holds either a photo id (a Pexels id, shown through photo()) or a full https address.
+ */
+export type Block = string | { h: string } | { q: string; by: string } | { img: number | string; alt: string };
+
+/** The name shown as the author of every article. We publish all articles ourselves. */
+export const PUBLISHER = "True Premise";
 
 export interface Article {
   /** Short key points shown in the box above the text (three for the sample articles). */
@@ -16,8 +25,69 @@ export interface Article {
   tags: string[];
 }
 
+const MORE: Record<number, Block[]> = { ...MORE_A, ...MORE_B, ...MORE_C };
+const isHead = (b: Block) => typeof b === "object" && "h" in b;
+
+/** Photos from other stories of the same topic, used inside long sample articles. */
+function photoPool(id: number): number[] {
+  const me = STORIES.find((s) => s.id === id);
+  if (!me) return [];
+  const score = (s: Story) => (s.cat === me.cat ? 2 : 0) + (s.region === me.region ? 1 : 0);
+  const seen = new Set<number>([me.img]);
+  const out: number[] = [];
+  for (const s of [...STORIES].filter((x) => x.id !== id && x.img > 0).sort((a, b) => score(b) - score(a) || a.id - b.id)) {
+    if (!seen.has(s.img)) {
+      seen.add(s.img);
+      out.push(s.img);
+    }
+  }
+  return out.slice(0, 8);
+}
+
+/** Puts a photo after the first paragraph under every second subhead (2nd, 4th, 6th). */
+function withPhotos(id: number, body: Block[]): Block[] {
+  const pool = photoPool(id);
+  if (pool.length === 0) return body;
+  const out: Block[] = [];
+  let heads = 0;
+  let want = false;
+  let used = 0;
+  for (const b of body) {
+    out.push(b);
+    if (isHead(b)) {
+      heads += 1;
+      want = heads % 2 === 0;
+    } else if (want && typeof b === "string") {
+      out.push({ img: pool[(used + id) % pool.length], alt: "" });
+      used += 1;
+      want = false;
+    }
+  }
+  return out;
+}
+
+/**
+ * Makes a sample article full length: the extra sections go in before the closing section
+ * (the last subhead), then photos are placed through the text.
+ */
+function lengthen(id: number, a: Article): Article {
+  const extra = MORE[id];
+  if (!extra) return a;
+  const body = [...a.body];
+  let at = body.length;
+  body.forEach((b, i) => {
+    if (isHead(b)) at = i;
+  });
+  body.splice(at, 0, ...extra);
+  return { ...a, body: withPhotos(id, body) };
+}
+
+const SHORT: Record<number, Article> = { ...ARTICLES_A, ...ARTICLES_B };
+
 /** Sample articles. Articles from the publishing API are added here at run time (see apiArticles.ts). */
-export const ARTICLES: Record<number, Article> = { ...ARTICLES_A, ...ARTICLES_B };
+export const ARTICLES: Record<number, Article> = Object.fromEntries(
+  Object.entries(SHORT).map(([id, a]) => [id, lengthen(Number(id), a)]),
+);
 
 export const PHOTO_CREDIT = "Pexels";
 

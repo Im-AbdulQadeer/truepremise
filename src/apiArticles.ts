@@ -134,7 +134,13 @@ function toStory(a: ApiArticle, id: number): Story {
 }
 
 /** A body paragraph that starts with "## " becomes a subhead. */
-const toBlock = (p: string): Block => (p.startsWith("## ") && p.length > 3 ? { h: p.slice(3).trim() } : p);
+const IMG_LINE = /^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/;
+/** A body paragraph written as ![description](https://address) becomes a photo inside the article. */
+const toBlock = (p: string): Block => {
+  const img = IMG_LINE.exec(p);
+  if (img) return { img: img[2], alt: img[1].trim() };
+  return p.startsWith("## ") && p.length > 3 ? { h: p.slice(3).trim() } : p;
+};
 
 function toArticle(a: ApiArticle): Article {
   return {
