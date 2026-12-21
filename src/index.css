@@ -226,34 +226,26 @@ body {
   }
 }
 
-/* Headline hover: the letters themselves glow, like light inside fine glass letters.
-   A bright core with soft red edges on every letter. It is only text-shadow on the glyphs:
-   no box behind the text, no fog, no underline, no pointer circle. Letters stay sharp.
-   The three shadow layers are always present (transparent at rest) so they fade smoothly. */
+/* Headline hover: the light is inside the letters only.
+   The letter fill itself turns a soft, slightly deep light red. There is no text-shadow, no halo,
+   no fog and no box behind the text, so the edges stay crisp and the words stay fully readable.
+   The whole headline changes together with one smooth colour transition. */
 .headline {
-  /* Light mode (dark letters): the core stays dark, the edges carry a calm red light */
-  --hl-e1: rgba(225, 6, 19, 0.42);
-  --hl-e2: rgba(225, 6, 19, 0.26);
-  --hl-e3: rgba(225, 6, 19, 0.12);
+  /* Light mode: a soft red that is deep enough to read cleanly on white */
+  --hl-fill: #cf2a38;
   width: fit-content;
   max-width: 100%;
-  text-shadow:
-    0 0 0 rgba(225, 6, 19, 0),
-    0 0 0 rgba(225, 6, 19, 0),
-    0 0 0 rgba(225, 6, 19, 0);
+  text-shadow: none;
   transition:
     transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-    color 0.5s ease,
-    text-shadow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+    color 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-/* Dark mode and white headlines on photos: white core, soft red edges */
+/* Dark mode and white headlines on photos: a lighter soft red on dark ground */
 .dark .headline,
 .headline.text-white {
-  --hl-e1: rgba(255, 96, 108, 0.62);
-  --hl-e2: rgba(240, 28, 44, 0.42);
-  --hl-e3: rgba(225, 6, 19, 0.22);
+  --hl-fill: #ff5a66;
 }
-/* Clamped headlines hide overflow, so give the glow a little room at the sides */
+/* Clamped headlines hide overflow, so keep a little room at the sides and the descenders */
 .headline[class*="line-clamp"] {
   padding: 0.1em 0.25em;
   margin: -0.1em -0.25em;
@@ -263,30 +255,11 @@ body {
   .headline:hover,
   .story-link:hover .headline,
   a:hover > .headline {
-    text-shadow:
-      0 0 0.7px var(--hl-e1),
-      0 0 7px var(--hl-e2),
-      0 0 16px var(--hl-e3);
+    color: var(--hl-fill);
   }
-  /* White core in dark mode and on photos */
-  .dark .headline:hover,
-  .dark .story-link:hover .headline,
-  .dark a:hover > .headline,
-  .headline.text-white:hover,
-  .story-link:hover .headline.text-white,
-  a:hover > .headline.text-white {
-    color: #ffffff;
-  }
-}
-.dark .story-link:focus-visible .headline,
-.story-link:focus-visible .headline.text-white {
-  color: #ffffff;
 }
 .story-link:focus-visible .headline {
-  text-shadow:
-    0 0 0.7px var(--hl-e1),
-    0 0 7px var(--hl-e2),
-    0 0 16px var(--hl-e3);
+  color: var(--hl-fill);
 }
 .story-link:focus-visible {
   outline: 2px solid var(--red);

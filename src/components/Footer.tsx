@@ -10,7 +10,7 @@ const EMAIL = "contact@truepremise.tech";
 
 /** Shared look for every link row inside the three boxes. */
 const rowClass =
-  "group/row -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-1 [@media(pointer:fine)]:min-h-9 text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
+  "group/row -mx-2 flex shrink-0 min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-1 [@media(pointer:fine)]:min-h-9 text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
 
 function RowDot() {
   return (
@@ -50,7 +50,7 @@ function Box({
           {String(count).padStart(2, "0")}
         </span>
       </header>
-      <div className="relative flex flex-col">{children}</div>
+      <div className="relative flex flex-1 flex-col">{children}</div>
     </section>
   );
 }
@@ -91,9 +91,9 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           {/* Right: three boxes */}
           <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-4 items-stretch md:grid-cols-[1.7fr_1fr_1fr] lg:col-span-8">
             <Box title="Categories" count={CATEGORIES.length} className="col-span-2 md:col-span-1">
-              <ul className="grid grid-cols-2 gap-x-4">
+              <ul className="grid flex-1 auto-rows-fr grid-cols-2 gap-x-4">
                 {CATEGORIES.map((c) => (
-                  <li key={c}>
+                  <li key={c} className="flex items-center">
                     <button type="button" onClick={() => onFilter({ kind: "cat", value: c })} className={rowClass}>
                       <RowDot />
                       <span className="truncate">{c}</span>
@@ -104,9 +104,9 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
             </Box>
 
             <Box title="Regions" count={REGIONS.length}>
-              <ul className="flex flex-col">
+              <ul className="flex flex-1 flex-col">
                 {REGIONS.map((r) => (
-                  <li key={r}>
+                  <li key={r} className="flex flex-1 items-center">
                     <button type="button" onClick={() => onFilter({ kind: "region", value: r })} className={rowClass}>
                       <RowDot />
                       <span className="truncate">{r}</span>
@@ -117,9 +117,9 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
             </Box>
 
             <Box title="True Premise" count={TRUST_ORDER.length}>
-              <ul className="flex flex-col">
+              <ul className="flex flex-1 flex-col">
                 {TRUST_ORDER.map((slug) => (
-                  <li key={slug}>
+                  <li key={slug} className="flex flex-1 items-center">
                     <a href={`/${slug}`} aria-label={TRUST_PAGES[slug].title} className={rowClass}>
                       <RowDot />
                       <span className="truncate">{TRUST_PAGES[slug].short}</span>
