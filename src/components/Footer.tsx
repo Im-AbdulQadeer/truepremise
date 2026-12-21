@@ -89,7 +89,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           </div>
 
           {/* Right: three boxes */}
-          <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-4 items-start md:grid-cols-[1.7fr_1fr_1fr] lg:col-span-8">
+          <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-4 items-stretch md:grid-cols-[1.7fr_1fr_1fr] lg:col-span-8">
             <Box title="Categories" count={CATEGORIES.length} className="col-span-2 md:col-span-1">
               <ul className="grid grid-cols-2 gap-x-4">
                 {CATEGORIES.map((c) => (
@@ -131,26 +131,15 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           </div>
         </div>
 
-        {/* Line + legal row */}
-        <div className="relative z-10 mt-5 flex flex-col gap-1 border-t border-line pt-1 text-sm text-muted sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
+        {/* Line + legal row: copyright on the left, Back to top on the right */}
+        <div className="relative z-10 mt-8 flex flex-col items-start gap-3 border-t border-line pb-1 pt-4 text-sm text-muted sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <p className="text-[13px] leading-relaxed sm:text-sm">
             © 2026 True Premise International News | truepremise.tech | All rights reserved.
           </p>
-          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-0 sm:gap-y-1">
-            <a href="/about" className="inline-flex min-h-11 items-center transition hover:text-ink">About</a>
-            <a href="/privacy" className="inline-flex min-h-11 items-center transition hover:text-ink">Privacy</a>
-            <a href="/contact" className="inline-flex min-h-11 items-center transition hover:text-ink">Contact</a>
-            <a href="/terms" className="inline-flex min-h-11 items-center transition hover:text-ink">Terms</a>
-            <a href="/corrections" className="inline-flex min-h-11 items-center transition hover:text-ink">Corrections Policy</a>
-            <a href="/advertise" className="inline-flex min-h-11 items-center transition hover:text-ink">Advertise With Us</a>
-            <a
-              href="#top"
-              className="btn-pill group px-4 py-2 font-medium"
-            >
-              Back to top
-              <IconArrow className="h-4 w-4 -rotate-90 transition-transform duration-300 group-hover:-translate-y-0.5" />
-            </a>
-          </nav>
+          <a href="#top" className="btn-pill group px-4 py-2 font-medium">
+            Back to top
+            <IconArrow className="h-4 w-4 -rotate-90 transition-transform duration-300 group-hover:-translate-y-0.5" />
+          </a>
         </div>
       </div>
     </footer>
