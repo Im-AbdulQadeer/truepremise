@@ -455,17 +455,23 @@ a:hover,
   border-radius: 0;
 }
 
-/* Card box: a very light outline and a soft, calm glow. Matte glass, a little see-through.
-   Used by every story card box. The glow is a shadow, so it fades out by itself and never shows an edge. */
+/* Card box: matte glass, a little see-through, a very light outline.
+   At rest it is a clean box: no colour glow, no highlight. The soft premium light appears only on
+   hover (and on keyboard focus), fading in smoothly. The glow is a shadow, so it fades out by itself
+   and never shows an edge. */
 :root {
   --box-line: rgba(9, 9, 11, 0.07);
-  --box-glow: rgba(225, 6, 19, 0.16);
-  --box-glow-soft: rgba(225, 6, 19, 0.07);
+  --box-glow: rgba(225, 6, 19, 0.2);
+  --box-glow-soft: rgba(225, 6, 19, 0.1);
+  --box-rest: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --box-lift: rgba(255, 255, 255, 0.82);
 }
 .dark {
   --box-line: rgba(255, 255, 255, 0.09);
-  --box-glow: rgba(225, 6, 19, 0.26);
-  --box-glow-soft: rgba(225, 6, 19, 0.1);
+  --box-glow: rgba(225, 6, 19, 0.3);
+  --box-glow-soft: rgba(225, 6, 19, 0.14);
+  --box-rest: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --box-lift: rgba(255, 255, 255, 0.075);
 }
 @layer components {
   .card-box {
@@ -475,12 +481,12 @@ a:hover,
     backdrop-filter: blur(14px) saturate(140%);
     box-shadow:
       inset 0 1px 0 var(--panel-edge),
-      0 22px 50px -30px var(--box-glow),
-      0 0 34px -14px var(--box-glow-soft);
+      var(--box-rest);
     transition:
       transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-      border-color 0.4s,
-      box-shadow 0.5s;
+      background-color 0.5s ease,
+      border-color 0.5s ease,
+      box-shadow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   /* Cards that carry a photo as their background keep the photo; only the outline and glow apply */
   .card-box-photo {
@@ -488,24 +494,38 @@ a:hover,
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  /* Cards on the always-dark panel */
+  /* Cards on the always-dark panel: clean dark boxes at rest */
   .card-box-dark {
     --box-line: rgba(255, 255, 255, 0.1);
+    --box-lift: rgba(255, 255, 255, 0.08);
     background-color: rgba(255, 255, 255, 0.045);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      0 22px 50px -30px rgba(225, 6, 19, 0.34),
-      0 0 34px -14px rgba(225, 6, 19, 0.14);
+      0 1px 2px rgba(0, 0, 0, 0.35);
   }
+  /* The light: hover for a mouse, focus for the keyboard. Phones never show it at rest. */
   @media (hover: hover) and (pointer: fine) {
-    .card-box:not(.card-static):hover {
-      transform: translateY(-3px);
+    .card-box:hover {
+      background-color: var(--box-lift);
       border-color: rgba(225, 6, 19, 0.3);
       box-shadow:
         inset 0 1px 0 var(--panel-edge),
-        0 28px 60px -28px rgba(225, 6, 19, 0.36),
-        0 0 44px -10px rgba(225, 6, 19, 0.16);
+        0 28px 60px -28px var(--box-glow),
+        0 0 44px -10px var(--box-glow-soft);
     }
+    .card-box-photo:hover {
+      background-color: #000;
+    }
+    .card-box:not(.card-static):hover {
+      transform: translateY(-3px);
+    }
+  }
+  .card-box:focus-visible {
+    border-color: rgba(225, 6, 19, 0.3);
+    box-shadow:
+      inset 0 1px 0 var(--panel-edge),
+      0 28px 60px -28px var(--box-glow),
+      0 0 44px -10px var(--box-glow-soft);
   }
 }
 @media (max-width: 767px) {
@@ -513,6 +533,57 @@ a:hover,
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* Corner light inside a box: invisible at rest, fades in only while the box is hovered or focused.
+   Put it on a decorative element inside a parent that has the class "light-host". */
+.light-spot {
+  opacity: 0;
+  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .light-host:hover > .light-spot,
+  .light-host:hover .light-spot {
+    opacity: 1;
+  }
+}
+.light-host:focus-within .light-spot {
+  opacity: 1;
+}
+
+/* Footer top line: one thin line across the full width, red tinted and brightest in the middle,
+   with a very soft red glow falling just below it. Works in light and dark mode. */
+.footer-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(225, 6, 19, 0.34) 0%,
+    rgba(225, 6, 19, 0.62) 18%,
+    rgba(255, 74, 86, 0.95) 50%,
+    rgba(225, 6, 19, 0.62) 82%,
+    rgba(225, 6, 19, 0.34) 100%
+  );
+}
+.footer-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 22px;
+  background:
+    radial-gradient(60% 100% at 50% 0%, rgba(225, 6, 19, 0.2), transparent 75%),
+    linear-gradient(to bottom, rgba(225, 6, 19, 0.07), transparent);
+}
+.dark .footer-line::after {
+  background:
+    radial-gradient(60% 100% at 50% 0%, rgba(225, 6, 19, 0.3), transparent 75%),
+    linear-gradient(to bottom, rgba(225, 6, 19, 0.1), transparent);
+}
+
+/* Sideways card row (Health and Environment, related articles) */
+.rail-track {
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .card-glow {

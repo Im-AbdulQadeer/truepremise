@@ -36,13 +36,13 @@ function Box({
     <section
       aria-label={title}
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-white/45 px-5 pb-2.5 pt-5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.05] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] sm:px-6 sm:pb-3 sm:pt-6",
+        "light-host relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-white/45 px-5 pb-2.5 pt-5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.05] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] sm:px-6 sm:pb-3 sm:pt-6",
         className,
       )}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-red/[0.10] blur-3xl dark:bg-red/[0.14]"
+        className="light-spot pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-red/[0.10] blur-3xl dark:bg-red/[0.14]"
       />
       <header className="relative mb-2 flex items-center justify-between gap-3 border-b border-line pb-3">
         <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-red">{title}</h4>
@@ -61,6 +61,9 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
       id="footer"
       className="relative mt-20 overflow-hidden bg-[#fafafa]/80 text-ink backdrop-blur-xl dark:bg-[#030304]/80 sm:mt-28"
     >
+      {/* Top line: a thin full width divider at the very start of the footer, with a soft red tint */}
+      <div aria-hidden className="footer-line pointer-events-none absolute inset-x-0 top-0 z-20" />
+
       {/* ambient glow */}
       <div className="pointer-events-none absolute -top-40 left-1/2 hidden h-72 w-[700px] sm:block max-w-full -translate-x-1/2 rounded-full bg-red/[0.10] blur-[120px] dark:bg-red/20" />
 

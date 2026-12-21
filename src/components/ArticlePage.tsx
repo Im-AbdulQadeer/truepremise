@@ -2,14 +2,13 @@ import { useMemo, type ReactNode, type SVGProps } from "react";
 import { API_ARTICLES } from "../apiArticles";
 import { ARTICLES, PUBLISHER, relatedTo, type Article, type Block } from "../articles";
 import { CATEGORIES, REGIONS, byId, photo, type Story } from "../data";
-import { categoryHref, regionHref } from "../router";
+import { articlePath, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import { agoFromDate } from "../utils/ago";
 import type { Filter } from "./Header";
-import { CardTile, IconArrow, IconChevron, IconClock, IconUpRight, Img, Kicker, PublisherMark, Reveal, SectionHeader } from "./ui";
-import { Words } from "./Words";
-
-const CONTACT_EMAIL = "contact@truepremise.tech";
+import { RailButtons, RailTrack, useRail } from "./Rail";
+import { ShareBox } from "./ShareBox";
+import { CardTile, IconArrow, IconChevron, IconClock, Img, Kicker, PublisherMark, Reveal, SectionHeader } from "./ui";
 
 /* ---------- Icons (utility icons are stroked) ---------- */
 type IP = SVGProps<SVGSVGElement>;
@@ -29,12 +28,6 @@ const stroke = (p: IP): IP => ({
 const IconBolt = (p: IP) => (
   <svg {...stroke(p)}>
     <path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z" />
-  </svg>
-);
-const IconShield = (p: IP) => (
-  <svg {...stroke(p)}>
-    <path d="M12 3 4.5 6v5.5c0 4.5 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5 7.5-9.5V6L12 3Z" />
-    <path d="m9 12 2.2 2.2L15.5 10" />
   </svg>
 );
 const IconTag = (p: IP) => (
@@ -135,9 +128,9 @@ function KeyPoints({ points }: { points: string[] }) {
   return (
     <aside
       aria-label="Key points"
-      className="relative overflow-hidden rounded-[28px] border border-line glass p-5 shadow-[0_30px_80px_-50px_rgba(0,0,0,0.5)] sm:p-7"
+      className="light-host relative overflow-hidden rounded-[28px] border border-line glass p-5 sm:p-7"
     >
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-red/20 blur-3xl" />
+      <div aria-hidden className="light-spot pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-red/20 blur-3xl" />
       <div className="relative flex items-center gap-3">
         <span className="grid h-9 w-9 place-items-center rounded-xl bg-red text-white shadow-[0_10px_24px_-10px_rgba(225,6,19,0.9)]">
           <IconBolt className="h-[18px] w-[18px]" />
@@ -207,9 +200,9 @@ function Body({ blocks }: { blocks: Block[] }) {
         return (
           <figure
             key={i}
-            className="relative my-9 overflow-hidden rounded-[28px] border border-line glass p-6 sm:my-11 sm:p-9"
+            className="light-host relative my-9 overflow-hidden rounded-[28px] border border-line glass p-6 sm:my-11 sm:p-9"
           >
-            <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-red/15 blur-3xl" />
+            <div aria-hidden className="light-spot pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-red/15 blur-3xl" />
             <span aria-hidden className="relative block font-serif text-[56px] font-semibold leading-[0.6] text-red">
               “
             </span>
@@ -224,55 +217,21 @@ function Body({ blocks }: { blocks: Block[] }) {
   );
 }
 
-/** Who publishes the article: always True Premise, with our own small logo. */
-function PublisherNote() {
+/** Related articles: one row of cards that scrolls sideways. The round arrows sit at the top right. */
+function RelatedRail({ items }: { items: Story[] }) {
+  const rail = useRail();
   return (
-    <section
-      aria-label="About True Premise"
-      className="relative overflow-hidden rounded-[28px] border border-line glass p-5 sm:p-7"
-    >
-      <div aria-hidden className="pointer-events-none absolute -bottom-20 -right-16 h-52 w-52 rounded-full bg-red/10 blur-3xl" />
-      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-        <PublisherMark className="h-14 w-14 sm:h-16 sm:w-16" />
-        <div className="min-w-0 flex-1">
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted">Published by</p>
-          <h3 className="mt-1.5 font-serif text-2xl font-semibold tracking-tight text-ink">{PUBLISHER}</h3>
-          <p className="mt-2 max-w-xl text-[15px] leading-[1.7] text-muted">
-            Every article on this site is written, checked and published by our own newsroom.
-          </p>
-        </div>
-        <a href="/about" className="btn-pill group h-11 shrink-0 self-start px-5 sm:self-center">
-          About us
-          <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-        </a>
-      </div>
-    </section>
-  );
-}
-
-function Correction({ story }: { story: Story }) {
-  const subject = encodeURIComponent(`Correction request: ${story.title}`);
-  return (
-    <section
-      aria-label="Corrections"
-      className="relative flex flex-col gap-4 rounded-[24px] border border-line bg-surface-2/60 p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6"
-    >
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line glass text-ink">
-        <IconShield className="h-5 w-5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <h3 className="font-serif text-xl font-semibold tracking-tight text-ink">Corrections</h3>
-        <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">
-          We fix mistakes fast and say so here. No corrections have been made to this article. If you spot an error, tell us.
-        </p>
-      </div>
-      <a
-        href={`mailto:${CONTACT_EMAIL}?subject=${subject}`}
-        className="btn-pill group h-11 shrink-0 px-5"
-      >
-        Report an error
-        <IconUpRight className="h-4 w-4 transition duration-300 group-hover:-translate-y-px group-hover:translate-x-px" />
-      </a>
+    <section aria-label="Related articles" className="mt-20 sm:mt-28">
+      <Reveal>
+        <SectionHeader eyebrow="Keep reading" title="Related articles" aside={<RailButtons rail={rail} label="related articles" />} />
+      </Reveal>
+      <Reveal>
+        <RailTrack rail={rail} label="Related articles" itemClassName="w-[80%] sm:w-[46%] lg:w-[30%]">
+          {items.map((s) => (
+            <CardTile key={s.id} s={s} ratio="wide" />
+          ))}
+        </RailTrack>
+      </Reveal>
     </section>
   );
 }
@@ -282,7 +241,7 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
   const story = byId(id);
   const article = ARTICLES[id] ?? API_ARTICLES[id] ?? fallbackArticle(story);
   const t = useMemo(() => stamps(story), [story]);
-  const related = useMemo(() => relatedTo(story, 3), [story]);
+  const related = useMemo(() => relatedTo(story, 6), [story]);
 
   return (
     <article id="top" className="page-in mx-auto max-w-[1100px] px-3 pb-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
@@ -304,8 +263,9 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
           </a>
         </div>
 
-        <h1 className="headline mt-5 text-balance font-serif text-[34px] font-semibold leading-[1.05] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[60px]">
-          <Words text={story.title} />
+        {/* Plain headline: no hover lines, no underline, nothing under the words */}
+        <h1 className="mt-5 text-balance font-serif text-[34px] font-semibold leading-[1.05] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[60px]">
+          {story.title}
         </h1>
         <p className="mt-5 max-w-3xl text-pretty text-[18px] leading-[1.6] text-muted sm:mt-6 sm:text-[21px]">{story.dek}</p>
       </header>
@@ -369,8 +329,13 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
         {article.points.length > 0 && <KeyPoints points={article.points} />}
         <Body blocks={article.body} />
 
+        {/* social share box */}
+        <div className="mt-11 sm:mt-12">
+          <ShareBox title={story.title} path={articlePath(story)} />
+        </div>
+
         {/* tags */}
-        <div className="mt-11 flex flex-wrap items-center gap-2.5 sm:mt-12">
+        <div className="mt-8 flex flex-wrap items-center gap-2.5 sm:mt-10">
           <span className="mr-1 inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted">
             <IconTag className="h-4 w-4" /> Tags
           </span>
@@ -388,26 +353,10 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
             );
           })}
         </div>
-
-        <div className="mt-8 space-y-4 sm:mt-10 sm:space-y-5">
-          <PublisherNote />
-          <Correction story={story} />
-        </div>
       </div>
 
-      {/* related */}
-      <section aria-label="Related articles" className="mt-20 sm:mt-28">
-        <Reveal>
-          <SectionHeader eyebrow="Keep reading" title="Related articles" />
-        </Reveal>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {related.map((s, i) => (
-            <Reveal key={s.id} delay={i * 80} className="h-full">
-              <CardTile s={s} ratio="wide" />
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {/* related: a row that scrolls sideways, with arrows at the top right */}
+      <RelatedRail key={story.id} items={related} />
     </article>
   );
 }

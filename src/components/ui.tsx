@@ -359,20 +359,30 @@ export function SectionHeader({
   title,
   action,
   onAction,
+  aside,
   className,
 }: {
   eyebrow?: string;
   title: string;
   action?: string;
   onAction?: () => void;
+  /** Extra controls at the top right of the header (for example the sideways scroll arrows). */
+  aside?: ReactNode;
   className?: string;
 }) {
   return (
-    <div className={cn("mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:gap-4", className)}>
+    <div
+      className={cn(
+        "mb-6 flex gap-4 sm:mb-8",
+        aside ? "items-end justify-between" : "flex-col sm:flex-row sm:items-end sm:justify-between",
+        className,
+      )}
+    >
       <div>
         <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h2>
         {eyebrow && <Kicker className="mt-3 sm:mt-3.5">{eyebrow}</Kicker>}
       </div>
+      {aside}
       {action && (
         <button onClick={onAction} className="btn-pill group shrink-0 self-start sm:self-auto">
           {action}
@@ -615,6 +625,7 @@ export function CardTile({
   dek = false,
   eager = false,
   className,
+  photoClassName,
 }: {
   s: Story;
   ratio?: "tall" | "wide" | "fill";
@@ -623,6 +634,8 @@ export function CardTile({
   dek?: boolean;
   eager?: boolean;
   className?: string;
+  /** Overrides the photo shape (for example a taller photo in a staggered row). */
+  photoClassName?: string;
 }) {
   const dark = tone === "dark";
   const fill = ratio === "fill";
@@ -643,7 +656,7 @@ export function CardTile({
           alt=""
           eager={eager}
           sizes={ratio === "tall" ? "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"}
-          className={fill ? "absolute inset-0" : ratio === "tall" ? "aspect-[4/3] sm:aspect-[4/5]" : "aspect-[16/10]"}
+          className={cn(fill ? "absolute inset-0" : ratio === "tall" ? "aspect-[4/3] sm:aspect-[4/5]" : "aspect-[16/10]", photoClassName)}
           imgClassName="transition-transform duration-[1200ms] ease-out md:group-hover:scale-[1.05]"
         />
         <Chip solid to={categoryHref(s.cat)} className="absolute left-3 top-3 z-10 shadow-[0_8px_20px_-8px_rgba(225,6,19,0.9)]">

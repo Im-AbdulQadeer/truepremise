@@ -1,5 +1,6 @@
-import { byId, type Category, type Story } from "../data";
+import { byId, inCat, type Category, type Story } from "../data";
 import type { Filter } from "./Header";
+import { RailButtons, RailTrack, useRail } from "./Rail";
 import { CardTile, IconArrow, Kicker, NewsCard, Reveal, SectionHeader, StoryRow } from "./ui";
 
 type OnFilter = (f: Filter) => void;
@@ -116,16 +117,28 @@ export function EconomySection({ onFilter }: { onFilter: OnFilter }) {
   );
 }
 
-/* ---------- 3. Technology & Science (dark panel): four cards in a row ---------- */
+/* ---------- 3. Technology & Science (dark panel): staggered cards, up and down ----------
+   The first card is the tallest. The others sit at different heights: some pushed down, some
+   held up, and every photo has its own height, so the row reads like a skyline, not a straight line.
+   Phones show one column (no offset); tablets show two columns with the right one dropped;
+   desktops show all four staggered. */
+const STAGGER = [
+  { wrap: "", photo: "aspect-[4/3] sm:aspect-[4/5] lg:aspect-[10/14]" },
+  { wrap: "sm:mt-12 lg:mt-16", photo: "aspect-[4/3] sm:aspect-[4/4.4] lg:aspect-[10/11]" },
+  { wrap: "lg:mt-5", photo: "aspect-[4/3] sm:aspect-[4/5] lg:aspect-[10/12.6]" },
+  { wrap: "sm:mt-12 lg:mt-24", photo: "aspect-[4/3] sm:aspect-[4/4.4] lg:aspect-[10/10]" },
+];
+
 export function FrontierSection({ onFilter }: { onFilter: OnFilter }) {
   const items = ids(16, 17, 18, 4);
   return (
     <section id="sec-technology" className={SECTION}>
       <Reveal>
-        <div className="relative isolate overflow-hidden rounded-[32px] bg-[#050506]/90 p-4 text-white backdrop-blur-xl sm:rounded-[40px] sm:p-8 lg:p-12">
-          <div className="absolute -left-32 -top-32 -z-10 h-[420px] w-[420px] rounded-full bg-red/25 blur-[120px]" />
-          <div className="absolute -bottom-40 right-0 -z-10 h-[420px] w-[520px] rounded-full bg-white/10 blur-[140px]" />
-          <div className="mb-8 flex flex-col justify-between gap-5 px-1 sm:flex-row sm:items-end">
+        <div className="light-host relative isolate overflow-hidden rounded-[32px] bg-[#050506]/90 p-4 text-white backdrop-blur-xl sm:rounded-[40px] sm:p-8 lg:p-12">
+          {/* the light behind the panel appears only on hover */}
+          <div aria-hidden className="light-spot absolute -left-32 -top-32 -z-10 h-[420px] w-[420px] rounded-full bg-red/25 blur-[120px]" />
+          <div aria-hidden className="light-spot absolute -bottom-40 right-0 -z-10 h-[420px] w-[520px] rounded-full bg-white/10 blur-[140px]" />
+          <div className="mb-8 flex flex-col justify-between gap-5 px-1 sm:flex-row sm:items-end lg:mb-10">
             <div>
               <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-5xl">
                 What's <span className="italic text-silver-grad">new</span> in tech and science
@@ -141,10 +154,10 @@ export function FrontierSection({ onFilter }: { onFilter: OnFilter }) {
               </button>
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {items.map((s, i) => (
-              <Reveal key={s.id} delay={i * 80} className="h-full">
-                <CardTile s={s} ratio="tall" tone="dark" />
+              <Reveal key={s.id} delay={i * 80} className={STAGGER[i % STAGGER.length].wrap}>
+                <CardTile s={s} ratio="tall" tone="dark" photoClassName={STAGGER[i % STAGGER.length].photo} />
               </Reveal>
             ))}
           </div>
@@ -181,32 +194,42 @@ export function SecuritySection({ onFilter }: { onFilter: OnFilter }) {
   );
 }
 
-/* ---------- 5. Health & Environment: four cards in a row ---------- */
+/* ---------- 5. Health & Environment: one row of cards that scrolls sideways ----------
+   Round left and right arrows sit at the top right of the section and scroll the row.
+   The photos are only a little shorter than before. */
 export function RailSection({ onFilter }: { onFilter: OnFilter }) {
-  const items = ids(7, 2, 19, 14);
+  const rail = useRail();
+  const first = ids(7, 2, 19, 14);
+  const more = inCat("Health", "Environment")
+    .filter((s) => !first.some((f) => f.id === s.id))
+    .sort((a, b) => a.mins - b.mins);
+  const items = [...first, ...more].slice(0, 8);
   return (
     <section id="sec-health" className={SECTION}>
-      <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
+      <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">Health and the planet</h2>
           <Kicker className="mt-3 sm:mt-3.5">Health & Environment</Kicker>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => onFilter({ kind: "cat", value: "Health" })} className="btn-pill px-4 py-2.5">
-            Health
-          </button>
-          <button onClick={() => onFilter({ kind: "cat", value: "Environment" })} className="btn-pill px-4 py-2.5">
-            Environment
-          </button>
+        <div className="flex items-center justify-between gap-3 sm:justify-end sm:gap-4">
+          <div className="flex items-center gap-2">
+            <button onClick={() => onFilter({ kind: "cat", value: "Health" })} className="btn-pill px-4 py-2.5">
+              Health
+            </button>
+            <button onClick={() => onFilter({ kind: "cat", value: "Environment" })} className="btn-pill px-4 py-2.5">
+              Environment
+            </button>
+          </div>
+          <RailButtons rail={rail} label="Health and Environment stories" />
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-        {items.map((s, i) => (
-          <Reveal key={s.id} delay={i * 80} className="h-full">
-            <CardTile s={s} ratio="wide" dek />
-          </Reveal>
-        ))}
-      </div>
+      <Reveal>
+        <RailTrack rail={rail} label="Health and Environment stories" itemClassName="w-[80%] sm:w-[46%] lg:w-[23.5%]">
+          {items.map((s) => (
+            <CardTile key={s.id} s={s} ratio="wide" dek photoClassName="aspect-[16/9]" />
+          ))}
+        </RailTrack>
+      </Reveal>
     </section>
   );
 }
