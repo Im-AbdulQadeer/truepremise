@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type SVGProps } from "react";
 import { photo, timeAgo, type Story } from "../data";
-import { initials } from "../articles";
+import { initials } from "../utils/initials";
 import { articleHref, authorHref, categoryHref, navigate } from "../router";
 import { cn } from "../utils/cn";
 import { LogoMark } from "./Logo";
@@ -96,49 +96,86 @@ export const IconCheck = (p: IP) => (
 );
 
 /* ---------- Progressive image ---------- */
+
+/**
+ * Builds a responsive srcset from one of our photo() URLs (the width and height are in the URL),
+ * so a phone downloads a small file and a desktop downloads a large one. The crop ratio never changes.
+ */
+function responsive(src: string): { src: string; srcSet?: string } {
+  const m = src.match(/^(.*[?&])w=(\d+)&h=(\d+)(.*)$/);
+  if (!m) return { src };
+  const [, head, ws, hs, tail] = m;
+  const w = Number(ws);
+  const h = Number(hs);
+  const widths = [0.4, 0.6, 0.8, 1].map((f) => Math.round(w * f)).filter((x) => x >= 160);
+  if (widths.length < 2) return { src };
+  const set = widths.map((x) => `${head}w=${x}&h=${Math.round((x * h) / w)}${tail} ${x}w`).join(", ");
+  return { src, srcSet: set };
+}
+
 export function Img({
   src,
   alt,
   className,
   eager = false,
   imgClassName,
+  sizes = "(min-width: 1024px) 50vw, 100vw",
+  phoneSrc,
 }: {
   src: string;
   alt: string;
   className?: string;
   eager?: boolean;
   imgClassName?: string;
+  /** Tells the browser how wide the photo is shown, so it can pick the right file. */
+  sizes?: string;
+  /** Optional portrait crop used on phones (below 640px), for tall boxes. */
+  phoneSrc?: string;
 }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
+  const main = responsive(src);
+  const phone = phoneSrc ? responsive(phoneSrc) : null;
 
   useEffect(() => {
     if (ref.current?.complete && ref.current.naturalWidth > 0) setLoaded(true);
   }, []);
 
+  const img = (
+    <img
+      ref={ref}
+      src={main.src}
+      srcSet={phone ? undefined : main.srcSet}
+      sizes={phone || !main.srcSet ? undefined : sizes}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      fetchPriority={eager ? "high" : "auto"}
+      onLoad={() => setLoaded(true)}
+      onError={() => setFailed(true)}
+      className={cn(
+        "absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out",
+        loaded ? "opacity-100" : "opacity-0",
+        imgClassName,
+      )}
+    />
+  );
+
   return (
-    <div className={cn("skeleton relative overflow-hidden bg-[#0c0c0f]", className)}>
+    <div className={cn("skeleton relative overflow-hidden bg-[#0c0c0f]", loaded && "is-loaded", className)}>
       {failed ? (
         <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_30%_20%,rgba(225,6,19,0.35),transparent_55%),#0a0a0c]">
           <LogoMark className="h-1/3 max-h-24 opacity-70" />
         </div>
+      ) : phone ? (
+        <picture>
+          <source media="(max-width: 639px)" srcSet={phone.srcSet ?? phone.src} sizes="100vw" />
+          <source srcSet={main.srcSet ?? main.src} sizes={sizes} />
+          {img}
+        </picture>
       ) : (
-        <img
-          ref={ref}
-          src={src}
-          alt={alt}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          fetchPriority={eager ? "high" : "auto"}
-          onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
-          className={cn(
-            "absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out",
-            loaded ? "opacity-100" : "opacity-0",
-            imgClassName,
-          )}
-        />
+        img
       )}
     </div>
   );
@@ -396,8 +433,9 @@ export function NewsCard({
         src={photo(s.img, feature ? 1100 : row ? 640 : 760, feature ? 900 : row ? 360 : 640)}
         alt=""
         eager={eager}
+        sizes={feature ? "(min-width: 1024px) 66vw, 100vw" : row ? "(min-width: 1024px) 420px, 100vw" : "(min-width: 1024px) 50vw, 100vw"}
         className="absolute inset-0"
-        imgClassName="transition-transform duration-[1200ms] ease-out group-hover:scale-[1.07]"
+        imgClassName="transition-transform duration-[1200ms] ease-out md:group-hover:scale-[1.07]"
       />
       <div
         aria-hidden

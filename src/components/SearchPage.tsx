@@ -8,7 +8,7 @@ import { Masthead, Stat, StoryList } from "./StoryList";
 import { IconArrow, IconClose, IconSearch, Kicker } from "./ui";
 
 const chip =
-  "group inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 py-1.5 pl-3.5 pr-3 text-[13px] font-medium text-ink backdrop-blur-xl transition duration-300 hover:-translate-y-px hover:border-red/50";
+  "group inline-flex items-center gap-2 min-h-11 rounded-full border border-line bg-surface/60 py-1.5 pl-3.5 pr-3 text-[13px] font-medium text-ink backdrop-blur-xl transition duration-300 hover:-translate-y-px hover:border-red/50";
 
 /** The page opened by pressing Enter in the search box, or by /search?q=word. */
 export function SearchPage({ q }: { q: string }) {
@@ -102,7 +102,7 @@ export function SearchPage({ q }: { q: string }) {
               aria-label="Search True Premise"
               enterKeyHint="search"
               autoComplete="off"
-              className="bare-input min-w-0 flex-1 appearance-none border-0 bg-transparent py-1.5 text-base text-ink placeholder:text-muted sm:text-lg"
+              className="bare-input min-w-0 flex-1 appearance-none border-0 bg-transparent py-2.5 text-base text-ink placeholder:text-muted sm:text-lg"
             />
             {draft && (
               <button
@@ -112,7 +112,7 @@ export function SearchPage({ q }: { q: string }) {
                   inputRef.current?.focus();
                 }}
                 aria-label="Clear search"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-transparent text-muted transition hover:bg-red hover:text-white"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-transparent text-muted transition active:bg-red active:text-white md:hover:bg-red md:hover:text-white"
               >
                 <IconClose className="h-4 w-4" />
               </button>

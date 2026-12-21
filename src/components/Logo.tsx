@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import { cn } from "../utils/cn";
 
 export function LogoMark({ className }: { className?: string }) {
@@ -101,15 +101,42 @@ export function Logo({ className, size = "md", stacked = false }: LogoProps) {
 
 /**
  * Original brand logo, used as-is (never redrawn or recoloured).
- * public/logo-dark-transparent.png  -> dark theme (white lettering)
- * public/logo-light-transparent.png -> light theme (black lettering)
- * Both files have a real transparent background, so the logo sits directly on the
- * header and footer surface with no box, no blend modes and no backdrop.
- * We only CROP the empty padding of the 1774px wide canvas; proportions stay exact.
+ * Two real transparent files, one per theme (white lettering on dark, black lettering on light).
+ * They are the same artwork as logo-dark-transparent.png and logo-light-transparent.png, only
+ * scaled down in proportion and saved as WebP (480 and 720 pixels wide), so the header logo is
+ * about 25 KB instead of 330 KB and still sharp on 3x phone screens.
+ * We only CROP the empty padding of the canvas; proportions stay exact.
+ *
+ * Only the logo of the active theme is downloaded. The other one is fetched quietly when the
+ * browser is idle, so switching theme later is instant.
  */
-const LOGO_BASE = "./";
+const LOGO_BASE = "/";
+const logoSet = (theme: "dark" | "light") =>
+  `${LOGO_BASE}logo-${theme}-transparent-480.webp 480w, ${LOGO_BASE}logo-${theme}-transparent-720.webp 720w`;
+/** Displayed width of the logo image at each screen size (header). */
+const LOGO_SIZES = "(min-width: 1280px) 260px, (min-width: 768px) 220px, (min-width: 640px) 200px, 160px";
 
-export function BrandLogo({ className }: { className?: string }) {
+let warmed = false;
+function warmOtherLogo() {
+  if (warmed || typeof window === "undefined") return;
+  warmed = true;
+  const go = () => {
+    const other = document.documentElement.classList.contains("dark") ? "light" : "dark";
+    const im = new Image();
+    im.sizes = LOGO_SIZES;
+    im.srcset = logoSet(other);
+    im.src = `${LOGO_BASE}logo-${other}-transparent-480.webp`;
+  };
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 5000 });
+  else window.setTimeout(go, 3000);
+}
+
+export function BrandLogo({ className, priority = false, sizes = LOGO_SIZES }: { className?: string; priority?: boolean; sizes?: string }) {
+  useEffect(() => {
+    warmOtherLogo();
+  }, []);
+  const isDark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
   const crop = "pointer-events-none absolute left-[-7.643%] top-[-11.11%] w-[113%] max-w-none select-none";
   return (
     <span
@@ -118,19 +145,27 @@ export function BrandLogo({ className }: { className?: string }) {
       className={cn("relative block aspect-[1570/360] shrink-0 overflow-hidden bg-transparent", className)}
     >
       <img
-        src={`${LOGO_BASE}logo-dark-transparent.png`}
+        src={`${LOGO_BASE}logo-dark-transparent-480.webp`}
+        srcSet={logoSet("dark")}
+        sizes={sizes}
         alt=""
         width={1774}
         height={443}
+        loading={priority && isDark ? "eager" : "lazy"}
+        fetchPriority={priority && isDark ? "high" : "auto"}
         decoding="async"
         draggable={false}
         className={cn(crop, "hidden dark:block")}
       />
       <img
-        src={`${LOGO_BASE}logo-light-transparent.png`}
+        src={`${LOGO_BASE}logo-light-transparent-480.webp`}
+        srcSet={logoSet("light")}
+        sizes={sizes}
         alt=""
         width={1774}
         height={444}
+        loading={priority && !isDark ? "eager" : "lazy"}
+        fetchPriority={priority && !isDark ? "high" : "auto"}
         decoding="async"
         draggable={false}
         className={cn(crop, "block dark:hidden")}

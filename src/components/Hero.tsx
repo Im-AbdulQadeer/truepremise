@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { byId, photo, timeAgo } from "../data";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
@@ -10,6 +10,14 @@ const TOP_IDS = [2, 3, 5, 6];
 export function Hero() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  /** Slides whose photo may load: the first one now, the next one only when it is about to show. */
+  const [ready, setReady] = useState<number[]>([0]);
+  useEffect(() => {
+    setReady((r) => {
+      const next = (i + 1) % HERO_IDS.length;
+      return r.includes(i) && r.includes(next) ? r : [...new Set([...r, i, next])];
+    });
+  }, [i]);
 
   return (
     <section id="top" className="mx-auto max-w-[1400px] px-3 pt-4 sm:px-6 sm:pt-6 lg:px-8">
@@ -33,13 +41,19 @@ export function Hero() {
                     active ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0",
                   )}
                 >
-                  <Img
-                    src={photo(s.img, 1400, 1000)}
-                    alt={s.title}
-                    eager={idx === 0}
-                    className="absolute inset-0"
-                    imgClassName={active ? "kenburns" : ""}
-                  />
+                  {ready.includes(idx) ? (
+                    <Img
+                      src={photo(s.img, 1400, 1000)}
+                      phoneSrc={photo(s.img, 720, 1120)}
+                      sizes="(min-width: 1024px) 66vw, 100vw"
+                      alt={s.title}
+                      eager={idx === 0}
+                      className="absolute inset-0"
+                      imgClassName={active ? "kenburns" : ""}
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-[#0c0c0f]" />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/5" />
                   <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
 
@@ -81,13 +95,13 @@ export function Hero() {
             </div>
 
             {/* slide controls */}
-            <div className="absolute inset-x-5 bottom-5 z-20 flex gap-2 sm:inset-x-9 sm:bottom-8 lg:inset-x-12">
+            <div className="absolute inset-x-5 bottom-5 z-20 flex gap-2 max-sm:bottom-0 sm:inset-x-9 sm:bottom-8 lg:inset-x-12">
               {HERO_IDS.map((id, idx) => (
                 <button
                   key={id}
                   onClick={() => setI(idx)}
                   aria-label={`Show story ${idx + 1}`}
-                  className="group/bar flex-1 text-left"
+                  className="group/bar flex-1 text-left max-sm:py-5"
                 >
                   <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/25">
                     <span

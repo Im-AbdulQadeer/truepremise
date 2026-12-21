@@ -22,13 +22,15 @@ export function Regions({ onFilter }: { onFilter: (f: Filter) => void }) {
                 onFocus={() => setActive(i)}
                 onClick={() => onFilter({ kind: "region", value: r })}
                 className={cn(
-                  "group relative h-52 overflow-hidden rounded-[26px] text-left text-white transition-[flex-grow] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] sm:h-64 lg:h-auto lg:min-w-0 lg:basis-0",
+                  "group relative h-52 overflow-hidden rounded-[26px] bg-[#0c0c0f] text-left text-white transition-[flex-grow] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] sm:h-64 lg:h-auto lg:min-w-0 lg:basis-0",
                   on ? "lg:grow-[4]" : "lg:grow-[1]",
                 )}
                 aria-label={`${r} news`}
               >
                 <img
-                  src={photo(meta.img, 800, 960)}
+                  src={photo(meta.img, 640, 768)}
+                  srcSet={[320, 480, 640, 800].map((w) => `${photo(meta.img, w, Math.round(w * 1.2))} ${w}w`).join(", ")}
+                  sizes="(min-width: 1024px) 40vw, 50vw"
                   alt=""
                   loading="lazy"
                   decoding="async"

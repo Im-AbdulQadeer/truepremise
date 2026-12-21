@@ -173,7 +173,7 @@ function LiveBadge({ className }: { className?: string }) {
 }
 
 function Breadcrumb() {
-  const link = "rounded-full px-2.5 py-1.5 font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:text-ink";
+  const link = "tap rounded-full px-2.5 py-2 font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:text-ink";
   return (
     <nav aria-label="Breadcrumb" className="max-w-full">
       <ol className="inline-flex max-w-full items-center gap-0.5 rounded-full border border-line bg-glass px-2 py-1 text-[12.5px] backdrop-blur-xl sm:text-[13px]">

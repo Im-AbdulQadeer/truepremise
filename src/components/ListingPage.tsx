@@ -28,7 +28,7 @@ function NavPill({ href, active, tone = "ink", children }: { href: string; activ
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative inline-flex h-9 shrink-0 select-none items-center gap-2 rounded-full px-4 text-[13px] font-medium tracking-[0.005em] ring-1 ring-inset transition-all duration-300 ease-out active:scale-[0.97] sm:h-[38px]",
+        "relative inline-flex h-11 shrink-0 select-none items-center gap-2 rounded-full px-4 text-[13px] font-medium tracking-[0.005em] ring-1 ring-inset transition-all duration-300 ease-out active:scale-[0.97] sm:h-[38px]",
         active
           ? tone === "red"
             ? "bg-gradient-to-b from-[#f01a28] to-[#b8000d] text-white shadow-[0_10px_24px_-10px_rgba(225,6,19,0.9),inset_0_1px_0_rgba(255,255,255,0.28)] ring-red/80"
@@ -85,7 +85,7 @@ export function Crumbs({ name }: { name: string }) {
         <li className="shrink-0">
           <a
             href="/"
-            className="rounded-full px-2.5 py-1.5 font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:text-ink"
+            className="tap rounded-full px-2.5 py-2 font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:text-ink"
           >
             Home
           </a>
@@ -169,7 +169,7 @@ function Masthead({ target, stories }: { target: ListingTarget; stories: Story[]
                 <a
                   key={k}
                   href={isCat ? regionHref(k as Region) : categoryHref(k as Category)}
-                  className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 py-1.5 pl-3.5 pr-2.5 text-[13px] font-medium text-ink backdrop-blur-xl transition duration-300 hover:-translate-y-px hover:border-red/50"
+                  className="group inline-flex items-center gap-2 min-h-11 rounded-full border border-line bg-surface/60 py-1.5 pl-3.5 pr-2.5 text-[13px] font-medium text-ink backdrop-blur-xl transition duration-300 hover:-translate-y-px hover:border-red/50"
                 >
                   {k}
                   <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink/[0.07] px-1 font-mono text-[10px] font-semibold text-muted transition-colors group-hover:bg-red group-hover:text-white">

@@ -60,7 +60,7 @@ export function AuthorPage({ name }: { name: string }) {
                   <a
                     key={c}
                     href={categoryHref(c)}
-                    className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 py-1.5 pl-3.5 pr-2.5 text-[13px] font-medium text-ink backdrop-blur-xl transition duration-300 hover:-translate-y-px hover:border-red/50"
+                    className="group inline-flex items-center gap-2 min-h-11 rounded-full border border-line bg-surface/60 py-1.5 pl-3.5 pr-2.5 text-[13px] font-medium text-ink backdrop-blur-xl transition duration-300 hover:-translate-y-px hover:border-red/50"
                   >
                     {c}
                     <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink/[0.07] px-1 font-mono text-[10px] font-semibold text-muted transition-colors group-hover:bg-red group-hover:text-white">

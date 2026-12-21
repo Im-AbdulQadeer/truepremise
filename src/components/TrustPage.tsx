@@ -31,7 +31,7 @@ function Crumbs({ name }: { name: string }) {
         <li className="shrink-0">
           <a
             href="/"
-            className="rounded-full px-2.5 py-1.5 font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:text-ink"
+            className="tap rounded-full px-2.5 py-2 font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:text-ink"
           >
             Home
           </a>
@@ -173,7 +173,7 @@ function Toc({ sections, active }: { sections: TrustSection[]; active: string })
             href={`#s-${s.id}`}
             aria-current={active === s.id ? "true" : undefined}
             className={cn(
-              "inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[13px] font-medium ring-1 ring-inset backdrop-blur-xl transition-all duration-300 active:scale-[0.97]",
+              "inline-flex h-11 shrink-0 items-center rounded-full px-4 text-[13px] sm:h-9 font-medium ring-1 ring-inset backdrop-blur-xl transition-all duration-300 active:scale-[0.97]",
               active === s.id ? "bg-ink text-bg ring-ink" : "bg-surface-2/70 text-muted ring-line hover:text-ink hover:ring-red/40",
             )}
           >
@@ -193,7 +193,7 @@ function Toc({ sections, active }: { sections: TrustSection[]; active: string })
                 href={`#s-${s.id}`}
                 aria-current={active === s.id ? "true" : undefined}
                 className={cn(
-                  "group/row -mx-2 flex items-center gap-2.5 rounded-xl px-2 py-[7px] text-[14px] font-medium transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink",
+                  "group/row -mx-2 flex min-h-11 items-center gap-2.5 rounded-xl px-2 py-[7px] sm:min-h-0 text-[14px] font-medium transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink",
                   active === s.id ? "bg-ink/[0.05] text-ink" : "text-muted",
                 )}
               >
@@ -335,7 +335,7 @@ function Chips({ kind }: { kind: "cat" | "region" }) {
         <li key={v}>
           <a
             href={kind === "cat" ? categoryHref(v as (typeof CATEGORIES)[number]) : regionHref(v as (typeof REGIONS)[number])}
-            className="inline-flex items-center rounded-full border border-line bg-surface/60 px-3.5 py-1.5 text-[13px] font-medium text-ink backdrop-blur-xl transition duration-300 hover:-translate-y-px hover:border-red/50 focus-visible:border-red/50"
+            className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface/60 px-3.5 py-1.5 text-[13px] font-medium text-ink backdrop-blur-xl transition duration-300 hover:-translate-y-px hover:border-red/50 focus-visible:border-red/50"
           >
             {v}
           </a>

@@ -1,20 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, REGIONS, REGION_META, STORIES, photo, timeAgo, type Category, type Region } from "../data";
-import { LIVE_HREF, articleHref, authorHref, categoryHref, navigate, regionHref, searchHref } from "../router";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { CATEGORIES, REGIONS, REGION_META, photo, timeAgo, type Category, type Region } from "../data";
+import { LIVE_HREF } from "../router";
 import { LIVE, latestUpdate } from "../liveblog";
-import { searchStories, searchSuggestions } from "../search";
 import { cn } from "../utils/cn";
 import { BrandLogo } from "./Logo";
-import {
-  IconArrow,
-  IconChevron,
-  IconClose,
-  IconMenu,
-  IconMoon,
-  IconSearch,
-  IconSun,
-  NewsCard,
-} from "./ui";
+import { IconArrow, IconChevron, IconClose, IconMenu, IconMoon, IconSearch, IconSun } from "./ui";
+
+/** The search popup is its own file: it is only downloaded when someone opens search (or the browser is idle). */
+const loadSearch = () => import("./SearchOverlay");
+const SearchOverlay = lazy(loadSearch);
 
 export type Filter = { kind: "cat"; value: Category } | { kind: "region"; value: Region } | null;
 
@@ -37,6 +31,8 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
   const [progress, setProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -80,6 +76,24 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
     };
   }, [drawer, search]);
 
+  /** Moves focus into the menu when it opens, and warms up the search code once the page is idle. */
+  useEffect(() => {
+    if (drawer) closeRef.current?.focus({ preventScroll: true });
+  }, [drawer]);
+  useEffect(() => {
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (n: number) => void;
+    };
+    const run = () => void loadSearch();
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(run, { timeout: 6000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(run, 4000);
+    return () => window.clearTimeout(id);
+  }, []);
+
   const pick = (f: Filter) => {
     onFilter(f);
     setMenu(null);
@@ -118,13 +132,13 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
                 className="pointer-events-none absolute -left-24 -top-24 h-48 w-72 rounded-full bg-red/10 blur-3xl"
               />
 
-              {/* logo */}
+              {/* logo: full size, never squeezed, with a comfortable tap area */}
               <a
                 href="/"
                 aria-label="True Premise home"
-                className="relative shrink-0 rounded-xl transition-transform duration-300 hover:scale-[1.02] active:scale-[0.99]"
+                className="relative flex min-h-11 shrink-0 items-center rounded-xl transition-transform duration-300 hover:scale-[1.02] active:scale-[0.99]"
               >
-                <BrandLogo className="h-8 max-[359px]:h-7 sm:h-10 md:h-11 xl:h-[52px]" />
+                <BrandLogo priority className="h-8 max-[359px]:h-7 sm:h-10 md:h-11 xl:h-[52px]" />
               </a>
 
               {/* primary navigation (desktop) */}
@@ -171,10 +185,12 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
               <div className="@container relative flex min-w-0 flex-1 justify-end">
                 <button
                   onClick={() => setSearch(true)}
+                  onPointerEnter={() => void loadSearch()}
+                  onTouchStart={() => void loadSearch()}
                   aria-label="Search"
-                  className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-line bg-surface/60 text-sm text-muted transition hover:border-red/50 hover:text-ink sm:h-10 sm:w-10 @[170px]:w-full @[170px]:max-w-[300px] @[170px]:justify-start @[170px]:px-3.5"
+                  className="group flex h-11 w-11 shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-line bg-surface/60 text-sm text-muted transition hover:border-red/50 hover:text-ink active:border-red/50 sm:h-10 sm:w-10 @[170px]:w-full @[170px]:max-w-[300px] @[170px]:justify-start @[170px]:px-3.5"
                 >
-                  <IconSearch className="h-[18px] w-[18px] shrink-0 transition-colors group-hover:text-red" />
+                  <IconSearch className="h-[19px] w-[19px] shrink-0 transition-colors group-hover:text-red sm:h-[18px] sm:w-[18px]" />
                   <span className="hidden min-w-0 flex-1 truncate text-left @[170px]:inline">Search stories</span>
                   <kbd className="hidden shrink-0 rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] leading-none @[230px]:inline">
                     ⌘K
@@ -183,13 +199,24 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
               </div>
 
               {/* actions */}
-              <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <div className="relative flex shrink-0 items-center gap-1.5 max-[359px]:gap-1 sm:gap-2">
+                {/* phones: one round icon button */}
                 <button
                   onClick={onToggleTheme}
                   role="switch"
                   aria-checked={dark}
                   aria-label="Toggle dark and light mode"
-                  className="relative flex h-10 w-[74px] items-center rounded-full border border-line bg-surface/60 p-1 transition hover:border-red/50"
+                  className="relative grid h-11 w-11 place-items-center rounded-full border border-line bg-surface/60 text-ink transition hover:border-red/50 active:border-red/50 sm:hidden"
+                >
+                  {dark ? <IconSun className="h-[19px] w-[19px]" /> : <IconMoon className="h-[19px] w-[19px]" />}
+                </button>
+                {/* tablets and desktops: sliding switch */}
+                <button
+                  onClick={onToggleTheme}
+                  role="switch"
+                  aria-checked={dark}
+                  aria-label="Toggle dark and light mode"
+                  className="relative hidden h-10 w-[74px] items-center rounded-full border border-line bg-surface/60 p-1 transition hover:border-red/50 sm:flex"
                 >
                   <span
                     className={cn(
@@ -215,9 +242,10 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
 
                 <button
                   onClick={() => setDrawer(true)}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface/60 text-ink transition hover:border-red/50 sm:h-10 sm:w-10 xl:hidden"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-surface/60 text-ink transition hover:border-red/50 active:border-red/50 sm:h-10 sm:w-10 xl:hidden"
                   aria-label="Open menu"
                   aria-expanded={drawer}
+                  aria-controls="mobile-menu"
                 >
                   <IconMenu />
                 </button>
@@ -303,7 +331,10 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
                       <img
                         src={photo(REGION_META[r].img, 360, 480)}
                         alt=""
+                        width={360}
+                        height={480}
                         loading="lazy"
+                        decoding="async"
                         className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
                       />
                       <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
@@ -320,113 +351,168 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
         </div>
       </header>
 
-      {/* mobile drawer */}
+      {/* mobile menu: backdrop */}
       <div
         className={cn(
           "fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm transition-opacity duration-300 xl:hidden",
           drawer ? "opacity-100" : "pointer-events-none opacity-0",
         )}
         onClick={() => setDrawer(false)}
+        aria-hidden
       />
+      {/* mobile menu: premium glass sheet, scrolls inside, Subscribe pinned at the bottom */}
       <aside
+        id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        inert={!drawer}
+        onTouchStart={(e) => {
+          swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }}
+        onTouchEnd={(e) => {
+          const st = swipe.current;
+          swipe.current = null;
+          if (!st) return;
+          const dx = e.changedTouches[0].clientX - st.x;
+          const dy = e.changedTouches[0].clientY - st.y;
+          if (dx > 80 && Math.abs(dx) > Math.abs(dy) * 1.6) setDrawer(false);
+        }}
         className={cn(
-          "fixed inset-y-0 right-0 z-[90] flex w-[90%] max-w-[420px] flex-col overflow-y-auto overscroll-contain border-l border-line bg-bg/85 backdrop-blur-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] xl:hidden",
-          drawer ? "translate-x-0" : "translate-x-full",
+          "fixed inset-y-0 right-0 z-[90] flex w-[92%] max-w-[430px] flex-col overflow-hidden border-l border-line bg-bg/[0.93] shadow-[-30px_0_80px_-30px_rgba(0,0,0,0.7)] backdrop-blur-xl transition-[transform,visibility] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] xl:hidden",
+          drawer ? "visible translate-x-0" : "invisible translate-x-full",
         )}
-        aria-hidden={!drawer}
       >
-        <div className="flex items-center justify-between gap-4">
-          <BrandLogo className="h-9 sm:h-10" />
+        <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-56 w-72 rounded-full bg-red/15 blur-3xl" />
+
+        {/* top row */}
+        <div className="relative flex shrink-0 items-center justify-between gap-4 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <a href="/" onClick={() => setDrawer(false)} aria-label="True Premise home" className="flex min-h-11 items-center">
+            <BrandLogo className="h-8" />
+          </a>
           <button
+            ref={closeRef}
             onClick={() => setDrawer(false)}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line transition hover:border-red/50"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line-strong bg-surface/60 transition active:border-red active:bg-red active:text-white"
             aria-label="Close menu"
           >
             <IconClose />
           </button>
         </div>
-        <button
-          onClick={() => {
-            setDrawer(false);
-            setSearch(true);
-          }}
-          className="mt-6 flex items-center gap-3 whitespace-nowrap rounded-2xl border border-line glass px-4 py-3.5 text-left text-muted"
-        >
-          <IconSearch className="h-5 w-5 shrink-0" /> Search True Premise
-        </button>
 
-        <a
-          href={LIVE_HREF}
-          onClick={() => setDrawer(false)}
-          className="group relative mt-4 flex items-center gap-3.5 overflow-hidden rounded-2xl border border-red/40 glass px-4 py-3.5 transition active:bg-red/15"
-        >
-          <span aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-24 w-32 rounded-full bg-red/20 blur-3xl" />
-          <span aria-hidden className="live-dot-red relative h-2.5 w-2.5 shrink-0 rounded-full bg-red" />
-          <span className="relative min-w-0 flex-1">
-            <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-red">Live now</span>
-            <span className="mt-1 block line-clamp-2 font-serif text-[16px] font-medium leading-snug text-ink">{LIVE.headline}</span>
-          </span>
-          <IconArrow className="relative h-4 w-4 shrink-0 text-red" />
-        </a>
+        {/* scrolling content */}
+        <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-1">
+          <button
+            onClick={() => {
+              setDrawer(false);
+              setSearch(true);
+            }}
+            onTouchStart={() => void loadSearch()}
+            className="flex h-14 w-full items-center gap-3 rounded-full border border-line-strong glass px-5 text-left text-[15px] text-muted transition active:border-red/60"
+          >
+            <IconSearch className="h-5 w-5 shrink-0 text-red" />
+            <span className="min-w-0 flex-1 truncate">Search True Premise</span>
+          </button>
 
-        <p className="mb-3 mt-8 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Main sections</p>
-        <div className="grid grid-cols-2 gap-2">
-          {PRIMARY.map((c) => (
-            <button
-              key={c}
-              onClick={() => pick({ kind: "cat", value: c })}
-              className="flex items-center justify-between rounded-2xl border border-line glass px-4 py-3.5 text-left font-serif text-lg text-ink transition active:bg-red active:text-white"
-            >
-              {c}
-              <IconArrow className="h-4 w-4 text-red" />
-            </button>
-          ))}
+          {/* light and dark */}
+          <div className="mt-3 rounded-[26px] border border-line glass p-2">
+            <p className="px-3 pb-2 pt-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Appearance</p>
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-ink/[0.06] p-1" role="group" aria-label="Colour mode">
+              {([
+                ["Light", false, IconSun],
+                ["Dark", true, IconMoon],
+              ] as const).map(([label, value, Icon]) => (
+                <button
+                  key={label}
+                  onClick={() => dark !== value && onToggleTheme()}
+                  aria-pressed={dark === value}
+                  className={cn(
+                    "inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors duration-300",
+                    dark === value ? "bg-ink text-bg shadow-md" : "text-muted active:text-ink",
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* live blog */}
+          <a
+            href={LIVE_HREF}
+            onClick={() => setDrawer(false)}
+            className="group relative mt-3 flex items-center gap-3.5 overflow-hidden rounded-[26px] border border-red/40 glass px-4 py-4 transition active:bg-red/15"
+          >
+            <span aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-24 w-32 rounded-full bg-red/20 blur-3xl" />
+            <span aria-hidden className="live-dot-red relative h-2.5 w-2.5 shrink-0 rounded-full bg-red" />
+            <span className="relative min-w-0 flex-1">
+              <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-red">Live now</span>
+              <span className="mt-1 line-clamp-2 block font-serif text-[16px] font-medium leading-snug text-ink">{LIVE.headline}</span>
+            </span>
+            <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-red/40 text-red">
+              <IconArrow className="h-4 w-4" />
+            </span>
+          </a>
+
+          {/* all 14 topics */}
+          <div className="mb-3 mt-7 flex items-center justify-between px-1">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Topics</p>
+            <p className="font-mono text-[10px] tabular-nums tracking-[0.14em] text-muted/80">{String(CATEGORIES.length).padStart(2, "0")}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {CATEGORIES.map((c, i) => (
+              <button
+                key={c}
+                onClick={() => pick({ kind: "cat", value: c })}
+                aria-current={catActive(c) ? "page" : undefined}
+                className={cn(
+                  "group flex min-h-[52px] min-w-0 items-center gap-2.5 rounded-full border px-4 max-[399px]:px-3.5 text-left transition active:border-red active:bg-red active:text-white",
+                  catActive(c) ? "border-red/60 bg-red/10 text-ink" : "border-line glass text-ink",
+                )}
+              >
+                <span className="hidden font-mono text-[10px] tabular-nums tracking-[0.1em] text-muted group-active:text-white/80 min-[400px]:inline">{String(i + 1).padStart(2, "0")}</span>
+                <span className="min-w-0 flex-1 truncate font-serif text-[17px] font-medium leading-none">{c}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* 6 regions */}
+          <div className="mb-3 mt-7 flex items-center justify-between px-1">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Regions</p>
+            <p className="font-mono text-[10px] tabular-nums tracking-[0.14em] text-muted/80">{String(REGIONS.length).padStart(2, "0")}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {REGIONS.map((r) => (
+              <button
+                key={r}
+                onClick={() => pick({ kind: "region", value: r })}
+                className="group flex min-h-[52px] min-w-0 items-center justify-between gap-2 rounded-full border border-line glass px-4 text-left text-ink transition active:border-red active:bg-red active:text-white"
+              >
+                <span className="min-w-0 truncate font-serif text-[17px] font-medium leading-none">{r}</span>
+                <IconArrow className="h-4 w-4 shrink-0 text-red group-active:text-white max-[399px]:hidden" />
+              </button>
+            ))}
+          </div>
         </div>
 
-        <p className="mb-3 mt-8 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">All topics</p>
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c}
-              onClick={() => pick({ kind: "cat", value: c })}
-              className="rounded-full border border-line glass px-4 py-2.5 text-sm font-medium text-ink active:bg-red active:text-white"
-            >
-              {c}
-            </button>
-          ))}
+        {/* pinned subscribe */}
+        <div className="relative shrink-0 border-t border-line bg-bg/80 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl">
+          <a href="#newsletter" onClick={() => setDrawer(false)} className="btn-pill group h-12 w-full text-[15px]">
+            Subscribe
+            <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </a>
         </div>
-        <p className="mb-3 mt-8 font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Regions</p>
-        <div className="grid grid-cols-2 gap-2">
-          {REGIONS.map((r) => (
-            <button
-              key={r}
-              onClick={() => pick({ kind: "region", value: r })}
-              className="flex items-center justify-between rounded-2xl border border-line glass px-4 py-3.5 text-left font-serif text-lg text-ink"
-            >
-              {r}
-              <IconArrow className="h-4 w-4 text-red" />
-            </button>
-          ))}
-        </div>
-        <a
-          href="#newsletter"
-          onClick={() => setDrawer(false)}
-          className="btn-pill group mt-8 py-3.5"
-        >
-          Get the daily briefing
-          <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-        </a>
       </aside>
 
       {search && (
-        <SearchOverlay onClose={() => setSearch(false)} />
+        <Suspense fallback={null}>
+          <SearchOverlay onClose={() => setSearch(false)} />
+        </Suspense>
       )}
     </>
   );
 }
-
-const SUGGEST_CHIP =
-  "inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 py-1.5 pl-3 pr-3 text-[13px] font-medium text-ink transition duration-300 hover:border-red/50";
 
 function MenuButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -441,178 +527,5 @@ function MenuButton({ active, onClick, children }: { active: boolean; onClick: (
       {children}
       <IconChevron className={cn("h-4 w-4 transition-transform", active && "rotate-180")} />
     </button>
-  );
-}
-
-/** How many matches the popup lists before "See all results". */
-const POPUP_RESULTS = 6;
-
-function SearchOverlay({ onClose }: { onClose: () => void }) {
-  const [q, setQ] = useState("");
-  const [closing, setClosing] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  /** Fade and lift out, then unmount. */
-  const close = () => {
-    if (closing) return;
-    setClosing(true);
-    window.setTimeout(onClose, 170);
-  };
-
-  useEffect(() => {
-    inputRef.current?.focus({ preventScroll: true });
-  }, []);
-
-  /** Live matches: headline, category, region and author name. */
-  const all = useMemo(() => searchStories(q), [q]);
-  const results = all.slice(0, POPUP_RESULTS);
-  const suggest = useMemo(() => searchSuggestions(q), [q]);
-  const hasSuggest = suggest.authors.length + suggest.categories.length + suggest.regions.length > 0;
-
-  /** Enter (or "See all results") opens the full results page. */
-  const submit = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const t = q.trim();
-    if (!t) return;
-    navigate(searchHref(t));
-    close();
-  };
-
-  /** The two most recent articles (smallest "minutes ago"). */
-  const latest = useMemo(() => [...STORIES].sort((a, b) => a.mins - b.mins).slice(0, 2), []);
-
-  return (
-    <div
-      className={cn(
-        "search-backdrop fixed inset-0 z-[100] flex items-start justify-center bg-black/55 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-6 lg:pt-8",
-        closing && "is-closing",
-      )}
-      onClick={close}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Search"
-        onClick={(e) => e.stopPropagation()}
-        className="search-panel relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[680px] flex-col overflow-hidden rounded-[28px] border border-line-strong bg-bg shadow-[0_40px_120px_-30px_rgba(0,0,0,0.75)]"
-      >
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -right-20 -top-24 h-52 w-72 rounded-full bg-red/10 blur-3xl"
-        />
-
-        {/* search box */}
-        <form onSubmit={submit} role="search" className="relative shrink-0 p-3 sm:p-4">
-          <div className="group flex items-center gap-3 rounded-full border border-line-strong bg-surface px-4 py-3 transition-colors duration-300 focus-within:border-red sm:px-5 sm:py-3.5">
-            <IconSearch className="h-5 w-5 shrink-0 text-red" />
-            <input
-              ref={inputRef}
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search headlines, topics, regions or reporters"
-              aria-label="Search True Premise"
-              enterKeyHint="search"
-              className="bare-input min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-base text-ink placeholder:text-muted sm:text-lg"
-            />
-            {q && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQ("");
-                  inputRef.current?.focus();
-                }}
-                aria-label="Clear search"
-                className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink/10 text-ink transition hover:bg-red hover:text-white"
-              >
-                <IconClose className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-        </form>
-
-        <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 sm:px-4 sm:pb-4" onClickCapture={(e) => (e.target as Element).closest("a,[role=link]") && close()}>
-          {q.trim() === "" ? (
-            <div className="px-1 pb-1">
-              <div className="mb-3 flex items-center gap-2.5 px-1">
-                <span aria-hidden className="live-dot-red h-2 w-2 rounded-full bg-red" />
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-muted">Latest articles</p>
-              </div>
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {latest.map((s) => (
-                  <li key={s.id}>
-                    <NewsCard s={s} variant="tile" className="h-[188px] sm:h-[210px]" />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : results.length === 0 && !hasSuggest ? (
-            <div className="px-4 py-8 text-center">
-              <p className="font-serif text-xl font-semibold text-ink">No results found</p>
-              <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">Nothing matches “{q.trim()}”. Press Enter to see the latest stories instead.</p>
-              <button type="button" onClick={() => submit()} className="btn-pill group mt-5 px-5 py-3">
-                Open search page
-                <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-              </button>
-            </div>
-          ) : (
-            <>
-            {hasSuggest && (
-              <div className="mb-2 flex flex-wrap items-center gap-2 px-1 pt-1">
-                <span className="mr-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted">Go to</span>
-                {suggest.authors.map((a) => (
-                  <a key={a.slug} href={authorHref(a.name)} className={SUGGEST_CHIP}>
-                    {a.name}
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">Reporter</span>
-                  </a>
-                ))}
-                {suggest.categories.map((c) => (
-                  <a key={c} href={categoryHref(c)} className={SUGGEST_CHIP}>
-                    {c}
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">Topic</span>
-                  </a>
-                ))}
-                {suggest.regions.map((r) => (
-                  <a key={r} href={regionHref(r)} className={SUGGEST_CHIP}>
-                    {r}
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">Region</span>
-                  </a>
-                ))}
-              </div>
-            )}
-            <ul className="space-y-1">
-              {results.map((s) => (
-                <li key={s.id}>
-                  <a
-                    href={articleHref(s.id)}
-                    className="flex w-full items-center gap-4 rounded-2xl p-2.5 text-left transition hover:bg-surface"
-                  >
-                    <img src={photo(s.img, 160, 120)} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-xl object-cover" />
-                    <span className="min-w-0">
-                      <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-red">
-                        {s.cat} · {s.region} · {timeAgo(s.mins)}
-                      </span>
-                      <span className="mt-0.5 line-clamp-2 font-serif text-[17px] font-medium leading-snug text-ink">{s.title}</span>
-                      <span className="mt-1 block truncate text-[12.5px] text-muted">By {s.author}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            {all.length > 0 && (
-              <div className="mt-3 flex items-center justify-between gap-3 border-t border-line px-1 pt-3">
-                <p className="min-w-0 truncate text-[13px] text-muted">
-                  {all.length} {all.length === 1 ? "article" : "articles"} found
-                </p>
-                <button type="button" onClick={() => submit()} className="btn-pill group shrink-0 px-4 py-2.5">
-                  See all results
-                  <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                </button>
-              </div>
-            )}
-            </>
-          )}
-        </div>
-      </div>
-    </div>
   );
 }

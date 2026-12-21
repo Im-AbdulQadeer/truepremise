@@ -10,7 +10,7 @@ const EMAIL = "contact@truepremise.tech";
 
 /** Shared look for every link row inside the three boxes. */
 const rowClass =
-  "group/row -mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-[7px] text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
+  "group/row -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-[7px] text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
 
 function RowDot() {
   return (
@@ -62,14 +62,14 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
       className="relative mt-20 overflow-hidden bg-[#fafafa]/80 text-ink backdrop-blur-xl dark:bg-[#030304]/80 sm:mt-28"
     >
       {/* ambient glow */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-72 w-[700px] max-w-full -translate-x-1/2 rounded-full bg-red/[0.10] blur-[120px] dark:bg-red/20" />
+      <div className="pointer-events-none absolute -top-40 left-1/2 hidden h-72 w-[700px] sm:block max-w-full -translate-x-1/2 rounded-full bg-red/[0.10] blur-[120px] dark:bg-red/20" />
 
       <div className="relative mx-auto max-w-[1400px] px-4 pb-6 pt-12 sm:px-8 sm:pt-16">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left: logo, short about text, email pill */}
           <div className="relative z-10 flex flex-col items-start gap-5 lg:col-span-4 lg:gap-6">
             <a href="#top" aria-label="True Premise International News, back to top" className="block">
-              <BrandLogo className="h-12 sm:h-14 lg:h-16" />
+              <BrandLogo sizes="(min-width: 1024px) 320px, (min-width: 640px) 280px, 200px" className="h-12 sm:h-14 lg:h-16" />
             </a>
 
             <p className="max-w-md text-[14.5px] leading-[1.75] text-muted sm:text-[15px]">
@@ -145,13 +145,13 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           <p className="text-[13px] leading-relaxed sm:text-sm">
             © 2026 True Premise International News | truepremise.tech | All rights reserved.
           </p>
-          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href="/about" className="transition hover:text-ink">About</a>
-            <a href="/privacy" className="transition hover:text-ink">Privacy</a>
-            <a href="/contact" className="transition hover:text-ink">Contact</a>
-            <a href="/terms" className="transition hover:text-ink">Terms</a>
-            <a href="/corrections" className="transition hover:text-ink">Corrections Policy</a>
-            <a href="/advertise" className="transition hover:text-ink">Advertise With Us</a>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-0 sm:gap-y-1">
+            <a href="/about" className="inline-flex min-h-11 items-center transition hover:text-ink">About</a>
+            <a href="/privacy" className="inline-flex min-h-11 items-center transition hover:text-ink">Privacy</a>
+            <a href="/contact" className="inline-flex min-h-11 items-center transition hover:text-ink">Contact</a>
+            <a href="/terms" className="inline-flex min-h-11 items-center transition hover:text-ink">Terms</a>
+            <a href="/corrections" className="inline-flex min-h-11 items-center transition hover:text-ink">Corrections Policy</a>
+            <a href="/advertise" className="inline-flex min-h-11 items-center transition hover:text-ink">Advertise With Us</a>
             <a
               href="#top"
               className="btn-pill group px-4 py-2 font-medium"

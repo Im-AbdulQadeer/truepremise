@@ -34,10 +34,11 @@ export function StoryRow({ s, q }: { s: Story; q?: string }) {
       className="story-link group relative isolate flex items-stretch gap-3.5 overflow-hidden rounded-[22px] border border-line glass p-2.5 shadow-[0_24px_60px_-44px_rgba(0,0,0,0.55)] sm:gap-6 sm:rounded-[28px] sm:p-3"
     >
       <Img
-        src={photo(s.img, 560, 380)}
+        src={photo(s.img, 448, 304)}
         alt=""
+        sizes="(min-width: 640px) 224px, 104px"
         className="h-[104px] w-[104px] shrink-0 rounded-[16px] sm:h-[148px] sm:w-[224px] sm:rounded-[20px]"
-        imgClassName="transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]"
+        imgClassName="transition-transform duration-[1200ms] ease-out md:group-hover:scale-[1.06]"
       />
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 py-0.5 pr-1 sm:gap-2.5 sm:pr-3">
         <div className="flex min-w-0 items-center gap-2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.12em] text-muted sm:text-[10.5px]">

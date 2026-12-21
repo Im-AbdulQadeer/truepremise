@@ -212,7 +212,7 @@ function ShareButtons({ story, layout }: { story: Story; layout: "row" | "rail" 
 function Breadcrumb({ story }: { story: Story }) {
   const sep = <IconChevron className="h-3.5 w-3.5 shrink-0 -rotate-90 text-muted/60" />;
   const link =
-    "rounded-full px-2.5 py-1.5 font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:text-ink";
+    "tap rounded-full px-2.5 py-2 font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:text-ink";
   return (
     <nav aria-label="Breadcrumb" className="max-w-full">
       <ol className="inline-flex max-w-full items-center gap-0.5 rounded-full border border-line bg-glass px-2 py-1 text-[12.5px] backdrop-blur-xl sm:text-[13px]">
@@ -343,7 +343,7 @@ function AuthorBio({ story }: { story: Story }) {
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted">About the author</p>
           <h3 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-ink">
-            <a href={authorHref(story.author)} className="rounded-lg transition-colors duration-200 hover:text-red">
+            <a href={authorHref(story.author)} className="tap inline-block rounded-lg py-1.5 transition-colors duration-200 hover:text-red">
               {story.author}
             </a>
           </h3>
@@ -420,12 +420,12 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <a
             href={categoryHref(story.cat)}
-            className="inline-flex items-center gap-2 rounded-full bg-red px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_10px_26px_-10px_rgba(225,6,19,0.9)] transition hover:brightness-110"
+            className="tap inline-flex items-center gap-2 rounded-full bg-red px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_10px_26px_-10px_rgba(225,6,19,0.9)] transition hover:brightness-110"
           >
             <span aria-hidden className="live-dot h-1.5 w-1.5 rounded-full bg-white" />
             {story.cat}
           </a>
-          <a href={regionHref(story.region)} className="group/region inline-flex items-center gap-1.5 rounded-full transition-colors hover:text-red">
+          <a href={regionHref(story.region)} className="tap group/region inline-flex items-center gap-1.5 rounded-full py-2 transition-colors hover:text-red">
             <Kicker className="text-muted transition-colors group-hover/region:text-red">{story.region}</Kicker>
             <IconArrow className="h-3.5 w-3.5 -translate-x-1 text-red opacity-0 transition duration-300 group-hover/region:translate-x-0 group-hover/region:opacity-100" />
           </a>
@@ -526,7 +526,7 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
             </span>
             {article.tags.map((tag) => {
               const href = tagHref(tag);
-              const cls = "rounded-full border border-line bg-surface-2/70 px-3.5 py-1.5 text-[13px] font-medium text-ink/80";
+              const cls = "tap rounded-full border border-line bg-surface-2/70 px-3.5 py-2 text-[13px] font-medium text-ink/80";
               return href ? (
                 <a key={tag} href={href} className={cn(cls, "transition duration-300 hover:border-red hover:bg-red hover:text-ink")}>
                   {tag}

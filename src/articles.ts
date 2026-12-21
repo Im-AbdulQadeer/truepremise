@@ -143,14 +143,4 @@ export function nextAfter(story: Story): Story {
   return list[(i + 1) % list.length];
 }
 
-/** Two-letter initials for an author avatar. */
-export const initials = (name: string) =>
-  name
-    .replace(/\(.*?\)/g, "")
-    .replace(/^(Dr|Col|Captain)\.?\s+/i, "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+export { initials } from "./utils/initials";

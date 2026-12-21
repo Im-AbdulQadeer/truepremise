@@ -1,19 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { filterHref, getHomeScroll, goHome, goTo, navigate, useRoute } from "./router";
-import { applyHead, seoFor } from "./seo";
-import { ArticlePage } from "./components/ArticlePage";
-import { AuthorPage } from "./components/AuthorPage";
 import { Footer } from "./components/Footer";
 import { Header, type Filter } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Latest } from "./components/Latest";
-import { LiveBlogPage } from "./components/LiveBlogPage";
-import { ListingPage } from "./components/ListingPage";
-import { NotFound } from "./components/NotFound";
 import { LatestTop5 } from "./components/LatestTop5";
 import { Newsletter } from "./components/Newsletter";
 import { Regions } from "./components/Regions";
-import { SearchPage } from "./components/SearchPage";
 import {
   CultureSection,
   EconomySection,
@@ -23,7 +16,23 @@ import {
   SecuritySection,
 } from "./components/Sections";
 import { Ticker } from "./components/Ticker";
-import { TrustPage } from "./components/TrustPage";
+
+/**
+ * Inner pages load on demand. The homepage no longer carries the article texts, the live blog,
+ * the trust pages or the search code, so the first screen opens much faster on a phone.
+ */
+const ArticlePage = lazy(() => import("./components/ArticlePage").then((m) => ({ default: m.ArticlePage })));
+const AuthorPage = lazy(() => import("./components/AuthorPage").then((m) => ({ default: m.AuthorPage })));
+const LiveBlogPage = lazy(() => import("./components/LiveBlogPage").then((m) => ({ default: m.LiveBlogPage })));
+const ListingPage = lazy(() => import("./components/ListingPage").then((m) => ({ default: m.ListingPage })));
+const NotFound = lazy(() => import("./components/NotFound").then((m) => ({ default: m.NotFound })));
+const SearchPage = lazy(() => import("./components/SearchPage").then((m) => ({ default: m.SearchPage })));
+const TrustPage = lazy(() => import("./components/TrustPage").then((m) => ({ default: m.TrustPage })));
+
+/** Quiet placeholder while a page loads: holds the height so the footer never jumps up. */
+function PageFallback() {
+  return <div className="min-h-[80vh]" aria-hidden />;
+}
 
 export default function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
@@ -134,7 +143,8 @@ export default function App() {
    */
   useEffect(() => {
     if (document.head.dataset.seoPath === window.location.pathname) return;
-    applyHead(seoFor(routeRef.current));
+    const current = routeRef.current;
+    void import("./seo").then((m) => m.applyHead(m.seoFor(current)));
   }, [pageKey]);
 
   /** Highlights the current topic in the header menu while a category page is open. */
@@ -152,6 +162,7 @@ export default function App() {
         liveActive={route.name === "live"}
       />
       <main>
+        <Suspense fallback={<PageFallback />}>
         {route.name === "article" ? (
           <ArticlePage key={route.id} id={route.id} onFilter={openFilter} />
         ) : route.name === "category" ? (
@@ -184,6 +195,7 @@ export default function App() {
             <Newsletter />
           </>
         )}
+        </Suspense>
       </main>
       <Footer onFilter={openFilter} />
     </div>
