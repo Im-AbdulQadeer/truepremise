@@ -1,7 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { CATEGORIES, REGIONS, REGION_META, photo, timeAgo, type Category, type Region } from "../data";
-import { LIVE_HREF } from "../router";
-import { LIVE, latestUpdate } from "../liveblog";
+import { CATEGORIES, REGIONS, REGION_META, photo, type Category, type Region } from "../data";
 import { cn } from "../utils/cn";
 import { BrandLogo } from "./Logo";
 import { IconArrow, IconChevron, IconClose, IconMenu, IconMoon, IconSearch, IconSun } from "./ui";
@@ -17,14 +15,12 @@ interface Props {
   onToggleTheme: () => void;
   onFilter: (f: Filter) => void;
   filter?: Filter;
-  /** True while the live blog page is open. */
-  liveActive?: boolean;
 }
 
 /** The four pages shown directly in the header menu. */
 const PRIMARY: Category[] = ["World", "Politics", "Business", "Technology"];
 
-export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActive = false }: Props) {
+export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) {
   const [menu, setMenu] = useState<null | "topics" | "regions">(null);
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
@@ -138,19 +134,6 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
                 className="relative ml-1 hidden shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full border border-line bg-ink/[0.035] p-1 xl:flex"
                 aria-label="Primary"
               >
-                <a
-                  href={LIVE_HREF}
-                  onClick={() => setMenu(null)}
-                  aria-current={liveActive ? "page" : undefined}
-                  className={cn(
-                    "group relative inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-semibold leading-none text-ink transition-colors",
-                    liveActive ? "bg-ink/[0.08]" : "hover:bg-ink/[0.06]",
-                  )}
-                >
-                  <span aria-hidden className="live-dot-red h-2 w-2 shrink-0 rounded-full bg-red" />
-                  Live
-                </a>
-                <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden />
                 {PRIMARY.map((c) => (
                   <button
                     key={c}
@@ -180,7 +163,7 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
                   onPointerEnter={() => void loadSearch()}
                   onTouchStart={() => void loadSearch()}
                   aria-label="Search"
-                  className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-transparent text-sm text-muted transition-colors duration-300 hover:border-red hover:text-ink active:border-red sm:h-10 sm:w-10 @[170px]:w-full @[170px]:max-w-[300px] @[170px]:justify-start @[170px]:gap-2.5 @[170px]:px-3.5"
+                  className="group flex h-11 w-[62px] shrink-0 items-center justify-center rounded-full border border-line bg-transparent text-sm text-muted transition-colors duration-300 hover:border-red hover:text-ink active:border-red max-[359px]:w-12 sm:h-10 sm:w-[78px] @[170px]:w-full @[170px]:max-w-[300px] @[170px]:justify-start @[170px]:gap-2.5 @[170px]:px-3.5"
                 >
                   <IconSearch className="h-[18px] w-[18px] shrink-0" />
                   <span className="hidden min-w-0 flex-1 truncate text-left leading-none @[170px]:block">Search stories</span>
@@ -254,38 +237,6 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
           >
             {menu === "topics" && (
               <div className="p-6 2xl:p-8">
-                <div className="mb-5 flex items-center justify-between gap-4 px-1">
-                  <div className="flex items-center gap-3">
-                    <span aria-hidden className="h-4 w-1 rounded-full bg-red" />
-                    <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-muted">Browse by topic</p>
-                  </div>
-                  <p className="rounded-full border border-line bg-ink/[0.03] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                    {CATEGORIES.length} topics
-                  </p>
-                </div>
-                <a
-                  href={LIVE_HREF}
-                  onClick={() => setMenu(null)}
-                  className="group relative mb-3 flex items-center gap-4 overflow-hidden rounded-2xl border border-line glass p-3 pr-4 transition duration-300 hover:border-red/50 hover:bg-surface hover:shadow-[0_18px_40px_-24px_rgba(225,6,19,0.6)]"
-                >
-                  <span aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-28 w-40 rounded-full bg-red/15 blur-3xl" />
-                  <span className="relative inline-flex shrink-0 items-center gap-2 rounded-full border border-red/40 bg-red/10 px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
-                    <span aria-hidden className="live-dot-red h-2 w-2 rounded-full bg-red" />
-                    Live
-                  </span>
-                  <span className="relative min-w-0 flex-1">
-                    <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                      Live blog · updated {timeAgo(latestUpdate().mins)}
-                    </span>
-                    <span className="mt-1 block truncate font-serif text-[18px] font-medium leading-tight text-ink">{LIVE.headline}</span>
-                  </span>
-                  <span className="relative inline-flex shrink-0 items-center gap-2 text-[13px] font-semibold text-ink">
-                    Open live blog
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-transparent text-muted transition duration-300 group-hover:bg-red group-hover:text-white">
-                      <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-px" />
-                    </span>
-                  </span>
-                </a>
                 <div className="grid grid-cols-7 gap-2.5">
                   {CATEGORIES.map((c, i) => (
                     <button
@@ -430,25 +381,8 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null, liveActiv
             </div>
           </div>
 
-          {/* live blog */}
-          <a
-            href={LIVE_HREF}
-            onClick={() => setDrawer(false)}
-            className="group relative mt-3 flex items-center gap-3.5 overflow-hidden rounded-[26px] border border-red/40 glass px-4 py-4 transition active:bg-red/15"
-          >
-            <span aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-24 w-32 rounded-full bg-red/20 blur-3xl" />
-            <span aria-hidden className="live-dot-red relative h-2.5 w-2.5 shrink-0 rounded-full bg-red" />
-            <span className="relative min-w-0 flex-1">
-              <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-red">Live now</span>
-              <span className="mt-1 line-clamp-2 block font-serif text-[16px] font-medium leading-snug text-ink">{LIVE.headline}</span>
-            </span>
-            <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-red/40 text-red">
-              <IconArrow className="h-4 w-4" />
-            </span>
-          </a>
-
           {/* all 14 topics */}
-          <div className="mb-3 mt-7 flex items-center justify-between px-1">
+          <div className="mb-3 mt-6 flex items-center justify-between px-1">
             <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">Topics</p>
             <p className="font-mono text-[10px] tabular-nums tracking-[0.14em] text-muted/80">{String(CATEGORIES.length).padStart(2, "0")}</p>
           </div>

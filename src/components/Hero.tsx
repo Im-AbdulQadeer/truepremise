@@ -48,7 +48,7 @@ export function Hero() {
                       sizes="(min-width: 1024px) 66vw, 100vw"
                       alt={s.title}
                       eager={idx === 0}
-                      className="absolute inset-0"
+                      className="absolute inset-0 origin-center transition-transform duration-[1600ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] will-change-transform md:group-hover:scale-[1.08]"
                       imgClassName={active ? "kenburns" : ""}
                     />
                   ) : (
@@ -67,7 +67,7 @@ export function Hero() {
                       <Chip to={regionHref(s.region)}>{s.region}</Chip>
                     </div>
                     <a href={articleHref(s.id)} className="group block max-w-3xl">
-                      <h1 className="font-serif text-[30px] font-semibold leading-[1.06] tracking-[-0.02em] text-white text-balance sm:text-5xl lg:text-[58px]">
+                      <h1 className="headline font-serif text-[30px] font-semibold leading-[1.06] tracking-[-0.02em] text-white text-balance sm:text-5xl lg:text-[58px]">
                         {s.title}
                       </h1>
                     </a>

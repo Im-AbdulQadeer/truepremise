@@ -228,8 +228,40 @@ body {
 
 /* Story hover: quiet and clean. No underline, no red headline, no red outline or glow box.
    The headline only glides a few pixels to the right on a mouse. */
-.story-link .headline {
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+.headline {
+  --hl: rgba(225, 6, 19, 0.07);
+  --hl-soft: rgba(225, 6, 19, 0.04);
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 0.3em;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.45s ease,
+    box-shadow 0.45s ease;
+}
+/* Dark mode and white headlines on photos: the same tint needs a little more strength to be seen */
+.dark .headline,
+.headline.text-white {
+  --hl: rgba(225, 6, 19, 0.115);
+  --hl-soft: rgba(225, 6, 19, 0.06);
+}
+/* Headline hover: a very soft, light red highlight sits behind the whole headline.
+   It is a block behind the text, not a pointer glow. The text stays sharp, no underline. */
+@media (hover: hover) and (pointer: fine) {
+  .headline:hover,
+  .story-link:hover .headline,
+  a:hover > .headline {
+    background-color: var(--hl);
+    box-shadow:
+      0 0 0 0.2em var(--hl),
+      0 0 1.2em 0.25em var(--hl-soft);
+  }
+}
+.story-link:focus-visible .headline {
+  background-color: var(--hl);
+  box-shadow:
+    0 0 0 0.2em var(--hl),
+    0 0 1.2em 0.25em var(--hl-soft);
 }
 .story-link:focus-visible {
   outline: 2px solid var(--red);
@@ -423,7 +455,8 @@ select:focus-visible {
   .page-in { animation: none; }
   html { scroll-behavior: auto; }
   .marquee-track, .kenburns, .live-dot, .live-dot-red, .skeleton { animation: none; }
-  .story-link .headline { transition: none; transform: none !important; }
+  .headline { transition: none; }
+  .story-link .headline { transform: none !important; }
   .search-backdrop, .search-panel { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }

@@ -10,7 +10,7 @@ const EMAIL = "contact@truepremise.tech";
 
 /** Shared look for every link row inside the three boxes. */
 const rowClass =
-  "group/row -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-[7px] text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
+  "group/row -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-1 [@media(pointer:fine)]:min-h-9 text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
 
 function RowDot() {
   return (
@@ -36,7 +36,7 @@ function Box({
     <section
       aria-label={title}
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-white/45 p-5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.05] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] sm:p-6",
+        "relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-white/45 px-5 pb-2.5 pt-5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.05] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] sm:px-6 sm:pb-3 sm:pt-6",
         className,
       )}
     >
@@ -44,13 +44,13 @@ function Box({
         aria-hidden
         className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-red/[0.10] blur-3xl dark:bg-red/[0.14]"
       />
-      <header className="relative mb-3 flex items-center justify-between gap-3 border-b border-line pb-3">
+      <header className="relative mb-2 flex items-center justify-between gap-3 border-b border-line pb-3">
         <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-red">{title}</h4>
         <span className="font-mono text-[10px] tabular-nums tracking-widest text-muted/80">
           {String(count).padStart(2, "0")}
         </span>
       </header>
-      <div className="relative flex flex-1 flex-col">{children}</div>
+      <div className="relative flex flex-col">{children}</div>
     </section>
   );
 }
@@ -64,7 +64,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
       {/* ambient glow */}
       <div className="pointer-events-none absolute -top-40 left-1/2 hidden h-72 w-[700px] sm:block max-w-full -translate-x-1/2 rounded-full bg-red/[0.10] blur-[120px] dark:bg-red/20" />
 
-      <div className="relative mx-auto max-w-[1400px] px-4 pb-6 pt-12 sm:px-8 sm:pt-16">
+      <div className="relative mx-auto max-w-[1400px] px-4 pb-3 pt-12 sm:px-8 sm:pt-16">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left: logo, short about text, email pill */}
           <div className="relative z-10 flex flex-col items-start gap-5 lg:col-span-4 lg:gap-6">
@@ -89,9 +89,9 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           </div>
 
           {/* Right: three boxes */}
-          <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-[1.7fr_1fr_1fr] lg:col-span-8">
+          <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-4 items-start md:grid-cols-[1.7fr_1fr_1fr] lg:col-span-8">
             <Box title="Categories" count={CATEGORIES.length} className="col-span-2 md:col-span-1">
-              <ul className="grid flex-1 grid-cols-2 content-between gap-x-4">
+              <ul className="grid grid-cols-2 gap-x-4">
                 {CATEGORIES.map((c) => (
                   <li key={c}>
                     <button type="button" onClick={() => onFilter({ kind: "cat", value: c })} className={rowClass}>
@@ -104,7 +104,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
             </Box>
 
             <Box title="Regions" count={REGIONS.length}>
-              <ul className="flex flex-1 flex-col justify-between">
+              <ul className="flex flex-col">
                 {REGIONS.map((r) => (
                   <li key={r}>
                     <button type="button" onClick={() => onFilter({ kind: "region", value: r })} className={rowClass}>
@@ -117,7 +117,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
             </Box>
 
             <Box title="True Premise" count={TRUST_ORDER.length}>
-              <ul className="flex flex-1 flex-col justify-between">
+              <ul className="flex flex-col">
                 {TRUST_ORDER.map((slug) => (
                   <li key={slug}>
                     <a href={`/${slug}`} aria-label={TRUST_PAGES[slug].title} className={rowClass}>
@@ -131,17 +131,8 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
           </div>
         </div>
 
-        {/* Big red outline wordmark: sits below the boxes, never overlapping or cut */}
-        <div
-          aria-hidden
-          className="pointer-events-none relative z-0 mt-10 select-none overflow-visible whitespace-nowrap py-2 text-center font-serif text-[13vw] font-semibold uppercase leading-[1.1] tracking-tighter text-transparent sm:mt-12 sm:text-[11vw] min-[1500px]:text-[160px]"
-          style={{ WebkitTextStroke: "1.5px rgba(225,6,19,0.7)" }}
-        >
-          True Premise
-        </div>
-
         {/* Line + legal row */}
-        <div className="relative z-10 mt-2 flex flex-col gap-4 border-t border-line pt-4 text-sm text-muted sm:mt-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative z-10 mt-5 flex flex-col gap-1 border-t border-line pt-1 text-sm text-muted sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] leading-relaxed sm:text-sm">
             © 2026 True Premise International News | truepremise.tech | All rights reserved.
           </p>

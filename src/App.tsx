@@ -6,7 +6,6 @@ import { Footer } from "./components/Footer";
 import { Header, type Filter } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Latest } from "./components/Latest";
-import { LatestTop5 } from "./components/LatestTop5";
 import { Newsletter } from "./components/Newsletter";
 import { Regions } from "./components/Regions";
 import {
@@ -169,7 +168,6 @@ export default function App() {
         onToggleTheme={() => setDark((d) => !d)}
         onFilter={openFilter}
         filter={headerFilter}
-        liveActive={route.name === "live"}
       />
       <main key={version}>
         <Suspense fallback={<PageFallback />}>
@@ -199,7 +197,6 @@ export default function App() {
           <>
             <Ticker />
             <Hero />
-            <LatestTop5 />
             <Latest filter={homeFilter} onFilter={applyHomeFilter} />
             <PoliticsSection onFilter={openFilter} />
             <EconomySection onFilter={openFilter} />
