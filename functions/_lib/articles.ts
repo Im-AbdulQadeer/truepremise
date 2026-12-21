@@ -9,7 +9,7 @@
 
 /* ---------- Types (kept small on purpose: no extra packages needed) ---------- */
 export interface KVLike {
-  get(key: string): Promise<string | null>;
+  get(key: string, options?: { cacheTtl?: number }): Promise<string | null>;
   put(key: string, value: string): Promise<void>;
   delete(key: string): Promise<void>;
 }
@@ -63,6 +63,8 @@ export const CATEGORIES = [
 export const REGIONS = ["Africa", "Americas", "Asia", "Europe", "Middle East", "Oceania"] as const;
 
 export const INDEX_KEY = "_index";
+/** Workers KV keeps a copy at each location for this many seconds. 30 is the lowest value KV accepts (the default is 60), so a new article reaches every visitor sooner. */
+const KV_CACHE_TTL = 30;
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_SLUG = 80;
 
@@ -77,7 +79,7 @@ const CORS: Record<string, string> = {
 export function json(data: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache", ...CORS, ...headers },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store, max-age=0", "CDN-Cache-Control": "no-store", ...CORS, ...headers },
   });
 }
 
@@ -295,7 +297,7 @@ export function buildArticle(input: unknown, existing: Article | null, urlSlug?:
 
 /* ---------- Storage ---------- */
 async function readIndex(kv: KVLike): Promise<IndexEntry[]> {
-  const raw = await kv.get(INDEX_KEY);
+  const raw = await kv.get(INDEX_KEY, { cacheTtl: KV_CACHE_TTL });
   if (!raw) return [];
   try {
     const data: unknown = JSON.parse(raw);
@@ -316,7 +318,7 @@ async function writeIndex(kv: KVLike, entries: IndexEntry[]): Promise<void> {
 
 export async function getArticle(kv: KVLike, slug: string): Promise<Article | null> {
   if (!SLUG_RE.test(slug)) return null;
-  const raw = await kv.get(slug);
+  const raw = await kv.get(slug, { cacheTtl: KV_CACHE_TTL });
   if (!raw) return null;
   try {
     return JSON.parse(raw) as Article;

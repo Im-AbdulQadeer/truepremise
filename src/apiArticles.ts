@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Article, Block } from "./articles";
-import { CATEGORIES, REGIONS, REGION_META, STORIES, registerPhoto, type Category, type Region, type Story } from "./data";
+import { CATEGORIES, REGIONS, REGION_META, STORIES, newestFirst, registerPhoto, type Category, type Region, type Story } from "./data";
 import type { LiveData, LiveUpdate } from "./liveblog";
 import { articlePath, reindexRoutes } from "./router";
 
@@ -11,7 +11,8 @@ import { articlePath, reindexRoutes } from "./router";
  * added to the same lists (STORIES, ARTICLES, authors, search), so they show up on the homepage,
  * category pages, region pages, search, author pages, Latest Top 5 and the breaking ticker, newest first.
  * If the API is empty, slow or unreachable, nothing is added and the site works exactly as before.
- * The last good answer is kept in the browser, so a repeat visit shows the new articles at once.
+ * The last good answer is kept in the browser only to paint the first frame. The site asks the API again
+ * on every page load (never from the browser cache) and every 20 seconds, so a new article shows up at once.
  */
 
 /** One article as the API sends it. */
@@ -36,7 +37,9 @@ export interface ApiArticle {
 
 const API_URL = "/api/articles";
 const CACHE_KEY = "tp-api-articles-v1";
-const REFRESH_MS = 90_000;
+const REFRESH_MS = 20_000;
+/** A tab that comes back into view asks again when its last answer is older than this. */
+const RESUME_MS = 5_000;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
@@ -172,7 +175,7 @@ const emit = (next: Snapshot) => {
 
 /** Puts the articles into the site's lists. Returns false when nothing changed. */
 export function applyApiArticles(list: ApiArticle[]): boolean {
-  const sig = JSON.stringify(list.map((a) => [a.slug, a.updatedAt, a.breaking, a.live]));
+  const sig = JSON.stringify(list.map((a) => [a.slug, a.publishedAt, a.updatedAt, a.breaking, a.live]));
   if (sig === signature) return false;
   signature = sig;
 
@@ -189,7 +192,7 @@ export function applyApiArticles(list: ApiArticle[]): boolean {
     API_ARTICLES[story.id] = toArticle(a);
     stories.push(story);
   }
-  stories.sort((a, b) => a.mins - b.mins);
+  stories.sort(newestFirst);
   STORIES.splice(0, STORIES.length, ...SAMPLE_STORIES, ...stories);
 
   changeHooks.forEach((fn) => fn());
@@ -202,7 +205,7 @@ export function applyApiArticles(list: ApiArticle[]): boolean {
 /** Breaking articles from the API, newest first. Each one opens its own article. */
 export function apiBreaking(): { text: string; href: string }[] {
   return STORIES.filter((s) => s.api && s.breaking)
-    .sort((a, b) => a.mins - b.mins)
+    .sort(newestFirst)
     .slice(0, 6)
     .map((s) => ({ text: s.title, href: articlePath(s) }));
 }
@@ -273,7 +276,7 @@ async function fetchList(): Promise<ApiArticle[] | null> {
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), 8000);
   try {
-    const res = await fetch(API_URL, { signal: ctrl.signal, cache: "no-store", headers: { Accept: "application/json" } });
+    const res = await fetch(`${API_URL}?_=${Date.now()}`, { signal: ctrl.signal, cache: "no-store", headers: { Accept: "application/json" } });
     if (!res.ok) return null;
     const data: unknown = await res.json();
     const items = Array.isArray(data) ? data : (data as { articles?: unknown } | null)?.articles;
@@ -310,7 +313,7 @@ export function startApiArticles() {
     if (document.visibilityState === "visible") void refresh();
   }, REFRESH_MS);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && Date.now() - last > 60_000) void refresh();
+    if (document.visibilityState === "visible" && Date.now() - last > RESUME_MS) void refresh();
   });
 }
 

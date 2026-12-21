@@ -516,6 +516,26 @@ export const STORIES: Story[] = [
 ];
 
 export const byId = (id: number) => STORIES.find((s) => s.id === id)!;
+
+/** When a story went out, in milliseconds. Articles from the publishing API carry the exact time. */
+const publishedMs = (s: Story) => (s.publishedAt ? Date.parse(s.publishedAt) : Number.NaN);
+
+/**
+ * Sort order for "newest first" everywhere on the homepage: articles published through the API come
+ * before the sample articles, newest first by their exact publish time. Sample articles follow,
+ * newest first. Use it as `stories.sort(newestFirst)`.
+ */
+export const newestFirst = (a: Story, b: Story): number => {
+  if (!!a.api !== !!b.api) return a.api ? -1 : 1;
+  if (a.api && b.api) {
+    const x = publishedMs(a);
+    const y = publishedMs(b);
+    if (!Number.isNaN(x) && !Number.isNaN(y) && x !== y) return y - x;
+    if (a.mins !== b.mins) return a.mins - b.mins;
+    return (a.slug ?? "") < (b.slug ?? "") ? -1 : 1;
+  }
+  return a.mins - b.mins;
+};
 export const inCat = (...cats: Category[]) => STORIES.filter((s) => cats.includes(s.cat));
 
 export const BREAKING = [

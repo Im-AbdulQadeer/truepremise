@@ -1,24 +1,51 @@
 import { useEffect, useState } from "react";
-import { byId, photo, timeAgo } from "../data";
+import { STORIES, byId, newestFirst, photo, timeAgo, type Story } from "../data";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import { AuthorLink, Img, Chip, IconArrow, IconClock, Reveal, StoryRow } from "./ui";
 import { Words } from "./Words";
 
-const HERO_IDS = [1, 4, 7];
-const TOP_IDS = [2, 3, 5, 6];
+/** Sample stories that fill the hero and Top stories when there are not enough published articles. */
+const SAMPLE_HERO_IDS = [1, 4, 7];
+const SAMPLE_TOP_IDS = [2, 3, 5, 6];
+const TOP_COUNT = SAMPLE_TOP_IDS.length;
+
+/**
+ * What the hero and Top stories show.
+ *  - Hero top story: the newest breaking article from the API, else the newest article from the API,
+ *    else the first sample story.
+ *  - Top stories: the next newest articles from the API. Sample stories only fill the empty places.
+ *  - The two featured slides after the top story stay the same sample stories as before.
+ */
+function homePlan(): { hero: Story[]; top: Story[] } {
+  const published = STORIES.filter((s) => s.api).sort(newestFirst);
+  const lead = published.find((s) => s.breaking) ?? published[0];
+  const next = published.filter((s) => s !== lead);
+
+  const hero = [lead ?? byId(SAMPLE_HERO_IDS[0]), ...SAMPLE_HERO_IDS.slice(1).map(byId)];
+  const used = new Set(hero.map((s) => s.id));
+  const top = next.slice(0, TOP_COUNT);
+  top.forEach((s) => used.add(s.id));
+  for (const id of SAMPLE_TOP_IDS) {
+    if (top.length >= TOP_COUNT) break;
+    if (!used.has(id)) top.push(byId(id));
+  }
+  return { hero, top };
+}
 
 export function Hero() {
+  // Cheap to compute, and the page remounts whenever published articles change, so it is always current.
+  const { hero, top } = homePlan();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   /** Slides whose photo may load: the first one now, the next one only when it is about to show. */
   const [ready, setReady] = useState<number[]>([0]);
   useEffect(() => {
     setReady((r) => {
-      const next = (i + 1) % HERO_IDS.length;
+      const next = (i + 1) % hero.length;
       return r.includes(i) && r.includes(next) ? r : [...new Set([...r, i, next])];
     });
-  }, [i]);
+  }, [i, hero.length]);
 
   return (
     <section id="top" className="mx-auto max-w-[1400px] px-3 pt-4 sm:px-6 sm:pt-6 lg:px-8">
@@ -30,12 +57,11 @@ export function Hero() {
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
           >
-            {HERO_IDS.map((id, idx) => {
-              const s = byId(id);
+            {hero.map((s, idx) => {
               const active = idx === i;
               return (
                 <article
-                  key={id}
+                  key={s.id}
                   aria-hidden={!active}
                   className={cn(
                     "absolute inset-0 transition-opacity duration-1000",
@@ -62,7 +88,7 @@ export function Hero() {
                     <div className="mb-4 flex flex-wrap items-center gap-2">
                       <Chip solid>
                         <span className="live-dot h-1.5 w-1.5 rounded-full bg-white" />
-                        {idx === 0 ? "Top story" : "Featured"}
+                        {idx === 0 ? (s.breaking ? "Breaking" : "Top story") : "Featured"}
                       </Chip>
                       <Chip to={categoryHref(s.cat)}>{s.cat}</Chip>
                       <Chip to={regionHref(s.region)}>{s.region}</Chip>
@@ -89,17 +115,19 @@ export function Hero() {
               );
             })}
 
-            {/* live readers pill */}
-            <div className="absolute right-4 top-4 z-20 hidden items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] backdrop-blur-xl sm:flex">
-              <span className="live-dot-red h-2 w-2 rounded-full bg-red" />
-              {byId(HERO_IDS[i]).views?.toLocaleString("en-GB")} reading now
-            </div>
+            {/* live readers pill (only for stories that have a reader count) */}
+            {hero[i].views ? (
+              <div className="absolute right-4 top-4 z-20 hidden items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] backdrop-blur-xl sm:flex">
+                <span className="live-dot-red h-2 w-2 rounded-full bg-red" />
+                {hero[i].views?.toLocaleString("en-GB")} reading now
+              </div>
+            ) : null}
 
             {/* slide controls */}
             <div className="absolute inset-x-5 bottom-5 z-20 flex gap-2 max-sm:bottom-0 sm:inset-x-9 sm:bottom-8 lg:inset-x-12">
-              {HERO_IDS.map((id, idx) => (
+              {hero.map((h, idx) => (
                 <button
-                  key={id}
+                  key={h.id}
                   onClick={() => setI(idx)}
                   aria-label={`Show story ${idx + 1}`}
                   className="group/bar flex-1 text-left max-sm:py-5"
@@ -107,7 +135,7 @@ export function Hero() {
                   <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/25">
                     <span
                       key={`${idx}-${i}`}
-                      onAnimationEnd={() => idx === i && setI((v) => (v + 1) % HERO_IDS.length)}
+                      onAnimationEnd={() => idx === i && setI((v) => (v + 1) % hero.length)}
                       className={cn("absolute inset-y-0 left-0 rounded-full bg-white", idx < i && "w-full", idx > i && "w-0")}
                       style={
                         idx === i
@@ -117,7 +145,7 @@ export function Hero() {
                     />
                   </span>
                   <span className="mt-2 hidden truncate font-mono text-[10px] uppercase tracking-[0.12em] text-white/60 transition group-hover/bar:text-white sm:block">
-                    0{idx + 1} · {byId(id).cat}
+                    0{idx + 1} · {h.cat}
                   </span>
                 </button>
               ))}
@@ -136,9 +164,9 @@ export function Hero() {
               </span>
             </div>
             <ol className="flex flex-1 flex-col divide-y divide-line">
-              {TOP_IDS.map((id) => (
-                <li key={id} className="flex flex-1 items-center">
-                  <StoryRow s={byId(id)} className="w-full py-3.5" />
+              {top.map((s) => (
+                <li key={s.id} className="flex flex-1 items-center">
+                  <StoryRow s={s} className="w-full py-3.5" />
                 </li>
               ))}
             </ol>

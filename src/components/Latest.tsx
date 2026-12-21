@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, REGIONS, STORIES, photo, timeAgo } from "../data";
+import { CATEGORIES, REGIONS, STORIES, newestFirst, photo, timeAgo } from "../data";
 import { articleHref, categoryHref, filterHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
@@ -72,7 +72,8 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
       if (!filter) return true;
       return filter.kind === "cat" ? s.cat === filter.value : s.region === filter.value;
     });
-    return [...l].sort((a, b) => a.mins - b.mins);
+    // Published (API) articles first, newest first, then the sample articles, newest first.
+    return [...l].sort(newestFirst);
   }, [filter]);
 
   return (

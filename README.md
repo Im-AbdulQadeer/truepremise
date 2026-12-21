@@ -102,7 +102,7 @@ The answer contains the address of the new article, for example `/politics/parli
 | `breaking` | `true` shows the headline in the breaking ticker. It opens the article |
 | `live` | `true` opens the article in the live blog design. Each body paragraph is one update, newest first. See the live format below. Update times are spread between `publishedAt` and `updatedAt` |
 
-Articles from the API appear on the homepage latest list, category pages, region pages, search, author pages and Latest Top 5, mixed with the sample articles, newest first. Open pages pick up new or changed articles within about 90 seconds.
+Articles from the API appear on the homepage latest list, category pages, region pages, search, author pages and Latest Top 5, mixed with the sample articles, newest first. Open pages pick up new or changed articles within about 20 seconds, and a normal page refresh shows them at once.
 
 Live format: a body paragraph in a live article can be written as `Result | Party A wins | The final count is in.` (tag, heading, text) or as `Party A wins | The final count is in.` (heading, text). A plain paragraph is also fine: its first sentence becomes the heading.
 
