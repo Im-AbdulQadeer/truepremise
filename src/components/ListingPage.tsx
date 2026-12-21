@@ -4,6 +4,7 @@ import { CATEGORY_BLURB, REGION_BLURB } from "../pages";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import { AuthorLink, Chip, IconArrow, IconChevron, IconClock, Img, Kicker, NewsCard, Reveal, SectionHeader } from "./ui";
+import { Words } from "./Words";
 
 /** One page design, used for all 14 categories and all 6 regions. */
 export type ListingTarget = { kind: "cat"; value: Category } | { kind: "region"; value: Region };
@@ -225,7 +226,7 @@ function LeadStory({ s, target }: { s: Story; target: ListingTarget }) {
           </Chip>
         </div>
         <h2 className="headline max-w-3xl text-balance font-serif text-[30px] font-semibold leading-[1.06] tracking-[-0.02em] sm:text-5xl lg:text-[58px]">
-          {s.title}
+          <Words text={s.title} />
         </h2>
         <p className="mt-4 hidden max-w-2xl text-base leading-relaxed text-white/75 sm:block sm:text-lg">{s.dek}</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-white/70">

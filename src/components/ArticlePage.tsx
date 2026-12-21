@@ -8,6 +8,7 @@ import { SITE_URL } from "../seo";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
 import { Avatar, IconArrow, IconChevron, IconClock, IconUpRight, Img, Kicker, NewsCard, Reveal, SectionHeader } from "./ui";
+import { Words } from "./Words";
 
 const CONTACT_EMAIL = "contact@truepremise.tech";
 
@@ -440,7 +441,7 @@ export function ArticlePage({ id }: { id: number; onFilter?: (f: Filter) => void
         </div>
 
         <h1 className="headline mt-5 text-balance font-serif text-[34px] font-semibold leading-[1.05] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[60px]">
-          {story.title}
+          <Words text={story.title} />
         </h1>
         <p className="mt-5 max-w-3xl text-pretty text-[18px] leading-[1.6] text-muted sm:mt-6 sm:text-[21px]">{story.dek}</p>
       </header>

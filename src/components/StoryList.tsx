@@ -4,23 +4,12 @@ import { timeAgo, photo, type Story } from "../data";
 import { articleHref, categoryHref } from "../router";
 import { cn } from "../utils/cn";
 import { AuthorLink, GoLink, IconArrow, IconClock, Img, Reveal } from "./ui";
+import { Words } from "./Words";
 
-/** Headline with the searched words softly highlighted (no underline, a light red wash). */
+/** Headline with the searched words softly highlighted (no underline, a light red wash), split into words for the hover line. */
 function Headline({ text, q }: { text: string; q?: string }) {
-  if (!q || !q.trim()) return <>{text}</>;
-  return (
-    <>
-      {highlightParts(text, q).map((p, i) =>
-        p.hit ? (
-          <mark key={i} className="rounded-md bg-red/15 px-0.5 text-inherit">
-            {p.text}
-          </mark>
-        ) : (
-          <span key={i}>{p.text}</span>
-        ),
-      )}
-    </>
-  );
+  if (!q || !q.trim()) return <Words text={text} />;
+  return <Words parts={highlightParts(text, q)} />;
 }
 
 /**

@@ -8,19 +8,71 @@ const LISTS = [
   { id: "frontier", name: "Frontier", desc: "Tech, AI and science, twice a week" },
 ];
 
+/** Quick check in the browser. The server checks again and has the final say. */
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+type FormState = "idle" | "sending" | "error" | "unavailable" | "done";
+
+const MSG_UNAVAILABLE = "Subscriptions are not open yet. Nothing was saved. Please try again soon.";
+
 export function Newsletter() {
   const [email, setEmail] = useState("");
   const [picked, setPicked] = useState<string[]>(["morning"]);
-  const [state, setState] = useState<"idle" | "error" | "done">("idle");
+  const [state, setState] = useState<FormState>("idle");
+  const [message, setMessage] = useState("");
+  const [again, setAgain] = useState(false);
+  const [saved, setSaved] = useState<string[]>([]);
+  /** Hidden field that real readers never fill. Bots do. */
+  const [trap, setTrap] = useState("");
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(email) || picked.length === 0) {
-      setState("error");
-      return;
-    }
-    setState("done");
+  const fail = (kind: "error" | "unavailable", text: string) => {
+    setState(kind);
+    setMessage(text);
   };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (state === "sending") return;
+    const value = email.trim();
+    if (!value) return fail("error", "Enter your email address to subscribe.");
+    if (value.length > 254 || !EMAIL_OK.test(value)) return fail("error", "That email address does not look right. Check it and try again.");
+    if (picked.length === 0) return fail("error", "Pick at least one briefing.");
+
+    setState("sending");
+    setMessage("");
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: value, lists: picked, website: trap }),
+      });
+      let data: { ok?: boolean; status?: string; message?: string } | null = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+      if (res.ok && data?.ok === true) {
+        setEmail(value);
+        setSaved(picked);
+        setAgain(data.status === "updated");
+        setState("done");
+        return;
+      }
+      // Wrong email or lists: tell the reader what to fix. Anything else means storage is not ready.
+      if (data && typeof data.message === "string" && res.status >= 400 && res.status < 500 && res.status !== 404) {
+        return fail("error", data.message);
+      }
+      if (data && typeof data.message === "string" && res.status === 500) return fail("error", data.message);
+      fail("unavailable", MSG_UNAVAILABLE);
+    } catch {
+      fail("unavailable", MSG_UNAVAILABLE);
+    }
+  };
+
+  const savedNames = LISTS.filter((l) => saved.includes(l.id)).map((l) => l.name);
+  const sending = state === "sending";
+  const hasProblem = state === "error" || state === "unavailable";
 
   return (
     <section id="newsletter" className="mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8">
@@ -71,13 +123,16 @@ export function Newsletter() {
                   <span className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-red shadow-[0_0_40px_rgba(225,6,19,0.6)]">
                     <IconCheck className="h-8 w-8" />
                   </span>
-                  <h3 className="font-serif text-3xl font-semibold">You're on the list.</h3>
-                  <p className="mt-2 max-w-xs text-white/65">
-                    Check <strong className="text-white">{email}</strong> and confirm your subscription. Your first briefing arrives tomorrow.
+                  <h3 className="font-serif text-3xl font-semibold">{again ? "You are already subscribed." : "You're subscribed."}</h3>
+                  <p className="mt-2 max-w-xs text-white/65" role="status">
+                    {again ? "We added your new picks to " : "We saved "}
+                    <strong className="text-white">{email}</strong>
+                    {savedNames.length > 0 ? ` for ${savedNames.join(", ")}.` : "."} Thank you for reading True Premise.
                   </p>
                   <button
                     onClick={() => {
                       setState("idle");
+                      setMessage("");
                       setEmail("");
                     }}
                     className="btn-pill btn-pill-light mt-6 px-5 py-2.5"
@@ -86,7 +141,7 @@ export function Newsletter() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={submit} noValidate>
+                <form onSubmit={submit} noValidate aria-busy={sending}>
                   <p className="mb-4 font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/50">Pick your briefings</p>
                   <div className="space-y-2.5">
                     {LISTS.map((l) => {
@@ -95,7 +150,10 @@ export function Newsletter() {
                         <button
                           type="button"
                           key={l.id}
-                          onClick={() => setPicked((p) => (on ? p.filter((x) => x !== l.id) : [...p, l.id]))}
+                          onClick={() => {
+                            setPicked((p) => (on ? p.filter((x) => x !== l.id) : [...p, l.id]));
+                            if (state !== "sending") setState("idle");
+                          }}
                           aria-pressed={on}
                           className={cn(
                             "flex w-full items-center gap-4 rounded-2xl border px-4 py-3.5 text-left transition",
@@ -125,29 +183,53 @@ export function Newsletter() {
                     <input
                       id="nl-email"
                       type="email"
+                      inputMode="email"
+                      autoComplete="email"
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);
-                        setState("idle");
+                        if (state !== "sending") setState("idle");
                       }}
+                      aria-invalid={state === "error"}
+                      aria-describedby="nl-status"
+                      disabled={sending}
                       placeholder="you@email.com"
                       className={cn(
                         "min-w-0 flex-1 rounded-full border bg-black/40 px-5 py-4 text-white outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-white/35 focus:border-red focus:shadow-[0_0_28px_-8px_rgba(225,6,19,0.75)]",
                         state === "error" ? "border-red" : "border-white/15",
+                        "disabled:opacity-70",
                       )}
                     />
                     <button
                       type="submit"
-                      className="btn-pill btn-pill-light group px-7 py-4"
+                      disabled={sending}
+                      className="btn-pill btn-pill-light group px-7 py-4 disabled:cursor-wait disabled:opacity-70"
                     >
-                      Subscribe
+                      {sending ? "Subscribing" : "Subscribe"}
                       <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </button>
                   </div>
-                  <p className={cn("mt-3 text-sm", state === "error" ? "text-red" : "text-white/40")} role="status">
-                    {state === "error"
-                      ? "Enter a valid email address and pick at least one briefing."
-                      : "No spam. Unsubscribe with one click. Read our Privacy policy."}
+                  {/* Hidden from readers and screen readers. Only bots fill it. */}
+                  <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                    <label>
+                      Website
+                      <input type="text" name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+                    </label>
+                  </div>
+                  <p
+                    id="nl-status"
+                    role={hasProblem ? "alert" : "status"}
+                    aria-live="polite"
+                    className={cn(
+                      "mt-3 text-sm",
+                      state === "error" ? "text-red" : state === "unavailable" ? "text-white/80" : "text-white/40",
+                    )}
+                  >
+                    {hasProblem
+                      ? message
+                      : sending
+                        ? "Saving your subscription..."
+                        : "No spam. Unsubscribe with one click. Read our Privacy policy."}
                   </p>
                 </form>
               )}

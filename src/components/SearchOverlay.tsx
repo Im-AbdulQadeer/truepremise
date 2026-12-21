@@ -5,6 +5,7 @@ import { articleHref, authorHref, categoryHref, navigate, regionHref, searchHref
 import { searchStories, searchSuggestions } from "../search";
 import { cn } from "../utils/cn";
 import { IconArrow, IconClose, IconSearch, NewsCard } from "./ui";
+import { Words } from "./Words";
 
 const SUGGEST_CHIP =
   "inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 min-h-10 py-2 pl-3.5 pr-3.5 text-[13px] font-medium text-ink transition duration-300 hover:border-red/50";
@@ -151,14 +152,16 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
                 <li key={s.id}>
                   <a
                     href={articleHref(s.id)}
-                    className="flex w-full items-center gap-3.5 rounded-2xl p-2.5 text-left transition hover:bg-surface active:bg-surface sm:gap-4"
+                    className="story-link flex w-full items-center gap-3.5 rounded-2xl p-2.5 text-left transition hover:bg-surface active:bg-surface sm:gap-4"
                   >
                     <img src={photo(s.img, 160, 120)} alt="" width={80} height={56} loading="lazy" decoding="async" className="h-14 w-20 shrink-0 rounded-xl object-cover" />
                     <span className="min-w-0">
                       <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-red">
                         {s.cat} · {s.region} · {timeAgo(s.mins)}
                       </span>
-                      <span className="mt-0.5 line-clamp-2 font-serif text-[17px] font-medium leading-snug text-ink">{s.title}</span>
+                      <span className="headline mt-0.5 line-clamp-2 block font-serif text-[17px] font-medium leading-snug text-ink">
+                        <Words text={s.title} />
+                      </span>
                       <span className="mt-1 block truncate text-[12.5px] text-muted">By {s.author}</span>
                     </span>
                   </a>

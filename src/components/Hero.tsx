@@ -3,6 +3,7 @@ import { byId, photo, timeAgo } from "../data";
 import { articleHref, categoryHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import { AuthorLink, Img, Chip, IconArrow, IconClock, Reveal, StoryRow } from "./ui";
+import { Words } from "./Words";
 
 const HERO_IDS = [1, 4, 7];
 const TOP_IDS = [2, 3, 5, 6];
@@ -68,7 +69,7 @@ export function Hero() {
                     </div>
                     <a href={articleHref(s.id)} className="group block max-w-3xl">
                       <h1 className="headline font-serif text-[30px] font-semibold leading-[1.06] tracking-[-0.02em] text-white text-balance sm:text-5xl lg:text-[58px]">
-                        {s.title}
+                        <Words text={s.title} />
                       </h1>
                     </a>
                     <p className="mt-4 hidden max-w-2xl text-base leading-relaxed text-white/75 sm:block sm:text-lg">{s.dek}</p>

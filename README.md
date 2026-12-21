@@ -112,3 +112,21 @@ Live format: a body paragraph in a live article can be written as `Result | Part
 - `functions/[category]/[slug].ts` answers a direct link to a new article (which has no HTML file yet) with the site and the correct link preview tags.
 - The sitemaps are still written at build time, so they list only the sample articles until a rebuild.
 - Local test: `npx wrangler pages dev dist --kv ARTICLES_KV --binding PUBLISH_API_KEY=test-key`
+
+## Newsletter subscribers (step 21)
+
+The subscribe form on the homepage saves subscribers in the same Workers KV namespace as the articles (the `ARTICLES_KV` binding). Nothing new has to be created in Cloudflare. One key is written per subscriber (`sub:<email>`), so subscribers can never clash with article keys.
+
+- `POST /api/subscribe`: used by the website form. It only accepts requests that come from the site itself (matching `Origin`), a JSON body, a valid email and known newsletter ids (`morning`, `markets`, `frontier`). It answers `ok` only after the subscriber is written to KV. Without the KV binding it answers `503` and the form tells the reader honestly that subscriptions are not open yet.
+- `POST /api/subscribers`: add a subscriber from your own tools (API key needed). Body: `{ "email": "reader@example.com", "lists": ["morning"] }`
+- `GET /api/subscribers`: all subscribers, newest first (API key needed)
+- `DELETE /api/subscribers`: remove one, with `?email=reader@example.com` or `{ "email": "..." }` in the body (API key needed)
+
+The key is the same `PUBLISH_API_KEY` as the publishing API, sent in the `X-API-Key` header.
+
+```bash
+curl -X POST https://truepremise.tech/api/subscribers \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_PUBLISH_API_KEY" \
+  -d '{"email":"reader@example.com","lists":["morning","markets"]}'
+```

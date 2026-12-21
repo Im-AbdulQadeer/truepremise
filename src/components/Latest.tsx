@@ -4,6 +4,7 @@ import { articleHref, categoryHref, filterHref, regionHref } from "../router";
 import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
 import { AuthorLink, GoLink, IconArrow, IconClock, IconClose, Img, Reveal, SectionHeader } from "./ui";
+import { Words } from "./Words";
 
 function Pill({
   active,
@@ -155,7 +156,7 @@ export function Latest({ filter, onFilter }: { filter: Filter; onFilter: (f: Fil
                           <span className="text-muted sm:hidden">{timeAgo(s.mins)}</span>
                         </div>
                         <h3 className="headline font-serif text-[19px] font-semibold leading-snug tracking-tight text-ink sm:text-[22px]">
-                          {s.title}
+                          <Words text={s.title} />
                         </h3>
                         <p className="mt-2 line-clamp-2 text-[14.5px] leading-relaxed text-muted sm:text-[15px]">{s.dek}</p>
                         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
@@ -219,7 +220,9 @@ function MostRead() {
                   {n + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="headline font-serif text-[17px] font-semibold leading-snug tracking-tight text-ink">{s.title}</h3>
+                  <h3 className="headline font-serif text-[17px] font-semibold leading-snug tracking-tight text-ink">
+                    <Words text={s.title} />
+                  </h3>
                   <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em]">
                     <GoLink to={categoryHref(s.cat)} className="font-semibold text-red">
                       {s.cat}

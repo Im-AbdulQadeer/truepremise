@@ -4,6 +4,7 @@ import { initials } from "../utils/initials";
 import { articleHref, authorHref, categoryHref, navigate } from "../router";
 import { cn } from "../utils/cn";
 import { LogoMark } from "./Logo";
+import { Words } from "./Words";
 
 /* ---------- Icons ---------- */
 type IP = SVGProps<SVGSVGElement>;
@@ -469,7 +470,7 @@ export function NewsCard({
                 : "text-[20px] sm:text-[22px]",
           )}
         >
-          {s.title}
+          <Words text={s.title} />
         </h3>
         {feature && <p className="hidden max-w-xl text-white/70 sm:line-clamp-2 sm:block">{s.dek}</p>}
         {!feature && dek && <p className="line-clamp-2 text-[14px] leading-relaxed text-white/70">{s.dek}</p>}
@@ -509,7 +510,7 @@ export function StoryRow({ s, tone = "page", className }: { s: Story; tone?: "pa
             dark ? "text-white" : "text-ink",
           )}
         >
-          {s.title}
+          <Words text={s.title} />
         </h3>
       </div>
       <Img
@@ -550,7 +551,9 @@ export function StoryCard({ s, className }: { s: Story; className?: string }) {
           </GoLink>
           <span className="text-muted">{timeAgo(s.mins)}</span>
         </div>
-        <h3 className="headline font-serif text-[16px] font-semibold leading-snug tracking-tight text-ink sm:text-[17px]">{s.title}</h3>
+        <h3 className="headline font-serif text-[16px] font-semibold leading-snug tracking-tight text-ink sm:text-[17px]">
+          <Words text={s.title} />
+        </h3>
       </div>
     </a>
   );

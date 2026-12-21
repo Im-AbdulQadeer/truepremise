@@ -226,49 +226,94 @@ body {
   }
 }
 
-/* Headline hover: the light is inside the letters only.
-   The letter fill itself turns a soft, slightly deep light red. There is no text-shadow, no halo,
-   no fog and no box behind the text, so the edges stay crisp and the words stay fully readable.
-   The whole headline changes together with one smooth colour transition. */
+/* Headline hover: one thin red glass line under every single word.
+   The letters never change: no colour shift, no glow, no shadow, no movement. They stay sharp.
+   Each word is a .hw span (see Words.tsx), so every word gets its own line with a clean gap
+   between words, and the line is exactly as long as its word. On hover the lines draw in from
+   the left, word after word, then one soft light glides across each line like light on red glass. */
 .headline {
-  /* Light mode: a soft red that is deep enough to read cleanly on white */
-  --hl-fill: #cf2a38;
+  /* Light mode: a deeper red that holds its own on white */
+  --hw-a: #a9000c;
+  --hw-b: #dc0614;
+  --hw-c: #f2434f;
+  --hw-shine: rgba(255, 255, 255, 0.8);
+  --hw-glow: rgba(225, 6, 19, 0.32);
   width: fit-content;
   max-width: 100%;
   text-shadow: none;
-  transition:
-    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-    color 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-/* Dark mode and white headlines on photos: a lighter soft red on dark ground */
+/* Dark mode, and headlines that sit on a photo: a brighter red so the line stays visible */
 .dark .headline,
+.text-white .headline,
 .headline.text-white {
-  --hl-fill: #ff5a66;
+  --hw-a: #d10010;
+  --hw-b: #ff2b3a;
+  --hw-c: #ff7782;
+  --hw-shine: rgba(255, 255, 255, 0.9);
+  --hw-glow: rgba(255, 43, 58, 0.5);
 }
-/* Clamped headlines hide overflow, so keep a little room at the sides and the descenders */
+/* Clamped headlines hide overflow, so keep a little room at the sides and below for the line */
 .headline[class*="line-clamp"] {
-  padding: 0.1em 0.25em;
-  margin: -0.1em -0.25em;
+  padding: 0.1em 0.25em 0.14em;
+  margin: -0.1em -0.25em -0.14em;
   max-width: calc(100% + 0.5em);
 }
+
+.hw {
+  position: relative;
+  display: inline-block;
+}
+.hw::after {
+  content: "";
+  position: absolute;
+  left: 0.02em;
+  right: 0.02em;
+  bottom: -0.05em;
+  height: clamp(2px, 0.055em, 3.5px);
+  border-radius: 9999px;
+  pointer-events: none;
+  /* top layer: the moving light, middle: glass highlight on the upper edge, bottom: the red body */
+  background-image:
+    linear-gradient(100deg, transparent 0%, var(--hw-shine) 50%, transparent 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(90deg, var(--hw-a) 0%, var(--hw-b) 28%, var(--hw-c) 55%, var(--hw-b) 80%, var(--hw-a) 100%);
+  background-size: 38% 100%, 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: -60% 0, 0 0, 0 0;
+  box-shadow: 0 1px 9px -1px var(--hw-glow);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition:
+    transform 0.2s ease-in,
+    opacity 0.2s ease-in;
+}
+@keyframes hw-shine {
+  from { background-position: -60% 0, 0 0, 0 0; }
+  to { background-position: 160% 0, 0 0, 0 0; }
+}
 @media (hover: hover) and (pointer: fine) {
-  .headline:hover,
-  .story-link:hover .headline,
-  a:hover > .headline {
-    color: var(--hl-fill);
+  :is(.headline:hover, .story-link:hover .headline, a:hover > .headline) .hw::after {
+    opacity: 1;
+    transform: scaleX(1);
+    transition:
+      transform 0.62s cubic-bezier(0.22, 0.8, 0.2, 1) calc(min(var(--i), 14) * 42ms),
+      opacity 0.3s ease-out calc(min(var(--i), 14) * 42ms);
+    animation: hw-shine 1.05s cubic-bezier(0.4, 0, 0.2, 1) calc(min(var(--i), 14) * 42ms + 0.4s) 1 both;
   }
 }
-.story-link:focus-visible .headline {
-  color: var(--hl-fill);
+/* Keyboard focus shows the same lines */
+.story-link:focus-visible .headline .hw::after {
+  opacity: 1;
+  transform: scaleX(1);
+  transition:
+    transform 0.62s cubic-bezier(0.22, 0.8, 0.2, 1) calc(min(var(--i), 14) * 42ms),
+    opacity 0.3s ease-out calc(min(var(--i), 14) * 42ms);
+  animation: hw-shine 1.05s cubic-bezier(0.4, 0, 0.2, 1) calc(min(var(--i), 14) * 42ms + 0.4s) 1 both;
 }
 .story-link:focus-visible {
   outline: 2px solid var(--red);
   outline-offset: 3px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .story-link:hover .headline {
-    transform: translateX(3px);
-  }
 }
 
 /* No underline anywhere on the site */
@@ -453,8 +498,7 @@ select:focus-visible {
   .page-in { animation: none; }
   html { scroll-behavior: auto; }
   .marquee-track, .kenburns, .live-dot, .live-dot-red, .skeleton { animation: none; }
-  .headline { transition: none; }
-  .story-link .headline { transform: none !important; }
+  .hw::after { transition: opacity 0.2s !important; transform: none; animation: none !important; }
   .search-backdrop, .search-panel { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }

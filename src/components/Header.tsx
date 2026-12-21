@@ -17,6 +17,10 @@ interface Props {
   filter?: Filter;
 }
 
+/** Hover for every word in the header menu: the pill fills red and the letters turn white (Tailwind 4 applies hover: on mouse devices only, so touch screens never get a stuck red pill). */
+const NAV_PILL =
+  "rounded-full transition-[background-color,color,box-shadow] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] hover:bg-red hover:text-white hover:shadow-[0_10px_26px_-12px_rgba(225,6,19,0.85)] focus-visible:bg-red focus-visible:text-white";
+
 /** The four pages shown directly in the header menu. */
 const PRIMARY: Category[] = ["World", "Politics", "Business", "Technology"];
 
@@ -140,8 +144,9 @@ export function Header({ dark, onToggleTheme, onFilter, filter = null }: Props) 
                     onClick={() => pick({ kind: "cat", value: c })}
                     aria-current={catActive(c) ? "page" : undefined}
                     className={cn(
-                      "relative whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-medium leading-none transition-colors",
-                      catActive(c) ? "bg-ink/[0.08] text-ink" : "text-muted hover:bg-ink/[0.06] hover:text-ink",
+                      NAV_PILL,
+                      "relative whitespace-nowrap px-3.5 py-2 text-[13.5px] font-medium leading-none",
+                      catActive(c) ? "bg-ink/[0.08] text-ink" : "text-muted",
                     )}
                   >
                     {c}
@@ -446,8 +451,9 @@ function MenuButton({ active, onClick, children }: { active: boolean; onClick: (
       onClick={onClick}
       aria-expanded={active}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-medium leading-none transition",
-        active ? "bg-ink text-bg" : "text-ink hover:bg-ink/5",
+        NAV_PILL,
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-[13.5px] font-medium leading-none",
+        active ? "bg-ink text-bg" : "text-ink",
       )}
     >
       {children}

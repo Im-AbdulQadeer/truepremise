@@ -7,6 +7,7 @@ import { LIVE_HREF, articleHref, articlePath, authorHref, categoryHref, regionHr
 import { SITE_URL } from "../seo";
 import { cn } from "../utils/cn";
 import { AuthorLink, Avatar, Chip, IconArrow, IconCheck, IconChevron, IconClock, Img, NewsCard, Reveal, SectionHeader } from "./ui";
+import { Words } from "./Words";
 
 /* ---------- Icons ---------- */
 type IP = SVGProps<SVGSVGElement>;
@@ -281,8 +282,8 @@ export function LiveBlogPage({ data = LIVE, story: ownStory }: { data?: LiveData
             </span>
           </div>
 
-          <h1 className="mt-5 max-w-4xl text-balance font-serif text-[32px] font-semibold leading-[1.06] tracking-[-0.022em] sm:text-5xl lg:text-[58px]">
-            {live.headline}
+          <h1 className="headline mt-5 max-w-4xl text-balance font-serif text-[32px] font-semibold leading-[1.06] tracking-[-0.022em] sm:text-5xl lg:text-[58px]">
+            <Words text={live.headline} />
           </h1>
           <p className="mt-4 max-w-2xl text-pretty text-[16.5px] leading-[1.6] text-white/75 sm:mt-5 sm:text-[19px]">{live.summary}</p>
 
