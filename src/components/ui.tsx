@@ -573,7 +573,7 @@ export function StoryCard({ s, className }: { s: Story; className?: string }) {
 
 /**
  * The small True Premise logo, the same artwork as the browser tab icon.
- * Two real transparent PNG files, one per theme: black lettering in light mode, white in dark mode.
+ * The black version is final everywhere, in light and dark mode.
  */
 export function PublisherMark({ className }: { className?: string }) {
   return (
@@ -586,17 +586,7 @@ export function PublisherMark({ className }: { className?: string }) {
         loading="lazy"
         decoding="async"
         draggable={false}
-        className="block h-full w-full select-none object-contain dark:hidden"
-      />
-      <img
-        src="/favicon-dark.png"
-        alt=""
-        width={96}
-        height={96}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        className="hidden h-full w-full select-none object-contain dark:block"
+        className="block h-full w-full select-none object-contain"
       />
     </span>
   );
