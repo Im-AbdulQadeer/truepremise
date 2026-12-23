@@ -59,9 +59,6 @@ export function Regions({ onFilter }: { onFilter: (f: Filter) => void }) {
                     on && "lg:opacity-100",
                   )}
                 />
-                <span className="absolute left-4 top-4 font-mono text-[10px] uppercase tracking-[0.18em] text-white/70">
-                  0{i + 1}
-                </span>
                 <span className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-black/30 backdrop-blur transition group-hover:bg-red">
                   <IconArrow className="h-4 w-4 -rotate-45" />
                 </span>
