@@ -10,7 +10,7 @@ const EMAIL = "contact@truepremise.tech";
 
 /** Shared look for every link row inside the three boxes. */
 const rowClass =
-  "group/row -mx-2 flex shrink-0 min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-1 [@media(pointer:fine)]:min-h-9 text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
+  "group/row -mx-2 flex shrink-0 min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-1 max-md:min-h-9 max-md:py-0 max-md:text-[13.5px] [@media(pointer:fine)]:min-h-9 text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
 
 function RowDot() {
   return (
@@ -93,7 +93,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
 
           {/* Right: three boxes */}
           <div className="relative z-10 grid grid-cols-2 gap-3 sm:gap-4 items-stretch md:grid-cols-[1.7fr_1fr_1fr] lg:col-span-8">
-            <Box title="Categories" count={CATEGORIES.length} className="col-span-2 md:col-span-1">
+            <Box title="Categories" count={CATEGORIES.length} className="col-span-2 max-md:hidden md:col-span-1">
               <ul className="grid flex-1 auto-rows-fr grid-cols-2 gap-x-4">
                 {CATEGORIES.map((c) => (
                   <li key={c} className="flex items-center">
@@ -106,7 +106,9 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
               </ul>
             </Box>
 
-            <Box title="Regions" count={REGIONS.length}>
+            <div className="relative col-span-2 grid grid-cols-2 overflow-hidden rounded-[26px] border border-line bg-white/45 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.05] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] md:contents">
+              <div aria-hidden className="absolute bottom-5 left-1/2 top-5 z-10 w-px bg-line md:hidden" />
+            <Box title="Regions" count={REGIONS.length} className="max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:backdrop-blur-0 dark:max-md:bg-transparent">
               <ul className="flex flex-1 flex-col">
                 {REGIONS.map((r) => (
                   <li key={r} className="flex flex-1 items-center">
@@ -119,7 +121,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
               </ul>
             </Box>
 
-            <Box title="True Premise" count={TRUST_ORDER.length}>
+            <Box title="True Premise" count={TRUST_ORDER.length} className="max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:backdrop-blur-0 dark:max-md:bg-transparent">
               <ul className="flex flex-1 flex-col">
                 {TRUST_ORDER.map((slug) => (
                   <li key={slug} className="flex flex-1 items-center">
@@ -131,15 +133,16 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
                 ))}
               </ul>
             </Box>
+            </div>
           </div>
         </div>
 
         {/* Line + legal row: copyright on the left, Back to top on the right */}
-        <div className="relative z-10 mt-8 flex flex-col items-start gap-3 border-t border-line pb-1 pt-4 text-sm text-muted sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <p className="text-[13px] leading-relaxed sm:text-sm">
+        <div className="relative z-10 mt-8 flex flex-row items-center justify-between gap-3 border-t border-line pb-1 pt-4 text-sm text-muted sm:mt-10 sm:gap-4">
+          <p className="max-w-[60%] text-[11px] leading-snug sm:max-w-none sm:text-sm sm:leading-relaxed">
             © 2026 True Premise International News | truepremise.tech | All rights reserved.
           </p>
-          <a href="#top" className="btn-pill group px-4 py-2 font-medium">
+          <a href="#top" className="btn-pill group shrink-0 whitespace-nowrap px-3 py-2 text-[12px] font-medium sm:px-4 sm:text-sm">
             Back to top
             <IconArrow className="h-4 w-4 -rotate-90 transition-transform duration-300 group-hover:-translate-y-0.5" />
           </a>

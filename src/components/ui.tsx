@@ -573,13 +573,13 @@ export function StoryCard({ s, className }: { s: Story; className?: string }) {
 
 /**
  * The small True Premise logo, the same artwork as the browser tab icon.
- * The black version is final everywhere, in light and dark mode.
+ * The dark theme version is final everywhere, in light and dark mode.
  */
 export function PublisherMark({ className }: { className?: string }) {
   return (
     <span aria-hidden className={cn("relative block shrink-0", className)}>
       <img
-        src="/favicon-light.png"
+        src="/favicon-dark.png"
         alt=""
         width={96}
         height={96}

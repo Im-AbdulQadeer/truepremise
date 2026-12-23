@@ -23,7 +23,7 @@ export function Ticker() {
   const filled = Array.from({ length: Math.ceil(4 / once.length) }, () => once).flat();
   const items = [...filled, ...filled];
   return (
-    <div className="mx-auto max-w-[1400px] px-3 pt-2 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1400px] px-7 pt-2 sm:px-6 lg:px-8">
       {/* Full pill: both ends are perfect semicircles */}
       <div
         role="region"
