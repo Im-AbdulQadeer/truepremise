@@ -25,18 +25,25 @@ function Box({
   title,
   count,
   className,
+  flat,
   children,
 }: {
   title: string;
   count: number;
   className?: string;
+  flat?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
       aria-label={title}
       className={cn(
-        "light-host relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-white/45 px-5 pb-2.5 pt-5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.05] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] sm:px-6 sm:pb-3 sm:pt-6",
+        "light-host relative flex flex-col overflow-hidden px-5 pb-2.5 pt-5 sm:px-6 sm:pb-3 sm:pt-6",
+        // Desktop and tablet: each box has its own glass surface.
+        // flat (phones): the box has no surface of its own, the shared wrapper supplies the one background.
+        flat
+          ? "md:rounded-[26px] md:border md:border-line md:bg-white/45 md:backdrop-blur-2xl md:backdrop-saturate-150 md:shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] md:dark:bg-white/[0.05] md:dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)]"
+          : "rounded-[26px] border border-line bg-white/45 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.05] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)]",
         className,
       )}
     >
@@ -108,7 +115,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
 
             <div className="relative col-span-2 grid grid-cols-2 overflow-hidden rounded-[26px] border border-line bg-white/45 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.05] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] md:contents">
               <div aria-hidden className="absolute bottom-5 left-1/2 top-5 z-10 w-px bg-line md:hidden" />
-            <Box title="Regions" count={REGIONS.length} className="max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:[backdrop-filter:none] max-md:[background:transparent] max-md:[box-shadow:none]">
+            <Box title="Regions" count={REGIONS.length} flat>
               <ul className="flex flex-1 flex-col">
                 {REGIONS.map((r) => (
                   <li key={r} className="flex flex-1 items-center">
@@ -121,7 +128,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
               </ul>
             </Box>
 
-            <Box title="True Premise" count={TRUST_ORDER.length} className="max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:[backdrop-filter:none] max-md:[background:transparent] max-md:[box-shadow:none]">
+            <Box title="True Premise" count={TRUST_ORDER.length} flat>
               <ul className="flex flex-1 flex-col">
                 {TRUST_ORDER.map((slug) => (
                   <li key={slug} className="flex flex-1 items-center">

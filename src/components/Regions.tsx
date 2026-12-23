@@ -4,6 +4,9 @@ import { cn } from "../utils/cn";
 import type { Filter } from "./Header";
 import { IconArrow, Reveal, SectionHeader } from "./ui";
 
+/** True while the panels are stacked vertically (below the lg breakpoint, phones and small screens). */
+const isStacked = () => typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
+
 export function Regions({ onFilter }: { onFilter: (f: Filter) => void }) {
   const [active, setActive] = useState(3);
   return (
@@ -19,9 +22,18 @@ export function Regions({ onFilter }: { onFilter: (f: Filter) => void }) {
             return (
               <button
                 key={r}
-                onMouseEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onClick={() => { if (window.innerWidth < 1024 && !on) { setActive(i); return; } onFilter({ kind: "region", value: r }); }}
+                // Desktop: hover or keyboard focus expands the panel, click opens the region page.
+                // Stacked (mobile): a tap fires mouseenter and focus first, so they are ignored here.
+                // First tap expands the panel, a second tap on the open panel opens the region page.
+                onMouseEnter={() => { if (!isStacked()) setActive(i); }}
+                onFocus={() => { if (!isStacked()) setActive(i); }}
+                onClick={() => {
+                  if (isStacked() && !on) {
+                    setActive(i);
+                    return;
+                  }
+                  onFilter({ kind: "region", value: r });
+                }}
                 className={cn(
                   "group relative overflow-hidden rounded-[26px] bg-[#0c0c0f] text-left text-white transition-all duration-700 ease-[cubic-bezier(.2,.8,.2,1)] lg:h-auto lg:min-w-0 lg:basis-0",
                   on ? "h-56 lg:grow-[4]" : "h-[72px] lg:grow-[1]",
