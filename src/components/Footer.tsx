@@ -10,7 +10,7 @@ const EMAIL = "contact@truepremise.tech";
 
 /** Shared look for every link row inside the three boxes. */
 const rowClass =
-  "group/row -mx-2 flex shrink-0 min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-1 max-md:min-h-9 max-md:py-0 max-md:text-[13.5px] [@media(pointer:fine)]:min-h-9 text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
+  "group/row -mx-2 flex shrink-0 min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 py-1 max-md:min-h-[30px] max-md:py-0 max-md:text-[13.5px] [@media(pointer:fine)]:min-h-9 text-left text-[14.5px] font-medium text-muted transition-colors duration-200 hover:bg-ink/[0.05] hover:text-ink focus-visible:text-ink";
 
 function RowDot() {
   return (
@@ -42,9 +42,9 @@ function Box({
     >
       <div
         aria-hidden
-        className="light-spot pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-red/[0.10] blur-3xl dark:bg-red/[0.14]"
+        className="light-spot pointer-events-none absolute max-md:hidden -right-16 -top-16 h-40 w-40 rounded-full bg-red/[0.10] blur-3xl dark:bg-red/[0.14]"
       />
-      <header className="relative mb-2 flex items-center justify-between gap-3 border-b border-line pb-3">
+      <header className="relative mb-2 flex items-center justify-between gap-3 border-b border-line pb-3 max-md:mb-1 max-md:pb-2">
         <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-red">{title}</h4>
         <span className="font-mono text-[10px] tabular-nums tracking-widest text-muted/80">
           {String(count).padStart(2, "0")}
@@ -139,8 +139,10 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
 
         {/* Line + legal row: copyright on the left, Back to top on the right */}
         <div className="relative z-10 mt-8 flex flex-row items-center justify-between gap-3 border-t border-line pb-1 pt-4 text-sm text-muted sm:mt-10 sm:gap-4">
-          <p className="max-w-[60%] text-[11px] leading-snug sm:max-w-none sm:text-sm sm:leading-relaxed">
-            © 2026 True Premise International News | truepremise.tech | All rights reserved.
+          <p className="max-w-[64%] text-[12px] leading-snug sm:max-w-none sm:text-sm sm:leading-relaxed">
+            <span className="block sm:hidden">© 2026 True Premise International</span>
+            <span className="block sm:hidden">News | All rights reserved.</span>
+            <span className="hidden sm:inline">© 2026 True Premise International News | truepremise.tech | All rights reserved.</span>
           </p>
           <a href="#top" className="btn-pill group shrink-0 whitespace-nowrap px-3 py-2 text-[12px] font-medium sm:px-4 sm:text-sm">
             Back to top

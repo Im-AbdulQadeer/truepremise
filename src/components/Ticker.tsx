@@ -23,12 +23,12 @@ export function Ticker() {
   const filled = Array.from({ length: Math.ceil(4 / once.length) }, () => once).flat();
   const items = [...filled, ...filled];
   return (
-    <div className="mx-auto max-w-[1400px] px-7 pt-2 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1400px] px-3 pt-2 sm:px-6 lg:px-8">
       {/* Full pill: both ends are perfect semicircles */}
       <div
         role="region"
         aria-label={isBreaking ? "Breaking news" : "Latest news"}
-        className="relative flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#9c000e] via-red to-[#ff2a3a] p-1.5 text-white shadow-[0_18px_44px_-18px_rgba(225,6,19,0.85),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(0,0,0,0.25)] ring-1 ring-inset ring-white/10 sm:gap-3"
+        className="relative flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#9c000e] via-red to-[#ff2a3a] p-1 text-white sm:p-1.5 shadow-[0_18px_44px_-18px_rgba(225,6,19,0.85),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(0,0,0,0.25)] ring-1 ring-inset ring-white/10 sm:gap-3"
       >
         {/* soft top sheen */}
         <span
@@ -37,9 +37,9 @@ export function Ticker() {
         />
 
         {/* Left: round label pill with a RED live dot */}
-        <div className="relative z-10 flex h-11 shrink-0 items-center gap-2.5 rounded-full bg-[#0a0a0c] pl-3.5 pr-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_6px_16px_-6px_rgba(0,0,0,0.7)] ring-1 ring-white/10 sm:h-10 sm:pl-4 sm:pr-5">
+        <div className="relative z-10 flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#0a0a0c] pl-2.5 pr-3 sm:h-11 sm:gap-2.5 sm:pl-3.5 sm:pr-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_6px_16px_-6px_rgba(0,0,0,0.7)] ring-1 ring-white/10 sm:h-10 sm:pl-4 sm:pr-5">
           <span className="live-dot-red relative h-2.5 w-2.5 shrink-0 rounded-full bg-red shadow-[0_0_10px_rgba(255,40,55,0.9)]" />
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-white sm:text-[11px]">
+          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white sm:tracking-[0.22em] sm:text-[11px]">
             {isBreaking ? "Breaking" : "Latest"}
           </span>
         </div>
@@ -68,7 +68,7 @@ export function Ticker() {
         <a
           href="#latest"
           aria-label="Go to the latest news"
-          className="group relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black/25 text-white ring-1 ring-inset ring-white/20 backdrop-blur transition duration-300 active:bg-white active:text-red md:hover:bg-white md:hover:text-red sm:h-10 sm:w-10"
+          className="group relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-black/25 text-white ring-1 ring-inset ring-white/20 backdrop-blur transition duration-300 active:bg-white active:text-red md:hover:bg-white md:hover:text-red sm:h-10 sm:w-10"
         >
           <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </a>
