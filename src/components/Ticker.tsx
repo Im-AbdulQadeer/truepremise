@@ -37,9 +37,9 @@ export function Ticker() {
         />
 
         {/* Left: round label pill with a RED live dot */}
-        <div className="relative z-10 flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#0a0a0c] pl-2.5 pr-3 sm:h-11 sm:gap-2.5 sm:pl-3.5 sm:pr-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_6px_16px_-6px_rgba(0,0,0,0.7)] ring-1 ring-white/10 sm:h-10 sm:pl-4 sm:pr-5">
+        <div className="relative z-10 flex h-9 shrink-0 items-center gap-1 rounded-full bg-[#0a0a0c] pl-2 pr-2.5 sm:h-11 sm:gap-2.5 sm:pl-3.5 sm:pr-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_6px_16px_-6px_rgba(0,0,0,0.7)] ring-1 ring-white/10 sm:h-10 sm:pl-4 sm:pr-5">
           <span className="live-dot-red relative h-2.5 w-2.5 shrink-0 rounded-full bg-red shadow-[0_0_10px_rgba(255,40,55,0.9)]" />
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white sm:tracking-[0.22em] sm:text-[11px]">
+          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white sm:tracking-[0.22em] sm:text-[11px]">
             {isBreaking ? "Breaking" : "Latest"}
           </span>
         </div>

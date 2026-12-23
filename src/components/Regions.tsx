@@ -10,7 +10,7 @@ export function Regions({ onFilter }: { onFilter: (f: Filter) => void }) {
     <section id="regions" className="mx-auto max-w-[1400px] px-3 pt-20 sm:px-6 sm:pt-28 lg:px-8">
       <SectionHeader eyebrow="Where we report from" title="News from every region" />
       <Reveal>
-        <div className="grid grid-cols-2 gap-3 lg:flex lg:h-[480px] lg:gap-4">
+        <div className="flex flex-col gap-3 lg:h-[480px] lg:flex-row lg:gap-4">
           {REGIONS.map((r, i) => {
             const meta = REGION_META[r];
             const count = STORIES.filter((s) => s.region === r).length;
@@ -21,10 +21,10 @@ export function Regions({ onFilter }: { onFilter: (f: Filter) => void }) {
                 key={r}
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
-                onClick={() => onFilter({ kind: "region", value: r })}
+                onClick={() => { if (window.innerWidth < 1024 && !on) { setActive(i); return; } onFilter({ kind: "region", value: r }); }}
                 className={cn(
-                  "group relative h-52 overflow-hidden rounded-[26px] bg-[#0c0c0f] text-left text-white transition-[flex-grow] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] sm:h-64 lg:h-auto lg:min-w-0 lg:basis-0",
-                  on ? "lg:grow-[4]" : "lg:grow-[1]",
+                  "group relative overflow-hidden rounded-[26px] bg-[#0c0c0f] text-left text-white transition-all duration-700 ease-[cubic-bezier(.2,.8,.2,1)] lg:h-auto lg:min-w-0 lg:basis-0",
+                  on ? "h-56 lg:grow-[4]" : "h-[72px] lg:grow-[1]",
                 )}
                 aria-label={`${r} news`}
               >
@@ -62,13 +62,12 @@ export function Regions({ onFilter }: { onFilter: (f: Filter) => void }) {
                   >
                     {r}
                   </span>
-                  <span className={cn("mt-2 block overflow-hidden transition-all duration-500", on ? "lg:max-h-24 lg:opacity-100" : "lg:max-h-0 lg:opacity-0")}>
+                  <span className={cn("mt-2 block overflow-hidden transition-all duration-500", on ? "max-h-24 opacity-100" : "max-h-0 opacity-0")}>
                     <span className="block text-sm leading-snug text-white/75">{meta.blurb}</span>
                     <span className="mt-2 inline-block font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/90">
                       {countLabel} →
                     </span>
                   </span>
-                  <span className="mt-2 block font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/80 lg:hidden">{countLabel}</span>
                 </span>
               </button>
             );

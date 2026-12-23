@@ -108,7 +108,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
 
             <div className="relative col-span-2 grid grid-cols-2 overflow-hidden rounded-[26px] border border-line bg-white/45 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_18px_40px_-28px_rgba(9,9,11,0.25)] dark:bg-white/[0.05] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_24px_50px_-30px_rgba(0,0,0,0.9)] md:contents">
               <div aria-hidden className="absolute bottom-5 left-1/2 top-5 z-10 w-px bg-line md:hidden" />
-            <Box title="Regions" count={REGIONS.length} className="max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:backdrop-blur-0 dark:max-md:bg-transparent">
+            <Box title="Regions" count={REGIONS.length} className="max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:[backdrop-filter:none] max-md:[background:transparent] max-md:[box-shadow:none]">
               <ul className="flex flex-1 flex-col">
                 {REGIONS.map((r) => (
                   <li key={r} className="flex flex-1 items-center">
@@ -121,7 +121,7 @@ export function Footer({ onFilter }: { onFilter: (f: Filter) => void }) {
               </ul>
             </Box>
 
-            <Box title="True Premise" count={TRUST_ORDER.length} className="max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:backdrop-blur-0 dark:max-md:bg-transparent">
+            <Box title="True Premise" count={TRUST_ORDER.length} className="max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:shadow-none max-md:[backdrop-filter:none] max-md:[background:transparent] max-md:[box-shadow:none]">
               <ul className="flex flex-1 flex-col">
                 {TRUST_ORDER.map((slug) => (
                   <li key={slug} className="flex flex-1 items-center">
